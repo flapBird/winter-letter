@@ -11,6 +11,6 @@
     "db:init:remote": "wrangler d1 execute winter-letter-db --remote --file=./schema.sql"
   },
   "devDependencies": {
-    "wrangler": "^3.99.0"
+    "wrangler": "^4.0.0"
   }
 }

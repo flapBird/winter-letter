@@ -14,7 +14,7 @@ run_worker_first = ["/", "/en", "/zh", "/zh/*", "/c/*", "/api/*", "/media/*", "/
 [[d1_databases]]
 binding = "DB"
 database_name = "winter-letter-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "3d539dd4-0637-4d9e-8bf0-4dabc88ccd75"
 
 # 可选：Cloudflare R2 对象存储（不开启也能直接用，Worker 会自动将 ~45KB 的 WebP 照片存入上方 D1 的 media 表）
 # [[r2_buckets]]
