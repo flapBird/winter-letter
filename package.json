@@ -1,0 +1,16 @@
+{
+  "name": "winter-night-letter-worker",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ./scripts/dev-server.mjs",
+    "dev:cf": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 execute winter-letter-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute winter-letter-db --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
