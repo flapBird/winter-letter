@@ -1,4 +1,4 @@
-name = "winter-night-letter"
+name = "winter-letter"
 main = "src/worker.js"
 compatibility_date = "2025-12-01"
 
@@ -6,6 +6,9 @@ compatibility_date = "2025-12-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
+# 关闭静态资源层的自动尾斜杠/index 重定向（默认 auto-trailing-slash 会把 /index.html 307 跳回 /，
+# 而 run_worker_first 让 Worker 对 / 又去取 /index.html，形成无限重定向 ERR_TOO_MANY_REDIRECTS）
+html_handling = "none"
 run_worker_first = ["/", "/en", "/zh", "/zh/*", "/c/*", "/api/*", "/media/*", "/sitemap.xml", "/robots.txt", "/3d-christmas-card", "/deco-my-tree-alternative", "/digital-gift-card-wrapper", "/online-christmas-tree"]
 
 # Cloudflare D1 数据库绑定：
