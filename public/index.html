@@ -818,6 +818,11 @@
         .tools {
           gap: 6px;
         }
+        /* 手机端空间有限：配色与曲名已可在制卡抽屉里调整，这里收起，避免 header 横向溢出 */
+        .themes,
+        #musicMode {
+          display: none;
+        }
         .themes {
           height: 34px;
           padding: 0 9px;
@@ -838,9 +843,16 @@
           height: 17px;
         }
         .hint {
-          top: calc(var(--top) + 46px);
+          top: calc(var(--top) + 84px);
           font-size: 10px;
           padding: 5px 11px;
+        }
+        /* 手机端把角色切换移到 header 下方独立一行，避免品牌区把工具按钮挤出屏幕 */
+        .role-switch {
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 50%;
+          transform: translateX(-50%);
         }
         .controls {
           gap: 8px;
@@ -866,7 +878,7 @@
         }
         .blessing-wrap {
           left: 50%;
-          top: calc(var(--top) + 78px);
+          top: calc(var(--top) + 116px);
           max-width: 90vw;
         }
         .footer {
@@ -1485,6 +1497,75 @@
         min-width: 50px;
         text-align: center;
       }
+      /* ── 专题入口按钮与专题面板 ── */
+      .guides-btn {
+        color: var(--gold);
+        border-color: rgba(230, 199, 140, 0.42);
+      }
+      .guides-card {
+        width: min(94vw, 470px);
+        text-align: left;
+        padding: 18px 18px 14px;
+      }
+      .guides-card .modal-head {
+        position: sticky;
+        top: -18px;
+        z-index: 1;
+        margin: -18px -18px 6px;
+        padding: 16px 18px 10px;
+        background: linear-gradient(180deg, rgba(16, 30, 42, 0.99) 72%, rgba(16, 30, 42, 0));
+      }
+      .guides-group {
+        margin-top: 10px;
+      }
+      .guides-group h3 {
+        margin: 0 0 8px;
+        font: 600 10px var(--ui-font);
+        letter-spacing: 0.18em;
+        color: var(--gold);
+        opacity: 0.85;
+      }
+      .guides-list {
+        display: grid;
+        gap: 7px;
+      }
+      .guide-item {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.035);
+        text-decoration: none;
+        transition:
+          border-color 0.25s,
+          background-color 0.25s,
+          transform 0.25s;
+      }
+      .guide-item:hover,
+      .guide-item:focus-visible {
+        border-color: var(--gold);
+        background: rgba(230, 199, 140, 0.09);
+        transform: translateY(-1px);
+      }
+      .guide-item strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #f7f0df;
+      }
+      .guide-item span {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #a9b8ba;
+      }
+      .guide-more-btn {
+        margin-top: 10px;
+        color: var(--gold);
+        font-size: 11px;
+        text-align: left;
+      }
       /* 封面底部悬浮题词条：精确落于书本正下方雪地空白处，绝不压住书本底边 */
       .dedication-bar {
         position: absolute;
@@ -2092,6 +2173,7 @@
           </div>
         </div>
         <div class="tools">
+          <button type="button" class="pill-btn guides-btn" id="guidesBtn" title="专题玩法 / Holiday Guides" aria-haspopup="dialog" aria-controls="guidesModal">❄ 专题</button>
           <button type="button" class="pill-btn lang-btn" id="langBtn" title="Switch Language / 切换中英文">EN</button>
           <!-- 主题色盘与切歌仅在制卡人视角显示；收礼人视角自动锁定送礼人挑好的主题与音乐！ -->
           <div class="themes" id="headerThemePicker" role="group" aria-label="相册风格">
@@ -2194,16 +2276,8 @@
               <td id="guideRow4V">一键切换 1vN 共创模式，发链接或 9:16 二维码海报让好友挂匿名/署名祝福</td>
             </tr>
           </table>
-          <nav aria-label="Featured Holiday Guides" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11px">
-            <a href="/3d-christmas-card">3D Christmas Card</a>
-            <a href="/deco-my-tree-alternative">Deco My Tree Alternative</a>
-            <a href="/digital-gift-card-wrapper">Digital Gift Card Wrapper</a>
-            <a href="/online-christmas-tree">Online Christmas Tree</a>
-            <a href="/zh/3d-christmas-card">3D 圣诞电子贺卡</a>
-            <a href="/zh/christmas-tree-album">圣诞树照片相册</a>
-            <a href="/zh/friend-wish-tree">线上圣诞树挂祝福</a>
-          </nav>
         </details>
+          <button type="button" class="guide-more-btn" id="guideMoreBtn">查看全部 7 个专题 →</button>
       </aside>
       <div class="focus-nav" id="focusNav" hidden>
         <button id="prev" aria-label="上一张">
@@ -2506,6 +2580,34 @@
             <button type="button" class="secondary" id="viralShareCurrentPosterBtn" style="width:100%;justify-content:center">
               🖼️ 保存当前这棵树的 9:16 纪念海报晒朋友圈
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. 专题玩法总入口：把 7 个 SEO 落地页集中成一个可发现的面板 -->
+      <div id="guidesModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guidesTitle">
+        <div class="modal-card guides-card">
+          <div class="modal-head">
+            <h2 id="guidesTitle">❄ 冬夜专题与玩法</h2>
+            <button type="button" class="modal-close" id="closeGuidesModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+          </div>
+          <p class="modal-tip" style="margin:0 0 4px;text-align:left">选一篇专题，看看不同玩法、横向对比与成品示例。</p>
+          <div class="guides-group">
+            <h3>中文专题</h3>
+            <div class="guides-list">
+              <a class="guide-item" href="/zh/3d-christmas-card"><strong>3D 圣诞电子贺卡</strong><span>把照片、信件与配乐装进一本 3D 魔法书</span></a>
+              <a class="guide-item" href="/zh/christmas-tree-album"><strong>圣诞树照片相册</strong><span>挂在松枝上的拍立得回忆，可 360° 旋转欣赏</span></a>
+              <a class="guide-item" href="/zh/friend-wish-tree"><strong>线上圣诞树挂祝福</strong><span>发一条链接，让好友一起挂满匿名祝福</span></a>
+            </div>
+          </div>
+          <div class="guides-group">
+            <h3>English Guides</h3>
+            <div class="guides-list">
+              <a class="guide-item" href="/3d-christmas-card"><strong>3D Christmas Card</strong><span>An interactive magic book with photos, music &amp; gifts</span></a>
+              <a class="guide-item" href="/deco-my-tree-alternative"><strong>Deco My Tree Alternative</strong><span>A richer, photo-filled alternative to plain tree decorating</span></a>
+              <a class="guide-item" href="/digital-gift-card-wrapper"><strong>Digital Gift Card Wrapper</strong><span>Wrap a gift code inside a 3D tree with a secret box</span></a>
+              <a class="guide-item" href="/online-christmas-tree"><strong>Online Christmas Tree</strong><span>Grow a shareable tree and hang wishes with friends</span></a>
+            </div>
           </div>
         </div>
       </div>
@@ -10822,6 +10924,8 @@
           roleSender: '定制送礼',
           roleRecipient: '👁️ 收礼人视角',
           langSwitch: 'EN',
+          guidesBtn: '❄ 专题',
+          guidesTitle: '❄ 冬夜专题与玩法',
           themes: ['经典红绿金', '冰雪蓝银', '粉金梦幻', '极光流金'],
           effects: { firework: '烟花', heart: '爱心', snow: '大雪', light: '点亮', scatter: '吹散' },
           musicModes: [
@@ -10962,6 +11066,8 @@
           roleSender: 'Customize',
           roleRecipient: '👁️ Recipient View',
           langSwitch: '中文',
+          guidesBtn: '❄ Guides',
+          guidesTitle: '❄ Winter Night Guides',
           themes: ['Crimson & Gold', 'Frosted Silver', 'Rose Gold Dream', 'Northern Aurora'],
           effects: { firework: 'Fireworks', heart: 'Hearts', snow: 'Snowfall', light: 'Starlight', scatter: 'Breeze' },
           musicModes: [
@@ -11230,7 +11336,7 @@
       let selectedOrnamentIdx = 0;
       let savingToCloud = false;
 
-      const ALL_MODALS = ['cardModal', 'letterModal', 'giftRevealModal', 'wishModal', 'wishesWallModal', 'sharePublishModal', 'viralModal'];
+      const ALL_MODALS = ['cardModal', 'letterModal', 'giftRevealModal', 'wishModal', 'wishesWallModal', 'sharePublishModal', 'viralModal', 'guidesModal'];
       function closeAnyModal() {
         let closed = false;
         for (const id of ALL_MODALS) {
@@ -11383,6 +11489,8 @@
         $('roleSenderLabel').textContent = d.roleSender;
         $('roleRecipientLabel').textContent = d.roleRecipient;
         $('langBtn').textContent = d.langSwitch;
+        $('guidesBtn').textContent = d.guidesBtn;
+        $('guidesTitle').textContent = d.guidesTitle;
         $('readLetterLabel').textContent = d.readLetter;
         $('returnBook').textContent = d.returnBook;
 
@@ -12464,6 +12572,14 @@
       }
       $('makeCard').onclick = openCardModal;
       $('closeCardModal').onclick = () => ($('cardModal').hidden = true);
+
+      // ── 专题总入口：header 按钮 & 玩法指南里的「查看全部」都打开同一个面板 ──
+      $('guidesBtn').onclick = () => ($('guidesModal').hidden = false);
+      $('closeGuidesModal').onclick = () => ($('guidesModal').hidden = true);
+      $('guideMoreBtn').onclick = () => {
+        $('guide').hidden = true;
+        $('guidesModal').hidden = false;
+      };
       $('regenCardBtn').onclick = () => {
         renderGreetingCard();
         feedback(currentLang === 'en' ? 'Recaptured 3D angle' : '已重新截取当前视角');
