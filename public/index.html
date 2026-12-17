@@ -269,14 +269,22 @@
         position: absolute;
         left: 50%;
         transform: translateX(-50%);
-        top: calc(var(--top) + 5px);
-        padding: 8px 15px;
+        top: calc(var(--top) + 54px);
+        padding: 7px 15px;
         gap: 8px;
         border-radius: 30px;
         font-size: 12px;
         color: #dae0db;
         white-space: nowrap;
-        background: rgba(17, 34, 45, 0.58);
+        max-width: min(92vw, 620px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background: rgba(17, 34, 45, 0.68);
+        z-index: 4;
+      }
+      .has-tree .hint {
+        opacity: 0;
+        pointer-events: none;
       }
       .hint .icon {
         width: 16px;
@@ -696,7 +704,7 @@
         transition:
           opacity 0.22s,
           transform 0.25s;
-        z-index: 9;
+        z-index: 60;
         text-align: center;
       }
       .feedback {
@@ -843,9 +851,12 @@
           height: 17px;
         }
         .hint {
-          top: calc(var(--top) + 84px);
-          font-size: 10px;
+          top: calc(var(--top) + 92px);
+          font-size: 10.5px;
           padding: 5px 11px;
+        }
+        body.is-strict-recipient .hint {
+          top: calc(var(--top) + 52px);
         }
         /* 手机端把角色切换移到 header 下方独立一行，避免品牌区把工具按钮挤出屏幕 */
         .role-switch {
@@ -855,31 +866,33 @@
           transform: translateX(-50%);
         }
         .controls {
-          gap: 8px;
+          gap: 7px;
         }
         .primary,
         .secondary {
           min-height: 36px;
           font-size: 12px;
-          padding: 0 15px;
+          padding: 0 13px;
         }
         .photo-details {
           margin-top: 5px;
-          font-size: 9px;
+          font-size: 9.5px;
         }
         .photo-details .icon {
           width: 11px;
         }
         .return {
-          position: absolute;
-          right: 0;
-          bottom: 23px;
+          position: static;
           font-size: 11px;
+          margin: 0 2px;
         }
         .blessing-wrap {
           left: 50%;
-          top: calc(var(--top) + 116px);
-          max-width: 90vw;
+          top: calc(var(--top) + 92px);
+          max-width: 92vw;
+        }
+        body.is-strict-recipient .blessing-wrap {
+          top: calc(var(--top) + 54px);
         }
         .footer {
           align-items: end;
@@ -1129,17 +1142,33 @@
         color: var(--gold);
       }
       .footer {
-        grid-template-columns: auto auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         align-items: end;
       }
       .album-controls {
         grid-column: 2;
         grid-row: 1;
-        justify-self: start;
+        justify-self: center;
       }
       .album-controls .controls,
       .album-controls .photo-details {
-        justify-content: flex-start;
+        justify-content: center;
+      }
+      @media (max-width: 900px) {
+        .footer {
+          grid-template-columns: 1fr;
+          row-gap: 7px;
+        }
+        .album-controls {
+          grid-column: 1;
+          grid-row: 1;
+          justify-self: center;
+        }
+        .dock {
+          grid-column: 1;
+          grid-row: 2;
+          justify-self: center;
+        }
       }
       .dock {
         grid-column: 3;
@@ -1570,7 +1599,7 @@
       .dedication-bar {
         position: absolute;
         left: 50%;
-        bottom: calc(var(--bottom) + 52px);
+        bottom: calc(var(--bottom) + 72px);
         transform: translateX(-50%);
         z-index: 3;
         text-align: center;
@@ -2062,6 +2091,424 @@
           font-size: 10.5px;
         }
       }
+      /* ── v3 酷炫动态特效画布、首页功能介绍与内页入口、强裂变组件 ── */
+      #celebrationCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 45;
+      }
+      .home-showcase {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 5;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+      }
+      .home-showcase.is-visible {
+        opacity: 1;
+        visibility: visible;
+      }
+      .home-showcase:not(.is-visible),
+      .home-showcase:not(.is-visible) .home-panel,
+      .home-showcase:not(.is-visible) .home-mobile-strip {
+        pointer-events: none !important;
+      }
+      body.studio-open .home-showcase,
+      .turning-book .home-showcase {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none !important;
+      }
+      .home-panel {
+        position: absolute;
+        top: calc(var(--top) + 64px);
+        max-height: calc(100dvh - var(--top) - var(--bottom) - 146px);
+        overflow-y: auto;
+        pointer-events: auto;
+        border-radius: 20px;
+        background: linear-gradient(165deg, rgba(11, 24, 37, 0.84), rgba(15, 31, 46, 0.72));
+        border: 1px solid rgba(230, 199, 140, 0.32);
+        box-shadow: 0 18px 46px rgba(2, 8, 18, 0.45);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 16px 16px 14px;
+        scrollbar-width: thin;
+      }
+      .home-intro-panel {
+        left: max(var(--pad), env(safe-area-inset-left));
+        width: min(352px, 31vw);
+      }
+      .home-guides-panel {
+        right: max(var(--pad), env(safe-area-inset-right));
+        width: min(296px, 26vw);
+      }
+      .home-badge-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .home-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--gold);
+        background: rgba(230, 199, 140, 0.14);
+        border: 1px solid rgba(230, 199, 140, 0.38);
+      }
+      .home-collapse-btn {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .home-collapse-btn:hover {
+        color: var(--gold);
+        border-color: var(--gold);
+      }
+      .home-intro-title {
+        margin: 0 0 6px;
+        font: 600 18px/1.32 var(--serif);
+        color: #fff7e6;
+        letter-spacing: 0.03em;
+      }
+      .home-intro-desc {
+        margin: 0 0 12px;
+        font-size: 12px;
+        line-height: 1.62;
+        color: #c8d5d6;
+      }
+      .home-feature-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-bottom: 12px;
+      }
+      .home-feature-card {
+        text-align: left;
+        padding: 9px 9px 8px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(211, 224, 222, 0.16);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+      }
+      .home-feature-card:hover {
+        border-color: var(--gold);
+        background: rgba(230, 199, 140, 0.11);
+        transform: translateY(-1px);
+      }
+      .home-feature-card strong {
+        font-size: 11.5px;
+        color: #fff4dd;
+        font-weight: 600;
+      }
+      .home-feature-card span {
+        font-size: 10px;
+        line-height: 1.4;
+        color: #a9b9bb;
+      }
+      .home-cta-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .home-cta-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .home-cta-btn {
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .home-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+      .home-panel-head h3 {
+        margin: 0;
+        font: 600 13.5px/1.2 var(--serif);
+        color: var(--gold);
+        letter-spacing: 0.05em;
+      }
+      .home-panel-more {
+        font-size: 11px;
+        color: var(--gold);
+        opacity: 0.9;
+      }
+      .home-panel-more:hover {
+        text-decoration: underline;
+      }
+      .home-guide-links {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .home-guide-link {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 9px 11px;
+        border-radius: 12px;
+        border: 1px solid rgba(211, 224, 222, 0.16);
+        background: rgba(255, 255, 255, 0.04);
+        text-decoration: none;
+        transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+      }
+      .home-guide-link:hover {
+        border-color: var(--gold);
+        background: rgba(230, 199, 140, 0.11);
+        transform: translateY(-1px);
+      }
+      .home-guide-link strong {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #fff6e4;
+      }
+      .home-guide-link span {
+        font-size: 10.5px;
+        line-height: 1.4;
+        color: #a9b9bb;
+      }
+      .home-mobile-strip {
+        display: none;
+      }
+      .home-reopen-pill {
+        position: absolute;
+        left: max(var(--pad), env(safe-area-inset-left));
+        top: calc(var(--top) + 58px);
+        z-index: 6;
+        pointer-events: auto;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(11, 24, 37, 0.82);
+        border: 1px solid rgba(230, 199, 140, 0.42);
+        color: var(--gold);
+        font-size: 11.5px;
+        font-weight: 600;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .home-reopen-pill:hover {
+        border-color: var(--gold);
+        background: rgba(230, 199, 140, 0.16);
+      }
+      @media (max-width: 1080px) {
+        .home-intro-panel,
+        .home-guides-panel {
+          display: none;
+        }
+        .home-mobile-strip {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          bottom: calc(var(--bottom) + 88px);
+          width: min(94vw, 460px);
+          padding: 9px 11px;
+          border-radius: 16px;
+          background: rgba(10, 22, 34, 0.84);
+          border: 1px solid rgba(230, 199, 140, 0.34);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          pointer-events: auto;
+          box-shadow: 0 12px 32px rgba(2, 8, 18, 0.42);
+        }
+        .home-mobile-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .home-mobile-head strong {
+          font: 600 12.5px/1.2 var(--serif);
+          color: var(--gold);
+        }
+        .home-mobile-sub {
+          font-size: 10.5px;
+          color: #c5d2d3;
+          line-height: 1.4;
+          text-align: left;
+        }
+        .home-mobile-links {
+          display: flex;
+          gap: 6px;
+          overflow-x: auto;
+          scrollbar-width: none;
+          padding-bottom: 1px;
+        }
+        .home-mobile-links::-webkit-scrollbar { display: none; }
+        .home-mobile-chip {
+          flex-shrink: 0;
+          padding: 4px 10px;
+          border-radius: 999px;
+          font-size: 10.5px;
+          color: #f8f0df;
+          border: 1px solid rgba(230, 199, 140, 0.3);
+          background: rgba(255, 255, 255, 0.05);
+          text-decoration: none;
+        }
+        .home-mobile-chip:hover {
+          border-color: var(--gold);
+          color: var(--gold);
+        }
+        .home-reopen-pill {
+          top: calc(var(--top) + 132px);
+          left: 50%;
+          transform: translateX(-50%);
+          white-space: nowrap;
+        }
+        /* 首页玩法条展示时，底部题词条让位给玩法条，避免压住主按钮 */
+        .dedication-bar {
+          bottom: calc(var(--bottom) + 88px);
+        }
+        body.home-showcase-open .dedication-bar {
+          opacity: 0;
+          pointer-events: none;
+        }
+        body.home-showcase-open .notice,
+        body.is-strict-recipient .notice {
+          bottom: calc(var(--bottom) + 200px);
+        }
+      }
+      /* ── 收礼人特效进度条、共创祝福弹幕条 & 二维码分享卡片 ── */
+      .recipient-stats-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 10px;
+        color: #ffe7b8;
+        background: rgba(230, 199, 140, 0.14);
+        border: 1px solid rgba(230, 199, 140, 0.35);
+      }
+      .wish-ticker-pill {
+        pointer-events: auto;
+        margin: 6px auto 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: min(86vw, 420px);
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        color: #fff3da;
+        background: rgba(15, 31, 45, 0.78);
+        border: 1px solid rgba(230, 199, 140, 0.38);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .wish-ticker-pill:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .share-qr-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(230, 199, 140, 0.25);
+        margin-bottom: 10px;
+        text-align: left;
+      }
+      .share-qr-box {
+        width: 86px;
+        height: 86px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: #fffdf8;
+        padding: 5px;
+        display: grid;
+        place-items: center;
+      }
+      .share-qr-box canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .caption-thumb {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid rgba(230, 199, 140, 0.35);
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #0c1a27;
+      }
+      /* 首页玩法条在矮屏上隐藏副标题，给魔法书留出更多空间 */
+      @media (max-width: 1080px) and (max-height: 700px) {
+        .home-mobile-sub {
+          display: none;
+        }
+      }
+      /* 收礼人专属：隐藏首页玩法条残留、增强底部按钮呼吸光 */
+      body.is-strict-recipient .home-showcase,
+      body.is-strict-recipient .home-reopen-pill {
+        display: none !important;
+      }
+      .share-qr-box canvas {
+        image-rendering: pixelated;
+      }
+      .wish-ticker-pill {
+        cursor: pointer;
+        transition: border-color 0.2s, color 0.2s, opacity 0.3s;
+      }
+      body.is-strict-recipient .notice {
+        bottom: calc(var(--bottom) + 150px);
+      }
+      .viral-cta.pulse {
+        animation: goldPulse 2.4s infinite ease-in-out;
+      }
+      @media (max-width: 760px) {
+        .guides-btn {
+          padding: 0 9px;
+          height: 32px;
+          font-size: 10.5px;
+        }
+        .lang-btn {
+          min-width: 40px;
+          height: 32px;
+          padding: 0 8px;
+          font-size: 10.5px;
+        }
+      }
     </style>
     <script type="importmap">
       {
@@ -2156,6 +2603,7 @@
     </svg>
     <main id="stage" tabindex="0" aria-label="圣诞魔法书与三维圣诞树互动场景"></main>
     <div class="shade" aria-hidden="true"></div>
+    <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
     <div id="app">
       <header class="header">
         <div class="brand">
@@ -2200,8 +2648,79 @@
         <div class="dedication-pill">
           <div class="dedication-to" id="dedicationTo">✦ 致 特别的你 · 冬夜亲启 ✦</div>
           <div class="dedication-from" id="dedicationFrom">来自 冬夜来信 · 树下藏有惊喜盲盒</div>
+          <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 已有 1 人点亮这封来信</div>
         </div>
       </div>
+
+      <!-- 首页站点功能介绍 + 内页专题直接入口（仅在首页制卡态展示，收礼链接自动隐藏） -->
+      <button type="button" class="home-reopen-pill" id="homeReopenBtn" hidden>✨ 站点玩法与专题介绍</button>
+      <section class="home-showcase" id="homeShowcase" aria-label="站点功能介绍与专题入口">
+        <div class="home-panel home-intro-panel" id="homeIntroPanel">
+          <div class="home-badge-row">
+            <span class="home-badge" id="homeBadgeText">✨ 3D 动态礼物贺卡站</span>
+            <button type="button" class="home-collapse-btn" id="homeCollapseBtn">收起</button>
+          </div>
+          <h2 class="home-intro-title" id="homeIntroTitle">送一份会发光的 3D 冬夜魔法书</h2>
+          <p class="home-intro-desc" id="homeIntroDesc">免登录免下载。把合照、治愈配乐、火漆长信和惊喜盲盒装进 3D 魔法书，发一条短链让对方亲手拆开漫天烟花与圣诞树。</p>
+          <div class="home-feature-grid">
+            <button type="button" class="home-feature-card" id="featCardBook">
+              <strong id="featBookT">📖 3D 魔法书开箱</strong>
+              <span id="featBookD">姓名烫金压印 + 3 首圣诞名曲自动响起</span>
+            </button>
+            <button type="button" class="home-feature-card" id="featCardPhotos">
+              <strong id="featPhotosT">📷 拍立得记忆树</strong>
+              <span id="featPhotosD">挂 3～12 张合照，360° 旋转放大细看</span>
+            </button>
+            <button type="button" class="home-feature-card" id="featCardGifts">
+              <strong id="featGiftsT">🎁 树下 8 个盲盒</strong>
+              <span id="featGiftsD">藏口令/礼品卡、兑换券与定时胶囊</span>
+            </button>
+            <button type="button" class="home-feature-card" id="featCardCoop">
+              <strong id="featCoopT">🎄 1vN 好友共创</strong>
+              <span id="featCoopD">发链接或 9:16 扫码海报收匿名祝福</span>
+            </button>
+          </div>
+          <div class="home-cta-stack">
+            <div class="home-cta-row">
+              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">💝 定制 1v1 礼盒</button>
+              <button type="button" class="secondary home-cta-btn" id="homeStartCoopBtn">🎄 种共创圣诞树</button>
+            </div>
+            <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn" style="width:100%">✨ 立即体验收礼人炫酷拆盒视角</button>
+          </div>
+        </div>
+
+        <nav class="home-panel home-guides-panel" id="homeGuidesPanel" aria-label="玩法专题内页">
+          <div class="home-panel-head">
+            <h3 id="homeGuidesHeading">📚 玩法专题与场景指南</h3>
+            <button type="button" class="home-panel-more" id="homeAllGuidesBtn">全部 7 篇 →</button>
+          </div>
+          <div class="home-guide-links" id="homeGuideLinksList">
+            <a class="home-guide-link" href="/zh/3d-christmas-card"><strong><span>3D 圣诞电子贺卡定制</span><span>↗</span></strong><span>1v1 烫金魔法书 · 配乐、长信与树下盲盒全流程</span></a>
+            <a class="home-guide-link" href="/zh/christmas-tree-album"><strong><span>3D 圣诞树照片相册</span><span>↗</span></strong><span>把 12 张情侣/家人合照变成挂满松枝的拍立得</span></a>
+            <a class="home-guide-link" href="/zh/friend-wish-tree"><strong><span>线上圣诞树挂祝福</span><span>↗</span></strong><span>1vN 好友共创树 · 一键生成朋友圈 9:16 扫码海报</span></a>
+            <a class="home-guide-link" href="/digital-gift-card-wrapper"><strong><span>Digital Gift Card Wrapper</span><span>↗</span></strong><span>用 3D 魔法书包装电子礼品卡与专属兑换券</span></a>
+          </div>
+        </nav>
+
+        <div class="home-mobile-strip" id="homeMobileStrip">
+          <div class="home-mobile-head">
+            <strong id="homeMobileTitle">✨ 3D 圣诞魔法书礼物站</strong>
+            <button type="button" class="home-collapse-btn" id="homeMobileCollapseBtn">收起</button>
+          </div>
+          <div class="home-mobile-sub" id="homeMobileSub">内置 3 首配乐 · 12 张拍立得 · 8 个盲盒口令 · 1vN 共创树</div>
+          <div class="home-cta-row">
+            <button type="button" class="primary home-cta-btn" id="homeMobileGiftBtn" style="min-height:32px;font-size:11px">💝 定制 1v1 贺卡</button>
+            <button type="button" class="secondary home-cta-btn" id="homeMobileCoopBtn" style="min-height:32px;font-size:11px">🎄 种好友共创树</button>
+          </div>
+          <div class="home-mobile-links" id="homeMobileGuideLinks">
+            <a class="home-mobile-chip" href="/zh/3d-christmas-card">📖 3D 贺卡专题</a>
+            <a class="home-mobile-chip" href="/zh/christmas-tree-album">📷 照片相册树</a>
+            <a class="home-mobile-chip" href="/zh/friend-wish-tree">🎄 好友共创树</a>
+            <a class="home-mobile-chip" href="/3d-christmas-card">EN Guides ↗</a>
+          </div>
+        </div>
+      </section>
+
       <div class="blessing-wrap" id="blessBox" hidden>
         <button type="button" id="blessing" class="blessing" title="生成 9:16 纪念海报">
           <span></span>
@@ -2216,6 +2735,9 @@
             <svg class="icon" style="width:14px;height:14px"><use href="#i-star" /></svg>
             <span id="openWishesLabel">祝福墙 (0)</span>
           </button>
+        </div>
+        <div>
+          <button type="button" class="wish-ticker-pill" id="wishTickerBtn" hidden></button>
         </div>
       </div>
       <div class="footer">
@@ -2478,6 +3000,7 @@
             <div class="letter-sign" id="letterSignature">— 冬夜来信</div>
             <div class="modal-actions" style="margin-top:16px">
               <button type="button" class="primary" id="letterUnwrapNextBtn" style="min-height:38px">🎁 去拆树下惊喜盲盒</button>
+              <button type="button" class="secondary" id="letterReplyBtn" style="min-height:38px;color:#5c222c;border-color:#c9a368;background:rgba(201,163,104,0.16)" hidden>💌 回赠一封给 Ta</button>
             </div>
           </div>
         </div>
@@ -2523,6 +3046,9 @@
             <div class="modal-actions">
               <button type="button" class="primary" id="plantMyOwnAfterWishBtn" style="width:100%">🎄 免费种一棵我的 3D 圣诞树 →</button>
             </div>
+            <div class="modal-actions" style="margin-top:8px">
+              <button type="button" class="secondary" id="inviteMoreAfterWishBtn" style="width:100%">🔗 复制这棵树的链接，喊更多好友来挂祝福</button>
+            </div>
           </div>
         </div>
       </div>
@@ -2549,13 +3075,23 @@
             <button type="button" class="modal-close" id="closeShareModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <div id="cloudStatusBadge" class="cloud-badge" hidden>☁️ 已同步至云端短链</div>
-          <p class="modal-tip" id="shareModalSub" style="margin:0 0 8px;text-align:left">
+          <p class="modal-tip" id="shareModalSub" style="margin:0 0 10px;text-align:left">
             复制下方专属收礼链接发给对方，对方打开看到的是隐藏一切编辑按钮的纯净礼物现场：
           </p>
-          <div class="secret-code-box" id="generatedShareUrlBox" style="font-size:12px;max-height:68px;overflow-y:auto;text-align:left"></div>
+          <div class="share-qr-row">
+            <div class="share-qr-box"><canvas id="shareQrCanvas" width="160" height="160"></canvas></div>
+            <div style="min-width:0;flex:1">
+              <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px" id="shareQrLabel">📱 手机扫码或发送链接给收礼人</div>
+              <div class="secret-code-box" id="generatedShareUrlBox" style="font-size:11.5px;max-height:58px;overflow-y:auto;text-align:left;margin:0 0 6px;padding:8px 10px"></div>
+              <a id="openPreviewTabLink" href="#" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);text-decoration:underline">👁️ 在新标签页打开收礼效果 ↗</a>
+            </div>
+          </div>
           <div class="modal-actions" style="margin-top:10px">
             <button type="button" class="primary" id="copyShareLinkBtn" style="flex:1">🔗 复制收礼短链接</button>
-            <button type="button" class="secondary" id="openPosterFromShareBtn">🖼️ 存朋友圈/IG 扫码海报</button>
+            <button type="button" class="secondary" id="copyInviteMsgBtn" style="flex:1">💬 复制邀约文案+链接</button>
+          </div>
+          <div class="modal-actions" style="margin-top:7px">
+            <button type="button" class="secondary" id="openPosterFromShareBtn" style="width:100%">🖼️ 生成 9:16 朋友圈/IG 扫码纪念海报</button>
           </div>
         </div>
       </div>
@@ -2571,6 +3107,9 @@
             选一种玩法，30 秒定制你的专属 3D 魔法书圣诞树送给重要的人：
           </p>
           <div style="display:flex;flex-direction:column;gap:9px">
+            <button type="button" class="primary viral-cta" id="viralReplySenderBtn" style="width:100%;justify-content:center" hidden>
+              💌 回赠一封给 Ta（自动填好收件人）
+            </button>
             <button type="button" class="primary" id="viralStartGiftBtn" style="width:100%;justify-content:center">
               💝 制作 1v1 专属盲盒贺卡（回赠 Ta / 送挚友伴侣）
             </button>
@@ -2608,6 +3147,9 @@
               <a class="guide-item" href="/digital-gift-card-wrapper"><strong>Digital Gift Card Wrapper</strong><span>Wrap a gift code inside a 3D tree with a secret box</span></a>
               <a class="guide-item" href="/online-christmas-tree"><strong>Online Christmas Tree</strong><span>Grow a shareable tree and hang wishes with friends</span></a>
             </div>
+          </div>
+          <div class="modal-actions" style="margin-top:14px">
+            <button type="button" class="primary" id="guidesStartStudioBtn" style="width:100%">✨ 立即免费定制我的 3D 圣诞贺卡</button>
           </div>
         </div>
       </div>
@@ -8393,7 +8935,7 @@
         function prepareSpell() {
           const weights=v.themeWeights;
           const solid=weights.findIndex(w=>w>=.9999);
-          if(solid>=0) spellSheet=spellSheets[solid];
+          if(solid>=0) spellSheet=spellSheets[Math.min(solid,spellSheets.length-1)];
           else{
             if(weights[0]!==mixedA||weights[1]!==mixedB){
               mixedA=weights[0];mixedB=weights[1];
@@ -9911,6 +10453,7 @@
           .querySelectorAll('button')
           .forEach((b) => (b.disabled = !canUse()));
         $('blessBox').hidden = chapter < blessingPhase || focused;
+        app.classList.toggle('has-tree', chapter >= blessingPhase && !focused);
         if (world) {
           const a = world.album;
           $('photoCount').hidden = !a.customCount || !!window.__isRecipientView;
@@ -9923,6 +10466,7 @@
             : '第 ' + (a.index + 1) + ' / 共 ' + a.count + ' 张';
         }
         if (syncProUI) syncProUI(activeTree);
+        syncHomeShowcase();
       }
       function chooseTheme(n) {
         if (n === themeIndex || !themes[n]) return;
@@ -10034,12 +10578,14 @@
               world.trigger('light');
               audioSystem.play('light');
               flashAt = t;
+              celebration.finale(isStrictRecipientUrl || isLocalPreviewingRecipient);
             }
           },
           () => {
             chapter = 1;
             autoAfter = t + 3.2;
             fsm = 'TREE';
+            celebration.confetti(innerWidth * 0.5, innerHeight * 0.3, { count: 36, power: 460 });
           },
           'book',
         );
@@ -10687,7 +11233,7 @@
         lastView = snapshot(0);
         world.update(lastView);
         refresh();
-        showGuide(!stored('guide'), !stored('guide'));
+        showGuide(false);
         wake();
         readyBackend = (async () => {
           const { value, error } = await result;
@@ -10785,125 +11331,225 @@
           }
         },
       };
-      // 轻量纯 JS 二维码矩阵生成器（Byte 模式，ECC-L，支持 Version 1–6，离线零依赖）
+      // 纯 JS 二维码矩阵生成器（Byte 模式 · ECC-L · Version 1–10 自动选版 + 自动最优掩码，离线零依赖）
+      // 已通过 jsQR 解码校验：短链 / 中文 / 最长 271 字节链接均可被微信与系统相机识别
       function makeQrMatrix(text) {
         const bytes = new TextEncoder().encode(text);
-        const caps = [0, 17, 32, 53, 78, 106, 134];
-        if (bytes.length > caps[6]) throw new RangeError('链接超出二维码容量');
-        let ver = 1;
-        while (ver < 6 && bytes.length > caps[ver]) ver++;
+        const TOTAL = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+        const ECC_PER_BLOCK = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18];
+        const NUM_BLOCKS = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4];
+        const ALIGN = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+
+        let ver = 0;
+        for (let v = 1; v <= 10; v++) {
+          const cap = (TOTAL[v] - ECC_PER_BLOCK[v] * NUM_BLOCKS[v]) * 8;
+          if (4 + (v <= 9 ? 8 : 16) + bytes.length * 8 <= cap) { ver = v; break; }
+        }
+        if (!ver) throw new RangeError('链接超出二维码容量');
         const size = ver * 4 + 17;
-        const totalCW = [0, 26, 44, 70, 100, 134, 172][ver];
-        const ecCount = [0, 7, 10, 15, 20, 26, 36][ver];
-        const dataCW = totalCW - ecCount;
+        const ccBits = ver <= 9 ? 8 : 16;
+
+        // ── 数据位流：Byte 模式 ──
         const bits = [];
-        const pushBits = (val, len) => {
-          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
-        };
-        pushBits(0b0100, 4);
-        pushBits(bytes.length, 8);
-        for (const b of bytes) pushBits(b, 8);
-        pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+        push(0b0100, 4);
+        push(bytes.length, ccBits);
+        for (const b of bytes) push(b, 8);
+        const dataCap = (TOTAL[ver] - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver]) * 8;
+        push(0, Math.min(4, dataCap - bits.length));
         while (bits.length % 8) bits.push(0);
-        const cw = [];
+        const data = [];
         for (let i = 0; i < bits.length; i += 8) {
           let v = 0;
           for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
-          cw.push(v);
+          data.push(v);
         }
-        for (let i = 0; cw.length < dataCW; i++) cw.push(i % 2 ? 0x11 : 0xec);
+        for (let pad = 0xec; data.length < dataCap / 8; pad ^= 0xec ^ 0x11) data.push(pad);
+
+        // ── Reed-Solomon 纠错（GF(256)）──
         const gfExp = new Uint8Array(512), gfLog = new Uint8Array(256);
         for (let i = 0, x = 1; i < 255; i++) {
-          gfExp[i] = x;
-          gfLog[x] = i;
-          x <<= 1;
-          if (x & 0x100) x ^= 0x11d;
+          gfExp[i] = x; gfLog[x] = i;
+          x <<= 1; if (x & 0x100) x ^= 0x11d;
         }
         for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
-        const gfMul = (a, b) => (a && b ? gfExp[gfLog[a] + gfLog[b]] : 0);
-        const blockCount = ver === 6 ? 2 : 1;
-        const dataPerBlock = dataCW / blockCount;
-        const ecPerBlock = ecCount / blockCount;
-        let gen = [1];
-        for (let i = 0; i < ecPerBlock; i++) {
-          const nextGen = new Array(gen.length + 1).fill(0);
-          for (let j = 0; j < gen.length; j++) {
-            nextGen[j] ^= gen[j];
-            nextGen[j + 1] ^= gfMul(gen[j], gfExp[i]);
-          }
-          gen = nextGen;
+        const mul = (a, b) => (a && b ? gfExp[gfLog[a] + gfLog[b]] : 0);
+        const eccLen = ECC_PER_BLOCK[ver];
+        const numBlocks = NUM_BLOCKS[ver];
+        const rawCodewords = TOTAL[ver];
+        const numShortBlocks = numBlocks - (rawCodewords % numBlocks);
+        const shortBlockLen = Math.floor(rawCodewords / numBlocks);
+        let div = [1];
+        for (let i = 0; i < eccLen; i++) {
+          const next = new Array(div.length + 1).fill(0);
+          for (let j = 0; j < div.length; j++) { next[j] ^= div[j]; next[j + 1] ^= mul(div[j], gfExp[i]); }
+          div = next;
         }
         const blocks = [];
-        for (let start = 0; start < dataCW; start += dataPerBlock) {
-          const data = cw.slice(start, start + dataPerBlock);
-          const msg = [...data, ...new Uint8Array(ecPerBlock)];
-          for (let i = 0; i < dataPerBlock; i++) {
-            const coef = msg[i];
-            if (coef) for (let j = 0; j < gen.length; j++) msg[i + j] ^= gfMul(gen[j], coef);
+        let k = 0;
+        for (let i = 0; i < numBlocks; i++) {
+          const datLen = shortBlockLen - eccLen + (i < numShortBlocks ? 0 : 1);
+          const dat = data.slice(k, k + datLen); k += datLen;
+          const rem = new Uint8Array(eccLen);
+          for (const b of dat) {
+            const factor = b ^ rem[0];
+            rem.copyWithin(0, 1); rem[eccLen - 1] = 0;
+            for (let j = 0; j < eccLen; j++) rem[j] ^= mul(div[j + 1], factor);
           }
-          blocks.push([...data, ...msg.slice(dataPerBlock)]);
+          blocks.push({ dat, rem });
         }
-        const full = [];
-        for (let i = 0; i < dataPerBlock + ecPerBlock; i++) {
-          for (const block of blocks) full.push(block[i]);
-        }
-        const grid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const codewords = [];
+        for (let i = 0; i < shortBlockLen + 1; i++) for (const b of blocks) if (i < b.dat.length) codewords.push(b.dat[i]);
+        for (let i = 0; i < eccLen; i++) for (const b of blocks) codewords.push(b.rem[i]);
+
+        // ── 功能图形 ──
+        const modules = Array.from({ length: size }, () => new Uint8Array(size));
         const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
-        const setMod = (r, c, val, fn = false) => {
-          if (r >= 0 && r < size && c >= 0 && c < size) {
-            grid[r][c] = val ? 1 : 0;
-            if (fn) isFunc[r][c] = 1;
+        const setFn = (r, c, dark) => {
+          if (r < 0 || c < 0 || r >= size || c >= size) return;
+          modules[r][c] = dark ? 1 : 0; isFunc[r][c] = 1;
+        };
+        for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+        const finder = (cr, cc) => {
+          for (let dr = -4; dr <= 4; dr++) for (let dc = -4; dc <= 4; dc++) {
+            const d = Math.max(Math.abs(dr), Math.abs(dc));
+            setFn(cr + dr, cc + dc, d !== 2 && d !== 4);
           }
         };
-        const finder = (r0, c0) => {
-          for (let r = -1; r <= 7; r++) {
-            for (let c = -1; c <= 7; c++) {
-              const on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-              setMod(r0 + r, c0 + c, on, true);
-            }
-          }
-        };
-        finder(0, 0);
-        finder(0, size - 7);
-        finder(size - 7, 0);
-        const alignPos = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]][ver];
-        if (alignPos.length) {
-          const a = alignPos[1];
-          for (let r = -2; r <= 2; r++) {
-            for (let c = -2; c <= 2; c++) {
-              setMod(a + r, a + c, Math.max(Math.abs(r), Math.abs(c)) !== 1, true);
-            }
+        finder(3, 3); finder(3, size - 4); finder(size - 4, 3);
+        const pos = ALIGN[ver];
+        for (let i = 0; i < pos.length; i++) for (let j = 0; j < pos.length; j++) {
+          if ((i === 0 && j === 0) || (i === 0 && j === pos.length - 1) || (i === pos.length - 1 && j === 0)) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+            setFn(pos[i] + dr, pos[j] + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
           }
         }
-        for (let i = 8; i < size - 8; i++) {
-          setMod(6, i, i % 2 === 0, true);
-          setMod(i, 6, i % 2 === 0, true);
+        // 预留格式信息区域（左上 + 左下/右上两份）+ 固定暗模块
+        for (let i = 0; i < 9; i++) { if (i !== 6) { setFn(i, 8, false); setFn(8, i, false); } }
+        for (let i = 0; i < 7; i++) setFn(size - 1 - i, 8, false);
+        for (let i = 0; i < 8; i++) setFn(8, size - 1 - i, false);
+        setFn(size - 8, 8, true);
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+          const vbits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (vbits >>> i) & 1, a = size - 11 + (i % 3), b = Math.floor(i / 3);
+            setFn(a, b, bit); setFn(b, a, bit);
+          }
         }
-        setMod(size - 8, 8, 1, true);
-        const formatBit = i => (0b111011111000100 >> i) & 1; // ECC-L, Mask 0
-        for (let i = 0; i < 6; i++) setMod(i, 8, formatBit(i), true);
-        setMod(7, 8, formatBit(6), true);
-        setMod(8, 8, formatBit(7), true);
-        setMod(8, 7, formatBit(8), true);
-        for (let i = 9; i < 15; i++) setMod(8, 14 - i, formatBit(i), true);
-        for (let i = 0; i < 8; i++) setMod(8, size - 1 - i, formatBit(i), true);
-        for (let i = 8; i < 15; i++) setMod(size - 15 + i, 8, formatBit(i), true);
+
+        // ── 数据位按之字形填入 ──
         let bitIdx = 0;
-        const totalBits = full.length * 8;
-        for (let col = size - 1, up = true; col > 0; col -= 2, up = !up) {
-          if (col === 6) col--;
-          for (let i = 0; i < size; i++) {
-            const row = up ? size - 1 - i : i;
-            for (let dx = 0; dx < 2; dx++) {
-              const c = col - dx;
-              if (isFunc[row][c]) continue;
-              const b = bitIdx < totalBits ? (full[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1 : 0;
-              bitIdx++;
-              grid[row][c] = b ^ ((row + c) % 2 === 0 ? 1 : 0);
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              const upward = ((right + 1) & 2) === 0;
+              const r = upward ? size - 1 - vert : vert;
+              if (!isFunc[r][c]) {
+                modules[r][c] = bitIdx < codewords.length * 8 ? (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1 : 0;
+                bitIdx++;
+              }
             }
           }
         }
-        return grid;
+
+        // ── 掩码 + 格式信息（自动挑选罚分最低的掩码）──
+        const applyMask = (mask) => {
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+            if (isFunc[r][c]) continue;
+            let inv;
+            switch (mask) {
+              case 0: inv = (r + c) % 2 === 0; break;
+              case 1: inv = r % 2 === 0; break;
+              case 2: inv = c % 3 === 0; break;
+              case 3: inv = (r + c) % 3 === 0; break;
+              case 4: inv = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; break;
+              case 5: inv = ((r * c) % 2) + ((r * c) % 3) === 0; break;
+              case 6: inv = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0; break;
+              default: inv = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0; break;
+            }
+            if (inv) modules[r][c] ^= 1;
+          }
+        };
+        const drawFormat = (mask) => {
+          const dataF = (1 << 3) | mask; // ECC-L = 01
+          let rem = dataF;
+          for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+          const fb = ((dataF << 10) | rem) ^ 0x5412;
+          const g = (i) => (fb >>> i) & 1;
+          for (let i = 0; i < 6; i++) setFn(i, 8, g(i));
+          setFn(7, 8, g(6)); setFn(8, 8, g(7)); setFn(8, 7, g(8));
+          for (let i = 9; i < 15; i++) setFn(8, 14 - i, g(i));
+          for (let i = 0; i < 8; i++) setFn(8, size - 1 - i, g(i));
+          for (let i = 8; i < 15; i++) setFn(size - 15 + i, 8, g(i));
+          setFn(size - 8, 8, true);
+        };
+        const penalty = () => {
+          let score = 0;
+          for (let r = 0; r < size; r++) {
+            let runColor = 0, runLen = 0;
+            for (let c = 0; c < size; c++) {
+              if (modules[r][c] === runColor) { runLen++; if (runLen === 5) score += 3; else if (runLen > 5) score++; }
+              else { runColor = modules[r][c]; runLen = 1; }
+            }
+          }
+          for (let c = 0; c < size; c++) {
+            let runColor = 0, runLen = 0;
+            for (let r = 0; r < size; r++) {
+              if (modules[r][c] === runColor) { runLen++; if (runLen === 5) score += 3; else if (runLen > 5) score++; }
+              else { runColor = modules[r][c]; runLen = 1; }
+            }
+          }
+          for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+            const v = modules[r][c];
+            if (v === modules[r][c + 1] && v === modules[r + 1][c] && v === modules[r + 1][c + 1]) score += 3;
+          }
+          const pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+          const pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+          const match = (get, start) => {
+            let a = true, b = true;
+            for (let i = 0; i < 11; i++) { const v = get(start + i); if (v !== pat1[i]) a = false; if (v !== pat2[i]) b = false; }
+            return a || b;
+          };
+          for (let r = 0; r < size; r++) for (let c = 0; c <= size - 11; c++) if (match((i) => modules[r][i], c)) score += 40;
+          for (let c = 0; c < size; c++) for (let r = 0; r <= size - 11; r++) if (match((i) => modules[i][c], r)) score += 40;
+          let dark = 0;
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += modules[r][c];
+          const total = size * size;
+          score += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
+          return score;
+        };
+        let bestMask = 0, bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          applyMask(m); drawFormat(m);
+          const s = penalty();
+          if (s < bestScore) { bestScore = s; bestMask = m; }
+          applyMask(m);
+        }
+        applyMask(bestMask); drawFormat(bestMask);
+        return modules;
+      }
+
+      // 把二维码矩阵绘制到 canvas（分享弹窗二维码）
+      function drawQrToCanvas(canvas, text) {
+        if (!canvas) return false;
+        const c = canvas.getContext('2d');
+        const size = canvas.width;
+        c.clearRect(0, 0, size, size);
+        let m;
+        try { m = makeQrMatrix(text); } catch { return false; }
+        const cell = Math.max(1, Math.floor(size / (m.length + 4)));
+        const offset = Math.floor((size - cell * m.length) / 2);
+        c.fillStyle = '#fffdf8';
+        c.fillRect(0, 0, size, size);
+        c.fillStyle = '#0e1d2b';
+        for (let r = 0; r < m.length; r++) for (let col = 0; col < m.length; col++) {
+          if (m[r][col] === 1) c.fillRect(offset + col * cell, offset + r * cell, cell, cell);
+        }
+        return true;
       }
 
       // ── v2 双语商业裂变 + Cloudflare Workers 云端同步引擎 ──
@@ -11056,6 +11702,40 @@
             regenBtn: '重新截取当前 3D 角度',
             tip: '朋友圈 / 小红书 / IG 无法直发外链时，发这张带专属码的海报即可扫码直达',
           },
+          home: {
+            badge: '✨ 3D 动态礼物贺卡站',
+            title: '送一份会发光的 3D 冬夜魔法书',
+            desc: '免登录免下载。把合照、治愈配乐、火漆长信和惊喜盲盒装进 3D 魔法书，发一条短链让对方亲手拆开漫天烟花与圣诞树。',
+            collapse: '收起',
+            reopen: '✨ 站点玩法与专题介绍',
+            features: [
+              { t: '📖 3D 魔法书开箱', d: '姓名烫金压印 + 3 首圣诞名曲自动响起' },
+              { t: '📷 拍立得记忆树', d: '挂 3～12 张合照，360° 旋转放大细看' },
+              { t: '🎁 树下 8 个盲盒', d: '藏口令/礼品卡、兑换券与定时胶囊' },
+              { t: '🎄 1vN 好友共创', d: '发链接或 9:16 扫码海报收匿名祝福' },
+            ],
+            ctaGift: '💝 定制 1v1 礼盒',
+            ctaCoop: '🎄 种共创圣诞树',
+            ctaDemo: '✨ 立即体验收礼人炫酷拆盒视角',
+            guidesHeading: '📚 玩法专题与场景指南',
+            allGuides: '全部 7 篇 →',
+            guides: [
+              { href: '/zh/3d-christmas-card', t: '3D 圣诞电子贺卡定制', d: '1v1 烫金魔法书 · 配乐、长信与树下盲盒全流程' },
+              { href: '/zh/christmas-tree-album', t: '3D 圣诞树照片相册', d: '把 12 张情侣/家人合照变成挂满松枝的拍立得' },
+              { href: '/zh/friend-wish-tree', t: '线上圣诞树挂祝福', d: '1vN 好友共创树 · 一键生成朋友圈 9:16 扫码海报' },
+              { href: '/digital-gift-card-wrapper', t: 'Digital Gift Card Wrapper', d: '用 3D 魔法书包装电子礼品卡与专属兑换券' },
+            ],
+            mobileTitle: '✨ 3D 圣诞魔法书礼物站',
+            mobileSub: '内置 3 首配乐 · 12 张拍立得 · 8 个盲盒口令 · 1vN 共创树',
+            mobileCtaGift: '💝 定制 1v1 贺卡',
+            mobileCtaCoop: '🎄 种好友共创树',
+            mobileChips: [
+              { href: '/zh/3d-christmas-card', t: '📖 3D 贺卡专题' },
+              { href: '/zh/christmas-tree-album', t: '📷 照片相册树' },
+              { href: '/zh/friend-wish-tree', t: '🎄 好友共创树' },
+              { href: '/digital-gift-card-wrapper', t: '🎁 礼品卡包装' },
+            ],
+          },
         },
         en: {
           brand: 'Winter Letter',
@@ -11197,6 +11877,40 @@
             saveBtn: 'Save 9:16 Story Image',
             regenBtn: 'Recapture Current 3D Angle',
             tip: 'Share to Instagram Stories, TikTok or WhatsApp Status with scannable QR',
+          },
+          home: {
+            badge: '✨ 3D Animated Greeting Gift Studio',
+            title: 'Send a Glowing 3D Winter Magic Book',
+            desc: 'No sign-up, no app. Tuck photos, cozy music, a wax-sealed letter and secret gift boxes inside a 3D magic book — share one link and watch them unwrap fireworks & a glowing tree.',
+            collapse: 'Hide',
+            reopen: '✨ Features & Holiday Guides',
+            features: [
+              { t: '📖 3D Book Unboxing', d: 'Gold-foil name embossing + 3 holiday melodies' },
+              { t: '📷 Polaroid Memory Tree', d: 'Hang 3–12 photos, orbit 360° & zoom in' },
+              { t: '🎁 8 Secret Gift Boxes', d: 'Gift codes, IOU coupons & time-locked capsules' },
+              { t: '🎄 1vN Group Wish Tree', d: 'Collect signed or Secret Santa wishes via link or QR' },
+            ],
+            ctaGift: '💝 Create 1v1 Gift Book',
+            ctaCoop: '🎄 Plant Group Wish Tree',
+            ctaDemo: '✨ Preview the Recipient Unboxing Show',
+            guidesHeading: '📚 Holiday Guides',
+            allGuides: 'All 7 →',
+            guides: [
+              { href: '/3d-christmas-card', t: 'Interactive 3D Christmas Card', d: 'A gold-foil magic book with music, letter & gift boxes' },
+              { href: '/deco-my-tree-alternative', t: 'Deco My Tree Alternative', d: 'A richer, photo-filled group tree with Secret Santa wishes' },
+              { href: '/digital-gift-card-wrapper', t: 'Digital Gift Card Wrapper', d: 'Wrap an eGift code or IOU coupon in a 3D book' },
+              { href: '/online-christmas-tree', t: 'Online Photo Christmas Tree', d: 'Turn family & couple photos into hanging Polaroids' },
+            ],
+            mobileTitle: '✨ 3D Winter Magic Book Studio',
+            mobileSub: '3 melodies · 12 Polaroids · 8 gift boxes · 1vN Group Tree',
+            mobileCtaGift: '💝 Create 1v1 Card',
+            mobileCtaCoop: '🎄 Plant Group Tree',
+            mobileChips: [
+              { href: '/3d-christmas-card', t: '📖 3D Card Guide' },
+              { href: '/online-christmas-tree', t: '📷 Photo Tree' },
+              { href: '/deco-my-tree-alternative', t: '🎄 Group Tree' },
+              { href: '/digital-gift-card-wrapper', t: '🎁 Gift Wrapper' },
+            ],
           },
         },
       };
@@ -11402,6 +12116,9 @@
         const inRecipient = isStrictRecipientUrl || isLocalPreviewingRecipient;
         window.__isRecipientView = inRecipient;
         window.__proStateCopy = inRecipient ? d.stateCopyRecipient : d.stateCopySender;
+        document.body.classList.toggle('is-strict-recipient', isStrictRecipientUrl);
+        updateRecipientStats();
+        updateWishTicker();
 
         // 1. 顶部栏分流：真实收礼链接隐藏视角切换条；只要处于收礼视角（含预览），就隐藏主题色盘与切歌按钮！
         $('creatorRoleBar').hidden = isStrictRecipientUrl;
@@ -11801,6 +12518,11 @@
         $('letterBodyText').textContent = cardState.letter || tDict().letterTemplates[0].text;
         $('letterSignature').textContent = currentLang === 'en' ? `With love, ${fromName} · Dec 2026` : `—— ${fromName} · 2026 冬夜手书`;
         $('letterUnwrapNextBtn').textContent = currentLang === 'en' ? '🎁 Unwrap Gifts Under the Tree' : '🎁 去拆树下惊喜盲盒';
+        const showReply = isStrictRecipientUrl || isLocalPreviewingRecipient;
+        $('letterReplyBtn').hidden = !showReply;
+        $('letterReplyBtn').textContent = currentLang === 'en'
+          ? `💌 Send a Letter Back to ${cardState.from || 'Them'}`
+          : `💌 回赠一封给 ${cardState.from || 'Ta'}`;
         audioSystem?.play('photo');
         $('letterModal').hidden = false;
         refresh();
@@ -11858,6 +12580,9 @@
         if (idx === 0 && cardState.gift1On && (cardState.gift1Title || cardState.gift1Code)) {
           world?.trigger('firework');
           audioSystem?.play('coin');
+          celebration.coins(20);
+          celebration.confetti(innerWidth / 2, innerHeight * 0.34, { count: 54, power: 520 });
+          celebration.firework(innerWidth * 0.5, innerHeight * 0.3, { power: 360 });
           const codeStr = cardState.gift1Code || (en ? 'GIFT-2026-LOVE' : '圣诞快乐2026');
           const safeUrl = /^https?:\/\//i.test(cardState.gift1Link) ? cardState.gift1Link : '';
           const html = `
@@ -11886,12 +12611,21 @@
               onClick: () => window.open(safeUrl, '_blank', 'noopener,noreferrer'),
             });
           }
+          if (isStrictRecipientUrl || isLocalPreviewingRecipient) {
+            actions.push({
+              label: en ? '💌 Send a Winter Letter Back' : '💌 回赠一封冬夜来信给 Ta',
+              primary: false,
+              onClick: () => { $('giftRevealModal').hidden = true; replyToSender(); },
+            });
+          }
           showGiftRevealModal(en ? '🎁 Unwrapped Secret Gift!' : '🎁 拆出头号专属惊喜！', html, actions);
           return;
         }
 
         if (idx === 1 && cardState.voucherOn && cardState.voucherTitle) {
           effect('heart');
+          celebration.hearts(innerWidth / 2, innerHeight * 0.46, 16);
+          celebration.confetti(innerWidth / 2, innerHeight * 0.38, { count: 40, colors: ['#ff9fb2', '#ffd1dc', '#e6c78c', '#fff4dd'] });
           const stampHtml = voucherClaimed
             ? `<div class="voucher-stamp">${en ? '✓ CLAIMED & SAVED' : '✓ 已盖章生效 · 截图保存'}</div>`
             : '';
@@ -11910,6 +12644,8 @@
                 voucherClaimed = true;
                 audioSystem?.play('light');
                 world?.trigger('firework');
+                celebration.confetti(innerWidth / 2, innerHeight * 0.42, { count: 48, power: 520 });
+                celebration.hearts(innerWidth / 2, innerHeight * 0.48, 14);
                 const slot = document.getElementById('voucherStampSlot');
                 if (slot) slot.innerHTML = `<div class="voucher-stamp">${en ? '✓ CLAIMED & SAVED' : '✓ 已盖章生效 · 截图保存'}</div>`;
                 notify(en ? 'Coupon claimed! Screenshot to redeem anytime.' : '盖章成功！截图发给对方即可兑现特权～');
@@ -11951,6 +12687,8 @@
             return;
           }
           effect('snow');
+          celebration.snow(36);
+          celebration.sparkle(innerWidth / 2, innerHeight * 0.4, 20);
           const html = `
             <div class="fortune-box">
               <span class="fortune-rarity rarity-UR">${en ? 'UNLOCKED CAPSULE' : '时间胶囊已开启'}</span>
@@ -11975,6 +12713,8 @@
         const wishIdx = idx - 3;
         if (cardState.wishes && cardState.wishes[wishIdx]) {
           const w = cardState.wishes[wishIdx];
+          celebration.confetti(innerWidth / 2, innerHeight * 0.36, { count: 34, power: 460 });
+          celebration.hearts(innerWidth / 2, innerHeight * 0.46, 10);
           const html = `
             <div class="fortune-box">
               <span class="fortune-rarity rarity-SSR">${w.icon || '🌟'} ${en ? 'FRIEND ORNAMENT' : '好友挂件盲盒'}</span>
@@ -11990,6 +12730,9 @@
 
         const fList = tDict().fortunes;
         const fort = fList[idx % fList.length];
+        celebration.confetti(innerWidth / 2, innerHeight * 0.36, { count: 44, power: 500 });
+        if (fort.rarity === 'UR') celebration.coins(16);
+        else if (idx % 2 === 0) celebration.firework(innerWidth * 0.5, innerHeight * 0.32, { power: 300 });
         const html = `
           <div class="fortune-box">
             <span class="fortune-rarity rarity-${fort.rarity}">${fort.rarity} · ${en ? '2027 FORTUNE' : '冬夜上上签'}</span>
@@ -12088,6 +12831,7 @@
         $('inpWishText').value = '';
         world?.trigger('firework');
         audioSystem?.play('light');
+        celebration.finale(false);
 
         $('wishDoneBadge').textContent = en ? 'ORNAMENT LIT ✨' : '挂件已点亮 ✨';
         $('wishDoneTitle').textContent = en ? 'Your Wish Is Hanging on the Tree!' : '祝福已成功挂上 Ta 的圣诞树！';
@@ -12097,6 +12841,7 @@
         $('plantMyOwnAfterWishBtn').textContent = en ? '🎄 Plant My Own 3D Tree (Free) →' : '🎄 免费种一棵我的 3D 圣诞树 →';
         $('wishFormWrap').hidden = true;
         $('wishSuccessWrap').hidden = false;
+        wishTickerIdx = 0;
         applyLanguageAndState(false);
       };
 
@@ -12134,7 +12879,7 @@
         isStrictRecipientUrl = false;
         isLocalPreviewingRecipient = false;
         if (history.replaceState && ['http:', 'https:'].includes(location.protocol)) {
-          try { history.replaceState(null, '', '/'); } catch {}
+          try { history.replaceState(null, '', currentLang === 'en' ? '/en' : '/zh'); } catch {}
         }
         const en = currentLang === 'en';
         cardState.cardMode = mode;
@@ -12172,6 +12917,14 @@
         $('viralShareCurrentPosterBtn').textContent = en
           ? '🖼️ Save 9:16 Story Poster of This Tree'
           : '🖼️ 保存当前这棵树的 9:16 纪念海报晒朋友圈';
+        const canReply = isStrictRecipientUrl || isLocalPreviewingRecipient;
+        $('viralReplySenderBtn').hidden = !canReply;
+        if (canReply) {
+          const senderName = (cardState.from || '').trim();
+          $('viralReplySenderBtn').textContent = senderName
+            ? (en ? `💌 Reply with a Letter to ${senderName} (auto-filled)` : `💌 回赠一封给 ${senderName}（自动填好收件人）`)
+            : (en ? '💌 Reply with Your Own Winter Letter' : '💌 回赠一封冬夜来信给 Ta');
+        }
         $('viralModal').hidden = false;
       }
       $('viralReplyBtn').onclick = openViralModal;
@@ -12331,12 +13084,20 @@
           : '';
         $('shareModalTitle').textContent = en ? '✨ Your Winter Letter Is Ready!' : '✨ 专属冬夜来信已封存！';
         $('shareModalSub').textContent = en
-          ? 'Send this link via iMessage / WhatsApp / DM. Your recipient sees a pure, distraction-free 3D magic book with your chosen music & gifts:'
-          : '复制下方专属链接发给微信好友，对方点开看到的是隐藏一切编辑按钮的纯净礼物现场（自动响起你选的配乐）：';
+          ? 'Send this link via iMessage / WhatsApp / DM, or let them scan the QR. Your recipient sees a pure, distraction-free 3D magic book with your chosen music & gifts:'
+          : '复制下方专属链接发给微信好友，或直接让对方扫左侧二维码。对方点开看到的是隐藏一切编辑按钮的纯净礼物现场（自动响起你选的配乐）：';
         $('generatedShareUrlBox').textContent = finalUrl;
         $('copyShareLinkBtn').textContent = en ? '🔗 Copy Gift Link' : '🔗 一键复制收礼链接';
-        $('openPosterFromShareBtn').textContent = en ? '🖼️ Save 9:16 QR Story Poster' : '🖼️ 存朋友圈/IG 扫码海报';
+        $('copyInviteMsgBtn').textContent = en ? '💬 Copy Invite Text + Link' : '💬 复制邀约文案+链接';
+        $('openPosterFromShareBtn').textContent = en ? '🖼️ Generate 9:16 QR Story Poster' : '🖼️ 生成 9:16 朋友圈/IG 扫码海报';
+        const qrOk = drawQrToCanvas($('shareQrCanvas'), finalUrl);
+        $('shareQrLabel').textContent = qrOk
+          ? (en ? '📱 Scan QR on phone or send the link' : '📱 手机扫码或发送链接给收礼人')
+          : (en ? '🔗 Link is long—copy it below to send' : '🔗 链接较长，请复制下方链接发送');
+        $('openPreviewTabLink').href = finalUrl;
         $('sharePublishModal').hidden = false;
+        celebration.confetti(innerWidth / 2, innerHeight * 0.28, { count: 60, power: 520 });
+        celebration.firework(innerWidth * 0.5, innerHeight * 0.26, { power: 340 });
       }
 
       $('sealShareBtn').onclick = sealAndPublishCard;
@@ -12607,6 +13368,8 @@
           if (res.ok) {
             const json = await res.json();
             if (json?.data) hydrateCardData(json.data);
+            if (typeof json?.views === 'number') cardViewCount = json.views;
+            updateRecipientStats();
           }
         } catch {}
       }
@@ -12645,7 +13408,506 @@
       applyLanguageAndState = (syncSampleNames = false) => {
         _origApplyLang(syncSampleNames);
         syncGuideLanguage();
+        syncHomeLanguage();
+        updateRecipientStats();
+        updateWishTicker();
+        syncHomeShowcase();
       };
+
+      // ══════════════════════════════════════════════════════════════════
+      // v3 酷炫庆典礼花引擎 · 首页玩法/专题面板控制 · 裂变增长组件
+      // ══════════════════════════════════════════════════════════════════
+
+      // ── 1) 全屏 2D 粒子画布：彩带、烟花、金币雨、爱心、飘雪、光环 ──
+      const celebration = (() => {
+        const canvas = $('celebrationCanvas');
+        const ctx = canvas.getContext('2d');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const PALETTE = ['#e6c78c', '#ffd98a', '#b03749', '#e2566b', '#3e8f73', '#8fd6c2', '#fff4dd', '#db88a0', '#9bdbff', '#f3c98b'];
+        const GOLD = ['#ffe9b8', '#e6c78c', '#f7d68a', '#fff6dd'];
+        const PINKS = ['#ff8fa3', '#ffd1dc', '#f7b2c4', '#fff4dd', '#e6c78c'];
+        let W = 1, H = 1, dpr = 1, raf = 0, last = 0;
+        const parts = [];
+        const MAX = 640;
+        const sprites = {};
+        function makeSprite(inner, outer, coreStop = 0.35) {
+          const c = document.createElement('canvas');
+          c.width = c.height = 64;
+          const g = c.getContext('2d');
+          const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          grad.addColorStop(0, inner); grad.addColorStop(coreStop, outer); grad.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+          return c;
+        }
+        sprites.glow = makeSprite('rgba(255,255,255,0.95)', 'rgba(255,240,200,0.55)');
+        sprites.snow = makeSprite('rgba(255,255,255,0.98)', 'rgba(232,244,255,0.55)', 0.2);
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = Math.max(1, innerWidth); H = Math.max(1, innerHeight);
+          canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && parts.length) kick(); });
+        function add(p) {
+          if (parts.length >= MAX) parts.splice(0, parts.length - MAX + 1);
+          parts.push(p);
+        }
+        const rnd = (a, b) => a + Math.random() * (b - a);
+        const pick = (arr) => arr[(Math.random() * arr.length) | 0];
+
+        function confetti(x, y, opts = {}) {
+          const n = reduced ? Math.min(14, opts.count || 40) : (opts.count || 56);
+          const spread = opts.spread ?? Math.PI * 2;
+          const angle = opts.angle ?? -Math.PI / 2;
+          const power = opts.power ?? 420;
+          const colors = opts.colors || PALETTE;
+          for (let i = 0; i < n; i++) {
+            const a = angle + (Math.random() - 0.5) * spread;
+            const sp = power * rnd(0.32, 1.12);
+            const streamer = Math.random() < 0.14;
+            add({
+              k: streamer ? 'streamer' : 'confetti',
+              x, y,
+              vx: Math.cos(a) * sp + (opts.vx || 0), vy: Math.sin(a) * sp + (opts.vy || 0),
+              g: rnd(560, 820), drag: 0.988,
+              w: streamer ? rnd(2.5, 4) : rnd(5, 10), h: streamer ? rnd(20, 38) : rnd(3, 6.5),
+              color: pick(colors),
+              rot: Math.random() * 6.28, vr: rnd(-11, 11),
+              flip: Math.random() * 6.28, vf: rnd(5, 13),
+              sway: rnd(14, 54), sf: rnd(1.6, 3.8), phase: Math.random() * 6.28,
+              age: 0, life: rnd(2.3, 4.4),
+            });
+          }
+          kick();
+        }
+        function firework(x = W / 2, y = H * 0.34, opts = {}) {
+          const palettes = [GOLD, PINKS, ['#8fe3c8', '#d6fff2', '#fff4dd'], ['#9bdbff', '#e8f7ff', '#fff4dd'], ['#ffd98a', '#ffb46b', '#fff3d1']];
+          const colors = opts.colors || pick(palettes);
+          const n = reduced ? 16 : (opts.count || Math.round(rnd(48, 68)));
+          const power = opts.power || 330;
+          add({ k: 'ring', x, y, r: 4, vr: opts.ring || 230, color: colors[0], lw: 2.2, age: 0, life: 0.72 });
+          add({ k: 'flash', x, y, r: 90, color: colors[0], age: 0, life: 0.32 });
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2 + Math.random() * 0.28;
+            const sp = power * rnd(0.28, 1.1);
+            add({
+              k: 'spark', x, y, px: x, py: y,
+              vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+              g: 86, drag: 0.952,
+              color: pick(colors), size: rnd(1.5, 3.4),
+              age: 0, life: rnd(0.85, 1.75), twinkle: Math.random() * 6.28,
+            });
+          }
+          kick();
+        }
+        function rocket(x, targetY, opts = {}) {
+          add({
+            k: 'rocket', x, y: H + 10, targetY: Math.max(40, targetY),
+            vy: -rnd(760, 920), g: 120, color: opts.colors ? opts.colors[0] : pick(GOLD),
+            colors: opts.colors, age: 0, life: 3, trail: 0,
+          });
+          kick();
+        }
+        function coins(n = 18, opts = {}) {
+          const count = reduced ? Math.min(8, n) : n;
+          for (let i = 0; i < count; i++) {
+            add({
+              k: 'coin', x: opts.x ?? rnd(W * 0.08, W * 0.92), y: opts.y ?? rnd(-H * 0.25, -10),
+              vx: rnd(-40, 40), vy: rnd(90, 220), g: 260, drag: 0.995,
+              r: rnd(8, 14), rot: rnd(-0.5, 0.5), vr: rnd(-2, 2), spin: Math.random() * 6.28, vs: rnd(4, 8),
+              age: 0, life: rnd(2.8, 4.4),
+            });
+          }
+          kick();
+        }
+        function hearts(x = W / 2, y = H * 0.42, n = 16) {
+          const count = reduced ? Math.min(6, n) : n;
+          for (let i = 0; i < count; i++) {
+            add({
+              k: 'heart', x: x + rnd(-70, 70), y: y + rnd(-30, 30),
+              vx: rnd(-60, 60), vy: rnd(-220, -90), g: -20, drag: 0.99,
+              size: rnd(9, 20), color: pick(['#ff8fa3', '#ffb3c1', '#e2566b', '#ffd1dc', '#e6c78c']),
+              rot: rnd(-0.35, 0.35), vr: rnd(-1.2, 1.2), sway: rnd(16, 44), sf: rnd(2, 4), phase: Math.random() * 6.28,
+              age: 0, life: rnd(1.9, 3.2),
+            });
+          }
+          kick();
+        }
+        function snow(n = 46, opts = {}) {
+          const count = reduced ? Math.min(16, n) : n;
+          for (let i = 0; i < count; i++) {
+            add({
+              k: 'flake', x: rnd(-20, W + 20), y: opts.top ? rnd(-H * 0.25, 0) : rnd(-H * 0.3, H * 0.2),
+              vx: rnd(-24, 24), vy: rnd(38, 96), g: 0, drag: 1,
+              size: rnd(2.4, 6.4), alpha: rnd(0.3, 0.75),
+              sway: rnd(18, 52), sf: rnd(0.7, 1.7), phase: Math.random() * 6.28,
+              age: 0, life: rnd(4.5, 7.5),
+            });
+          }
+          kick();
+        }
+        function sparkle(x, y, n = 14) {
+          const count = reduced ? 4 : n;
+          for (let i = 0; i < count; i++) {
+            const a = Math.random() * 6.28, sp = rnd(20, 130);
+            add({
+              k: 'spark', x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, g: -10, drag: 0.965,
+              color: pick(GOLD), size: rnd(1.2, 2.6), age: 0, life: rnd(0.6, 1.2), twinkle: Math.random() * 6.28,
+            });
+          }
+          kick();
+        }
+        function finale(big = false) {
+          const cx = W / 2, cy = H * 0.33;
+          const beats = big ? [0, 150, 320, 520, 760, 1020, 1320, 1650] : [0, 220, 480, 800];
+          beats.forEach((delay, i) => {
+            setTimeout(() => {
+              if (document.hidden) return;
+              const fx = cx + rnd(-W * (big ? 0.28 : 0.2), W * (big ? 0.28 : 0.2));
+              const fy = cy + rnd(-H * 0.16, H * 0.14);
+              if (i % 2 === 0) firework(fx, fy, { power: big ? 360 : 320 });
+              else rocket(fx, fy, { colors: pick([GOLD, PINKS, ['#8fe3c8', '#d6fff2'], ['#9bdbff', '#e8f7ff']]) });
+            }, delay);
+          });
+          confetti(0, H * 0.92, { count: big ? 72 : 44, angle: -Math.PI * 0.3, spread: 0.62, power: 980, vx: 60 });
+          confetti(W, H * 0.92, { count: big ? 72 : 44, angle: -Math.PI * 0.7, spread: 0.62, power: 980, vx: -60 });
+          setTimeout(() => confetti(W / 2, H * 0.08, { count: big ? 54 : 34, angle: Math.PI / 2, spread: Math.PI, power: 150, vy: 50 }), 240);
+          if (big) setTimeout(() => { coins(14); hearts(W / 2, H * 0.45, 12); }, 700);
+        }
+        function ambient() {
+          snow(42, { top: true });
+          setTimeout(() => snow(26), 1500);
+          for (let i = 0; i < 3; i++) setTimeout(() => { if (!document.hidden) sparkle(rnd(W * 0.15, W * 0.85), rnd(H * 0.15, H * 0.55), 10); }, 500 + i * 900);
+        }
+
+        function update(p, dt) {
+          if (p.k === 'rocket') {
+            p.vy += p.g * dt; p.y += p.vy * dt;
+            p.trail += dt;
+            if (p.trail > 0.028) {
+              p.trail = 0;
+              add({ k: 'spark', x: p.x + rnd(-2, 2), y: p.y + rnd(0, 8), px: p.x, py: p.y + 8, vx: rnd(-18, 18), vy: rnd(20, 60), g: 40, drag: 0.96, color: '#ffe6ae', size: rnd(1, 2), age: 0, life: rnd(0.3, 0.55), twinkle: 0 });
+            }
+            if (p.y <= p.targetY || p.vy > -80) { p.age = p.life + 1; firework(p.x, Math.max(40, p.y), { colors: p.colors }); }
+            return;
+          }
+          if (p.k === 'ring') { p.r += (p.vr || 0) * dt; return; }
+          if (p.k === 'flash') { p.r += 260 * dt; return; }
+          p.px = p.x; p.py = p.y;
+          if (p.drag) { const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vy *= d; }
+          if (p.g) p.vy += p.g * dt;
+          p.x += p.vx * dt + (p.sway ? Math.sin(p.age * p.sf + p.phase) * p.sway * dt : 0);
+          p.y += p.vy * dt;
+          if (p.rot !== undefined && p.vr !== undefined) p.rot += p.vr * dt;
+          if (p.flip !== undefined) p.flip += p.vf * dt;
+          if (p.spin !== undefined) p.spin += p.vs * dt;
+        }
+
+        function drawHeart(x, y, s, rot) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s / 18, s / 18);
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.bezierCurveTo(-12, -4, -9, -14, 0, -7);
+          ctx.bezierCurveTo(9, -14, 12, -4, 0, 6);
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+
+        function draw(p) {
+          const fade = p.life ? Math.min(1, (p.life - p.age) / Math.min(0.6, p.life * 0.35)) : 1;
+          if (p.k === 'confetti') {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.flip) * 0.9 + 0.1);
+            ctx.globalAlpha = fade; ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          } else if (p.k === 'streamer') {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + Math.sin(p.flip) * 0.5);
+            ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = p.color; ctx.lineWidth = p.w; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-p.h / 2, 0);
+            ctx.quadraticCurveTo(0, Math.sin(p.flip) * p.h * 0.28, p.h / 2, 0);
+            ctx.stroke(); ctx.restore();
+          } else if (p.k === 'spark') {
+            const tw = 0.55 + 0.45 * Math.sin(p.age * 26 + p.twinkle);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = Math.min(1, fade * tw);
+            ctx.strokeStyle = p.color; ctx.lineWidth = p.size * 0.9; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+            ctx.globalAlpha = Math.min(1, fade * 1.1);
+            const g = p.size * 4.2;
+            ctx.drawImage(sprites.glow, p.x - g, p.y - g, g * 2, g * 2);
+            ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.283); ctx.fill();
+            ctx.restore();
+          } else if (p.k === 'coin') {
+            const sx = Math.cos(p.spin);
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(Math.abs(sx) < 0.12 ? 0.12 : sx, 1);
+            ctx.globalAlpha = fade;
+            const grad = ctx.createLinearGradient(-p.r, -p.r, p.r, p.r);
+            grad.addColorStop(0, '#fff3c4'); grad.addColorStop(0.5, '#e9c26d'); grad.addColorStop(1, '#b8862f');
+            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.283); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,246,214,0.9)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, p.r * 0.68, 0, 6.283); ctx.stroke();
+            ctx.fillStyle = 'rgba(120,80,20,0.55)'; ctx.font = `700 ${Math.round(p.r * 1.1)}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('✦', 0, 1);
+            ctx.restore();
+          } else if (p.k === 'heart') {
+            ctx.save(); ctx.globalAlpha = fade * 0.92; ctx.fillStyle = p.color;
+            drawHeart(p.x, p.y, p.size, p.rot + Math.sin(p.age * 3 + p.phase) * 0.18);
+            ctx.restore();
+          } else if (p.k === 'flake') {
+            ctx.save(); ctx.globalAlpha = Math.min(1, p.alpha * fade); const s = p.size * 1.9;
+            ctx.drawImage(sprites.snow, p.x - s, p.y - s, s * 2, s * 2);
+            ctx.restore();
+          } else if (p.k === 'ring') {
+            ctx.save(); ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = p.color; ctx.lineWidth = p.lw * fade + 0.4;
+            ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, p.r), 0, 6.283); ctx.stroke(); ctx.restore();
+          } else if (p.k === 'flash') {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.55;
+            const s = p.r * 1.4;
+            ctx.drawImage(sprites.glow, p.x - s, p.y - s, s * 2, s * 2); ctx.restore();
+          } else if (p.k === 'rocket') {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9;
+            const s = 22; ctx.drawImage(sprites.glow, p.x - s, p.y - s, s * 2, s * 2);
+            ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 6.283); ctx.fill(); ctx.restore();
+          }
+        }
+
+        function frame(ts) {
+          raf = 0;
+          if (document.hidden) { last = 0; return; }
+          const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
+          last = ts;
+          ctx.clearRect(0, 0, W, H);
+          for (let i = parts.length - 1; i >= 0; i--) {
+            const p = parts[i];
+            p.age += dt;
+            if (p.age >= p.life) { parts.splice(i, 1); continue; }
+            update(p, dt);
+            draw(p);
+          }
+          if (parts.length) raf = requestAnimationFrame(frame);
+          else { last = 0; ctx.clearRect(0, 0, W, H); }
+        }
+        function kick() {
+          if (!raf && parts.length && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); }
+        }
+        return { confetti, firework, rocket, coins, hearts, snow, sparkle, finale, ambient };
+      })();
+
+      // ── 2) 首页站点介绍 + 专题内页入口（仅制卡人首页展示；收礼链接/翻书/抽屉/弹窗自动让位）──
+      let homeCollapsed = stored('home-collapsed') === '1';
+      let cardViewCount = Number(window.__PRELOADED_CARD__?.views || 0);
+      let wishTickerIdx = 0, wishTickerTimer = 0, wishTickerList = [];
+
+      function isHomeContext() {
+        const inRecipient = isStrictRecipientUrl || isLocalPreviewingRecipient;
+        const studioOpen = $('studioDrawer').classList.contains('open');
+        const modalOpen = ALL_MODALS.some((id) => { const el = $(id); return el && !el.hidden; });
+        return !inRecipient && fsm === 'BOOK' && !transition && !studioOpen && !modalOpen;
+      }
+      function syncHomeShowcase() {
+        const eligible = isHomeContext();
+        const show = eligible && !homeCollapsed;
+        const box = $('homeShowcase');
+        if (box) {
+          box.classList.toggle('is-visible', show);
+          box.setAttribute('aria-hidden', String(!show));
+        }
+        $('homeReopenBtn').hidden = !(eligible && homeCollapsed);
+        document.body.classList.toggle('home-showcase-open', show);
+        document.body.classList.toggle('studio-open', $('studioDrawer').classList.contains('open'));
+        document.body.classList.toggle('is-strict-recipient', isStrictRecipientUrl);
+        if (show && !$('guide').hidden) showGuide(false);
+      }
+      function setHomeCollapsed(v) {
+        homeCollapsed = v;
+        remember('home-collapsed', v ? '1' : '0');
+        syncHomeShowcase();
+      }
+      function syncHomeLanguage() {
+        const h = tDict().home;
+        if (!h) return;
+        $('homeBadgeText').textContent = h.badge;
+        $('homeIntroTitle').textContent = h.title;
+        $('homeIntroDesc').textContent = h.desc;
+        $('homeCollapseBtn').textContent = h.collapse;
+        $('homeReopenBtn').textContent = h.reopen;
+        const featIds = [['featBookT', 'featBookD'], ['featPhotosT', 'featPhotosD'], ['featGiftsT', 'featGiftsD'], ['featCoopT', 'featCoopD']];
+        h.features.forEach((f, i) => { $(featIds[i][0]).textContent = f.t; $(featIds[i][1]).textContent = f.d; });
+        $('homeStartGiftBtn').textContent = h.ctaGift;
+        $('homeStartCoopBtn').textContent = h.ctaCoop;
+        $('homeDemoRecipientBtn').textContent = h.ctaDemo;
+        $('homeGuidesHeading').textContent = h.guidesHeading;
+        $('homeAllGuidesBtn').textContent = h.allGuides;
+        $('homeGuideLinksList').innerHTML = h.guides.map((g) => `<a class="home-guide-link" href="${g.href}"><strong><span>${escapeHtml(g.t)}</span><span>↗</span></strong><span>${escapeHtml(g.d)}</span></a>`).join('');
+        $('homeMobileTitle').textContent = h.mobileTitle;
+        $('homeMobileSub').textContent = h.mobileSub;
+        $('homeMobileCollapseBtn').textContent = h.collapse;
+        $('homeMobileGiftBtn').textContent = h.mobileCtaGift;
+        $('homeMobileCoopBtn').textContent = h.mobileCtaCoop;
+        $('homeMobileGuideLinks').innerHTML = h.mobileChips.map((c) => `<a class="home-mobile-chip" href="${c.href}">${escapeHtml(c.t)}</a>`).join('');
+      }
+
+      function openHomeStudio(mode, tab = 'cover') {
+        if (mode === 'coop') { startFreshTree('coop'); return; }
+        cardState.cardMode = 'gift';
+        syncDrawerInputsFromState();
+        applyLanguageAndState(false);
+        enterSenderStudio(true, tab);
+      }
+      function demoRecipientFlow() {
+        if (fsm !== 'BOOK' || transition) return;
+        enterRecipientPreview();
+        goOpen();
+      }
+      $('homeCollapseBtn').onclick = () => setHomeCollapsed(true);
+      $('homeMobileCollapseBtn').onclick = () => setHomeCollapsed(true);
+      $('homeReopenBtn').onclick = () => setHomeCollapsed(false);
+      $('homeStartGiftBtn').onclick = () => openHomeStudio('gift', 'cover');
+      $('homeMobileGiftBtn').onclick = () => openHomeStudio('gift', 'cover');
+      $('homeStartCoopBtn').onclick = () => startFreshTree('coop');
+      $('homeMobileCoopBtn').onclick = () => startFreshTree('coop');
+      $('homeDemoRecipientBtn').onclick = demoRecipientFlow;
+      $('featCardBook').onclick = () => openHomeStudio('gift', 'cover');
+      $('featCardPhotos').onclick = () => openHomeStudio('gift', 'photos');
+      $('featCardGifts').onclick = () => openHomeStudio('gift', 'gifts');
+      $('featCardCoop').onclick = () => startFreshTree('coop');
+      $('homeAllGuidesBtn').onclick = () => { $('guidesModal').hidden = false; };
+      $('guidesStartStudioBtn').onclick = () => { $('guidesModal').hidden = true; openHomeStudio('gift', 'cover'); };
+      $('help').onclick = () => {
+        if (isHomeContext()) { setHomeCollapsed(!homeCollapsed); return; }
+        showGuide($('guide').hidden);
+      };
+
+      // 弹窗 / 制卡抽屉的任何开合都即时同步首页面板，避免遮挡与点击穿透
+      const homeSyncObserver = new MutationObserver(() => syncHomeShowcase());
+      ['studioDrawer', ...ALL_MODALS].forEach((id) => {
+        const el = $(id);
+        if (el) homeSyncObserver.observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] });
+      });
+
+      // ── 3) 裂变增长：回赠 / 收礼人气泡 / 祝福弹幕 / 分享二维码与邀约文案 ──
+      function updateRecipientStats() {
+        const pill = $('recipientStatsPill');
+        if (!pill) return;
+        if (!isStrictRecipientUrl) { pill.hidden = true; return; }
+        const en = currentLang === 'en';
+        const views = Math.max(1, cardViewCount || 1);
+        const wishes = (cardState.wishes || []).length;
+        let text;
+        if (cardState.cardMode === 'coop') {
+          text = wishes > 0
+            ? (en ? `✨ ${views} visits · ${wishes} friend wishes hung` : `✨ 已有 ${views} 人点亮 · ${wishes} 枚好友祝福已挂上`)
+            : (en ? `✨ Be the first to hang a wish ornament` : `✨ 来当第 1 位挂上祝福的好友吧`);
+        } else {
+          text = views > 1
+            ? (en ? `✨ ${views} people have opened this letter` : `✨ 已有 ${views} 人点亮这封来信`)
+            : (en ? `✨ You are the 1st to unwrap this letter` : `✨ 你是第 1 位拆开这封来信的人`);
+        }
+        pill.textContent = text;
+        pill.hidden = false;
+      }
+      function renderWishTicker() {
+        const btn = $('wishTickerBtn');
+        if (!wishTickerList.length) return;
+        const en = currentLang === 'en';
+        const w = wishTickerList[wishTickerIdx % wishTickerList.length];
+        btn.textContent = `${w.icon || '🌟'} ${w.author || (en ? 'Secret Santa' : '神秘圣诞老人')}${en ? ': ' : '：'}${w.text}`;
+      }
+      function updateWishTicker() {
+        const btn = $('wishTickerBtn');
+        if (!btn) return;
+        wishTickerList = cardState.wishes || [];
+        if (!wishTickerList.length) {
+          btn.hidden = true;
+          if (wishTickerTimer) { clearInterval(wishTickerTimer); wishTickerTimer = 0; }
+          return;
+        }
+        wishTickerIdx = wishTickerIdx % wishTickerList.length;
+        renderWishTicker();
+        btn.hidden = false;
+        if (!wishTickerTimer) {
+          wishTickerTimer = setInterval(() => {
+            if (!wishTickerList.length || btn.hidden) return;
+            wishTickerIdx = (wishTickerIdx + 1) % wishTickerList.length;
+            renderWishTicker();
+          }, 4200);
+        }
+      }
+      $('wishTickerBtn').onclick = openWishesWall;
+
+      // 收礼人一键回赠：自动把原送礼人填进收件人、把原收礼人填进署名
+      function replyToSender() {
+        const en = currentLang === 'en';
+        const sender = (cardState.from || '').trim();
+        const me = (cardState.to || '').trim();
+        startFreshTree('gift');
+        const def = defaultCardConfig(currentLang);
+        if (sender) cardState.to = sender;
+        if (me && me !== '各位好友' && me !== 'Friends') cardState.from = me;
+        // 回赠时清空原卡的口令/兑换券与长信，避免把收到的礼品码原样寄回
+        cardState.letter = def.letter;
+        cardState.gift1On = def.gift1On;
+        cardState.gift1Title = def.gift1Title;
+        cardState.gift1Code = def.gift1Code;
+        cardState.gift1Link = '';
+        cardState.voucherOn = def.voucherOn;
+        cardState.voucherTitle = def.voucherTitle;
+        cardState.timeLock = 'none';
+        cardState.capsuleNote = def.capsuleNote;
+        cardState.photos = [];
+        cardState.headline = sender
+          ? (en ? `A little winter magic right back to you, ${sender}!` : `回赠一份冬夜魔法给你，${sender}！`)
+          : (en ? 'Sending a little winter magic right back to you!' : '回赠一份冬夜魔法给你！');
+        blessingText = cardState.headline;
+        remember('blessing-custom-v2', blessingText);
+        syncDrawerInputsFromState();
+        applyLanguageAndState(false);
+        notify(
+          en
+            ? `Recipient pre-filled: ${cardState.to || 'your friend'}! Pick a melody, then seal to send your reply.`
+            : `已自动填好收件人「${cardState.to || 'Ta'}」和署名！挑一首歌、封存后就能回赠啦～`,
+          4600,
+        );
+      }
+      $('letterReplyBtn').onclick = () => { $('letterModal').hidden = true; replyToSender(); };
+      $('viralReplySenderBtn').onclick = () => { $('viralModal').hidden = true; replyToSender(); };
+
+      function buildInviteMessage(url) {
+        const en = currentLang === 'en';
+        const to = (cardState.to || '').trim();
+        const from = (cardState.from || '').trim();
+        if (cardState.cardMode === 'coop') {
+          return en
+            ? `🎄 ${from || 'I'} planted a 2026 Winter Wish Tree! Tap to hang a wish ornament (signed or Secret Santa) and unwrap surprises together: ${url}`
+            : `🎄 ${from || '我'}在「冬夜来信」种了一棵 2026 圣诞树！点开链接挂一枚祝福挂件（可匿名），一起点亮它：${url}`;
+        }
+        return en
+          ? `💌 ${from || 'Someone special'} sent you a 3D Winter Letter${to ? ' for ' + to : ''}! Tap to open the glowing magic book, play music & unwrap 8 secret gift boxes: ${url}`
+          : `💌 ${from || 'TA'} 给你准备了一份会发光的 3D 冬夜来信${to ? '（致 ' + to + '）' : ''}！点开亲手翻开魔法书、拆树下 8 个惊喜盲盒：${url}`;
+      }
+      $('copyInviteMsgBtn').onclick = async () => {
+        const en = currentLang === 'en';
+        const url = lastGeneratedShareUrl || (activeCloudCardId ? `${location.origin}/c/${activeCloudCardId}` : buildOfflineFallbackUrl());
+        const msg = buildInviteMessage(url);
+        try { await navigator.clipboard.writeText(msg); } catch {}
+        if (navigator.share && compactDevice) {
+          try { await navigator.share({ title: en ? 'Winter Night Letter' : '冬夜来信', text: msg }); return; } catch {}
+        }
+        feedback(en ? 'Invite Copied!' : '邀约文案已复制！');
+        notify(en ? 'Invite message + link copied—paste it into WhatsApp / iMessage / DM!' : '邀约文案+链接已复制！直接粘贴到微信/朋友圈/群聊即可发送～');
+      };
+      $('inviteMoreAfterWishBtn').onclick = async () => {
+        const en = currentLang === 'en';
+        const url = activeCloudCardId && ['http:', 'https:'].includes(location.protocol) ? `${location.origin}/c/${activeCloudCardId}` : location.href.split('#')[0];
+        const msg = en
+          ? `🎄 Hang a wish ornament on this 2026 Winter Tree and unwrap surprises together: ${url}`
+          : `🎄 来这棵 2026 冬夜圣诞树挂一枚你的祝福挂件，一起拆惊喜：${url}`;
+        try { await navigator.clipboard.writeText(msg); } catch {}
+        feedback(en ? 'Invite Copied!' : '邀约已复制！');
+        notify(en ? 'Invite text copied—paste it in your group chat!' : '邀约文案+链接已复制，快发到群聊/朋友圈喊好友来挂祝福吧！');
+      };
+
 
       applyLanguageAndState(false);
       Promise.all([boot(), fetchCloudCardIfNeeded()])
@@ -12654,6 +13916,11 @@
           applyLanguageAndState(true);
           if (cardState.photos && cardState.photos.length) {
             await loadRemotePhotosIntoAlbum(cardState.photos);
+          }
+          if (isStrictRecipientUrl) {
+            document.body.classList.add('is-strict-recipient');
+            updateRecipientStats();
+            setTimeout(() => celebration.ambient(), 600);
           }
           if (!isStrictRecipientUrl && urlParams.get('openStudio') === '1') {
             const tab = ['cover', 'photos', 'gifts'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'cover';
