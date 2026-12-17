@@ -198,11 +198,11 @@ function startServer(port) {
   });
 
   server.listen(port, () => {
-    console.log('\n🎄 《冬夜来信 · Winter Night Letter》本地全栈服务已启动！');
+    console.log('\n🎄 《冬日贺卡 · Winter Card》本地全栈服务已启动！');
     console.log(`👉 制卡首页（中文）：    http://127.0.0.1:${port}/zh`);
     console.log(`👉 制卡首页（英文）：    http://127.0.0.1:${port}/en`);
     console.log(`👉 英文 SEO 专题示例：   http://127.0.0.1:${port}/3d-christmas-card`);
-    console.log(`👉 裂变截流专题示例：    http://127.0.0.1:${port}/deco-my-tree-alternative`);
+    console.log(`👉 照片树专题示例：      http://127.0.0.1:${port}/online-christmas-tree`);
     console.log(`👉 中文 SEO 专题示例：   http://127.0.0.1:${port}/zh/3d-christmas-card`);
     console.log(`🗺️  全站 Sitemap：       http://127.0.0.1:${port}/sitemap.xml`);
     console.log(`💾 本地数据库与上传照片保存在 ./.local-db/ 目录（按 Ctrl+C 停止）\n`);

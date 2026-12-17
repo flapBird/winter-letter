@@ -1,7 +1,7 @@
 /**
- * 《冬夜来信 · Winter Night Letter》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
+ * 《冬日贺卡 · Winter Card》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
  * - 首页（/、/en、/zh）：按语言自动输出纯净中/英文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD
- * - 7 个 SEO 专题内页：直接 SSR 吐出完整语义 HTML + FAQPage JSON-LD，点击按钮直达 3D 制卡台对应模式
+ * - 4 个 SEO 专题内页：直接 SSR 吐出完整语义 HTML + FAQPage JSON-LD，点击按钮直达 3D 制卡台
  * - 自动生成 /sitemap.xml 与 /robots.txt（自动匹配你绑定的任何域名）
  * - 私人收礼短链 (/c/:id)：服务端预注入卡片数据 + 动态 OG 标题 + 强制 noindex 保护隐私
  */
@@ -40,17 +40,6 @@ async function ensureSchema(env) {
         created_at INTEGER NOT NULL
       )`,
     ),
-    env.DB.prepare(
-      `CREATE TABLE IF NOT EXISTS wishes (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        card_id TEXT NOT NULL,
-        icon TEXT NOT NULL DEFAULT '🌟',
-        author TEXT NOT NULL DEFAULT '',
-        content TEXT NOT NULL,
-        created_at INTEGER NOT NULL
-      )`,
-    ),
-    env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_wishes_card_id ON wishes(card_id, id DESC)`),
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS media (
         key TEXT PRIMARY KEY,
@@ -96,7 +85,7 @@ function detectRequestLang(request, url, forcedLang = '') {
   return accept.includes('zh') ? 'zh' : 'en';
 }
 
-async function loadCardWithWishes(env, cardId, incrementView = false) {
+async function loadCard(env, cardId, incrementView = false) {
   if (!env.DB) return null;
   await ensureSchema(env);
   const row = await env.DB.prepare('SELECT id, payload_json, views FROM cards WHERE id = ?1')
@@ -113,20 +102,6 @@ async function loadCardWithWishes(env, cardId, incrementView = false) {
     data = JSON.parse(row.payload_json);
   } catch {
     return null;
-  }
-
-  const wishRows = await env.DB.prepare(
-    'SELECT icon, author, content FROM wishes WHERE card_id = ?1 ORDER BY id DESC LIMIT 50',
-  )
-    .bind(cardId)
-    .all();
-
-  if (wishRows?.results?.length) {
-    data.w = wishRows.results.map((r) => ({
-      icon: r.icon || '🌟',
-      author: r.author || '',
-      text: r.content || '',
-    }));
   }
   return { id: row.id, views: (row.views || 0) + (incrementView ? 1 : 0), data };
 }
@@ -151,7 +126,17 @@ export default {
       });
     }
 
-    // ── 1. SEO 专题内页（中英文共 7 个高转化落地页） ──
+    // ── 0.5 旧专题路径 301 到保留专题 ──
+    const LEGACY_REDIRECTS = {
+      '/deco-my-tree-alternative': '/3d-christmas-card',
+      '/digital-gift-card-wrapper': '/3d-christmas-card',
+      '/zh/friend-wish-tree': '/zh/3d-christmas-card',
+    };
+    if (request.method === 'GET' && LEGACY_REDIRECTS[pathname]) {
+      return Response.redirect(`${url.origin}${LEGACY_REDIRECTS[pathname]}`, 301);
+    }
+
+    // ── 1. SEO 专题内页（中英文共 4 个高转化落地页） ──
     if (request.method === 'GET' && SEO_PAGES[pathname]) {
       const html = renderSeoLandingPage(pathname, url.origin);
       return new Response(html, {
@@ -269,28 +254,18 @@ export default {
 
       const clean = {
         l: body.l === 'en' ? 'en' : 'zh',
-        m: body.m === 'coop' ? 'coop' : 'gift',
         t: String(body.t || '').slice(0, 32),
         f: String(body.f || '').slice(0, 32),
         th: Number.isInteger(body.th) ? Math.max(0, Math.min(3, body.th)) : 0,
         mu: ['box', 'silent', 'wish'].includes(body.mu) ? body.mu : 'silent',
         h: String(body.h || '').slice(0, 80),
         lt: String(body.lt || '').slice(0, 1200),
-        g1: body.g1 ? 1 : 0,
-        gt: String(body.gt || '').slice(0, 60),
-        gc: String(body.gc || '').slice(0, 120),
-        gl: /^https?:\/\//i.test(String(body.gl || '')) ? String(body.gl).slice(0, 240) : '',
-        v1: body.v1 ? 1 : 0,
-        vt: String(body.vt || '').slice(0, 80),
-        tl: ['none', 'xmas_eve', 'xmas_morn', 'new_year'].includes(body.tl) ? body.tl : 'none',
-        cn: String(body.cn || '').slice(0, 200),
         ph: Array.isArray(body.ph)
           ? body.ph
               .slice(0, 20)
               .filter((p) => p && typeof p.url === 'string' && p.url.startsWith('/media/'))
               .map((p) => ({ url: p.url.slice(0, 96), caption: String(p.caption || '').slice(0, 60) }))
           : [],
-        w: [],
       };
 
       const id = randomId(8);
@@ -298,68 +273,22 @@ export default {
       await env.DB.prepare(
         'INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)',
       )
-        .bind(id, clean.m, clean.l, clean.f, clean.t, JSON.stringify(clean), now)
+        .bind(id, 'gift', clean.l, clean.f, clean.t, JSON.stringify(clean), now)
         .run();
-
-      if (Array.isArray(body.w) && body.w.length) {
-        const stmts = body.w.slice(0, 10).map((w) =>
-          env.DB.prepare('INSERT INTO wishes (card_id, icon, author, content, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(
-            id,
-            String(w.icon || '🌟').slice(0, 8),
-            String(w.author || '').slice(0, 24),
-            String(w.text || '').slice(0, 160),
-            now,
-          ),
-        );
-        await env.DB.batch(stmts);
-      }
 
       return jsonResp({ id, shareUrl: `${url.origin}/c/${id}` }, 201);
     }
 
-    // ── 6. 查询贺卡详情 / 追加好友共创祝福 (/api/cards/:id[/wishes]) ──
+    // ── 6. 查询贺卡详情 (GET /api/cards/:id) ──
     const apiCardMatch = pathname.match(/^\/api\/cards\/([a-z0-9_-]{4,24})(\/wishes)?$/i);
     if (apiCardMatch) {
       await ensureSchema(env);
       const cardId = apiCardMatch[1];
-      const isWishesSub = Boolean(apiCardMatch[2]);
-
-      if (!isWishesSub && request.method === 'GET') {
-        const record = await loadCardWithWishes(env, cardId, true);
+      if (apiCardMatch[2]) return jsonResp({ error: 'Wishes are no longer supported' }, 410);
+      if (request.method === 'GET') {
+        const record = await loadCard(env, cardId, true);
         if (!record) return jsonResp({ error: 'Card not found' }, 404);
         return jsonResp(record);
-      }
-
-      if (isWishesSub && request.method === 'POST') {
-        let wBody;
-        try {
-          wBody = await request.json();
-        } catch {
-          return jsonResp({ error: 'Invalid JSON' }, 400);
-        }
-        const text = String(wBody.text || '').trim().slice(0, 160);
-        if (!text) return jsonResp({ error: 'Wish text required' }, 400);
-        const icon = String(wBody.icon || '🌟').slice(0, 8);
-        const author = String(wBody.author || '').trim().slice(0, 24) || 'Secret Santa';
-
-        const exists = await env.DB.prepare('SELECT id FROM cards WHERE id = ?1').bind(cardId).first();
-        if (!exists) return jsonResp({ error: 'Card not found' }, 404);
-
-        await env.DB.prepare('INSERT INTO wishes (card_id, icon, author, content, created_at) VALUES (?1, ?2, ?3, ?4, ?5)')
-          .bind(cardId, icon, author, text, Date.now())
-          .run();
-
-        const wishRows = await env.DB.prepare(
-          'SELECT icon, author, content FROM wishes WHERE card_id = ?1 ORDER BY id DESC LIMIT 50',
-        )
-          .bind(cardId)
-          .all();
-        const wishes = (wishRows?.results || []).map((r) => ({
-          icon: r.icon,
-          author: r.author,
-          text: r.content,
-        }));
-        return jsonResp({ ok: true, wishes }, 201);
       }
     }
 
@@ -369,7 +298,7 @@ export default {
       const cardId = shortMatch[1];
       const assetReq = new Request(new URL('/index.html', url.origin), request);
       const assetRes = await env.ASSETS.fetch(assetReq);
-      const record = await loadCardWithWishes(env, cardId, true);
+      const record = await loadCard(env, cardId, true);
       if (!record) return assetRes;
 
       const rawHtml = await assetRes.text();

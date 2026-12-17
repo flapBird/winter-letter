@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0a1824" />
     <!-- __CF_SEO_HEAD_START__ -->
-    <title>冬夜来信 · Winter Night Letter — 3D 圣诞树魔法书互动电子贺卡</title>
-    <meta name="description" content="翻开鎏金魔法书，点亮挂满回忆拍立得的 3D 圣诞树，伴随治愈圣诞名曲拆开树下惊喜盲盒，一键生成专属收礼短链。" />
+    <title>冬日贺卡 · Winter Card — 3D 圣诞树互动电子贺卡</title>
+    <meta name="description" content="打开一张烫金 3D 贺卡，点亮挂满回忆拍立得的圣诞树，伴随治愈圣诞名曲与手写长信，一键生成专属收礼短链。" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="✨ 冬夜来信 · 3D 圣诞树魔法书互动贺卡" />
-    <meta property="og:description" content="内藏专属拍立得记忆树、治愈八音盒名曲与树下惊喜盲盒，打开链接即刻拆礼。" />
+    <meta property="og:title" content="✨ 冬日贺卡 · 3D 圣诞树互动贺卡" />
+    <meta property="og:description" content="内藏专属拍立得记忆树、治愈八音盒名曲与手写长信，打开链接即刻点亮圣诞树。" />
     <!-- __CF_SEO_HEAD_END__ -->
     <!-- __CF_SSR_PRELOAD__ -->
     <style>
@@ -1751,6 +1751,79 @@
         padding: 14px 17px 20px;
         scrollbar-width: thin;
       }
+      .studio-lead {
+        margin: 0 0 12px;
+        padding: 8px 11px;
+        border-radius: 11px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #ffe7b8;
+        background: rgba(230, 199, 140, 0.1);
+        border: 1px solid rgba(230, 199, 140, 0.28);
+        text-align: left;
+      }
+      .studio-step {
+        padding: 12px 12px 12px;
+        margin-bottom: 11px;
+        border-radius: 14px;
+        border: 1px solid rgba(230, 199, 140, 0.2);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .studio-step-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--gold);
+        letter-spacing: 0.03em;
+        text-align: left;
+      }
+      .studio-step-title small {
+        margin-left: auto;
+        font-size: 10.5px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .studio-step-num {
+        width: 19px;
+        height: 19px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: #2a1c10;
+        background: linear-gradient(135deg, #f3d79c, #d8ae62);
+        flex-shrink: 0;
+      }
+      .studio-details {
+        padding: 10px 12px;
+        margin-bottom: 11px;
+        border-radius: 14px;
+        border: 1px solid rgba(230, 199, 140, 0.2);
+        background: rgba(255, 255, 255, 0.025);
+        text-align: left;
+      }
+      .studio-details summary {
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #f3e6cb;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .studio-details summary::after {
+        content: '＋';
+        color: var(--gold);
+        font-weight: 400;
+      }
+      .studio-details[open] summary::after {
+        content: '－';
+      }
       .drawer-foot {
         padding: 11px 16px max(14px, env(safe-area-inset-bottom));
         border-top: 1px solid var(--line);
@@ -2401,7 +2474,7 @@
           bottom: calc(var(--bottom) + 200px);
         }
       }
-      /* ── 收礼人特效进度条、共创祝福弹幕条 & 二维码分享卡片 ── */
+      /* ── 收礼人点亮人气提示与二维码分享卡片 ── */
       .recipient-stats-pill {
         display: inline-flex;
         align-items: center;
@@ -2472,7 +2545,7 @@
         flex-shrink: 0;
         background: #0c1a27;
       }
-      /* 首页玩法条在矮屏上隐藏副标题，给魔法书留出更多空间 */
+      /* 首页玩法条在矮屏上隐藏副标题，给贺卡留出更多空间 */
       @media (max-width: 1080px) and (max-height: 700px) {
         .home-mobile-sub {
           display: none;
@@ -2601,14 +2674,14 @@
         </symbol>
       </defs>
     </svg>
-    <main id="stage" tabindex="0" aria-label="圣诞魔法书与三维圣诞树互动场景"></main>
+    <main id="stage" tabindex="0" aria-label="烫金贺卡与三维圣诞树互动场景"></main>
     <div class="shade" aria-hidden="true"></div>
     <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
     <div id="app">
       <header class="header">
         <div class="brand">
           <span class="seal"><svg class="icon"><use href="#i-snow" /></svg></span>
-          <h1 id="brandTitle" aria-label="冬夜来信 · 圣诞树互动贺卡">冬夜来信</h1>
+          <h1 id="brandTitle" aria-label="冬日贺卡 · 3D 圣诞树互动贺卡">冬日贺卡</h1>
           <!-- 制卡人与收礼人双端视角切换器（真实收礼短链打开时自动隐藏，呈现 100% 纯净收礼页） -->
           <div class="role-switch" id="creatorRoleBar">
             <button type="button" class="role-btn active" id="roleSenderBtn" title="编辑定制贺卡">
@@ -2642,12 +2715,12 @@
       </header>
       <div class="hint">
         <svg class="icon"><use href="#i-star" /></svg
-        ><span id="hint" aria-live="polite">轻点鎏金魔法书，开启专属冬夜来信</span>
+        ><span id="hint" aria-live="polite">轻点烫金贺卡，开启专属冬日祝福</span>
       </div>
       <div class="dedication-bar" id="dedicationBar">
         <div class="dedication-pill">
-          <div class="dedication-to" id="dedicationTo">✦ 致 特别的你 · 冬夜亲启 ✦</div>
-          <div class="dedication-from" id="dedicationFrom">来自 冬夜来信 · 树下藏有惊喜盲盒</div>
+          <div class="dedication-to" id="dedicationTo">✦ 致 特别的你 · 冬日亲启 ✦</div>
+          <div class="dedication-from" id="dedicationFrom">来自 冬日贺卡 · 打开贺卡点亮圣诞树</div>
           <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 已有 1 人点亮这封来信</div>
         </div>
       </div>
@@ -2657,65 +2730,61 @@
       <section class="home-showcase" id="homeShowcase" aria-label="站点功能介绍与专题入口">
         <div class="home-panel home-intro-panel" id="homeIntroPanel">
           <div class="home-badge-row">
-            <span class="home-badge" id="homeBadgeText">✨ 3D 动态礼物贺卡站</span>
+            <span class="home-badge" id="homeBadgeText">✨ 3D 动态贺卡礼物站</span>
             <button type="button" class="home-collapse-btn" id="homeCollapseBtn">收起</button>
           </div>
-          <h2 class="home-intro-title" id="homeIntroTitle">送一份会发光的 3D 冬夜魔法书</h2>
-          <p class="home-intro-desc" id="homeIntroDesc">免登录免下载。把合照、治愈配乐、火漆长信和惊喜盲盒装进 3D 魔法书，发一条短链让对方亲手拆开漫天烟花与圣诞树。</p>
+          <h2 class="home-intro-title" id="homeIntroTitle">送一张会发光的 3D 烫金贺卡</h2>
+          <p class="home-intro-desc" id="homeIntroDesc">免登录免下载。选一首圣诞配乐、传几张合照、写一句祝福，30 秒生成一条收礼短链；对方点开贺卡，就会看到漫天烟花与长满拍立得的 3D 圣诞树。</p>
           <div class="home-feature-grid">
             <button type="button" class="home-feature-card" id="featCardBook">
-              <strong id="featBookT">📖 3D 魔法书开箱</strong>
-              <span id="featBookD">姓名烫金压印 + 3 首圣诞名曲自动响起</span>
+              <strong id="featBookT">🎴 烫金贺卡开箱</strong>
+              <span id="featBookD">姓名烫金压印 + 打开贺卡点亮圣诞树</span>
             </button>
             <button type="button" class="home-feature-card" id="featCardPhotos">
               <strong id="featPhotosT">📷 拍立得记忆树</strong>
               <span id="featPhotosD">挂 3～12 张合照，360° 旋转放大细看</span>
             </button>
-            <button type="button" class="home-feature-card" id="featCardGifts">
-              <strong id="featGiftsT">🎁 树下 8 个盲盒</strong>
-              <span id="featGiftsD">藏口令/礼品卡、兑换券与定时胶囊</span>
+            <button type="button" class="home-feature-card" id="featCardMusic">
+              <strong id="featMusicT">🎵 3 首圣诞名曲</strong>
+              <span id="featMusicD">八音盒 / 星空竖琴 / 暖冬钟琴自动响起</span>
             </button>
-            <button type="button" class="home-feature-card" id="featCardCoop">
-              <strong id="featCoopT">🎄 1vN 好友共创</strong>
-              <span id="featCoopD">发链接或 9:16 扫码海报收匿名祝福</span>
+            <button type="button" class="home-feature-card" id="featCardPoster">
+              <strong id="featPosterT">🖼️ 专属短链 + 扫码海报</strong>
+              <span id="featPosterD">生成收礼链接与 9:16 朋友圈纪念海报</span>
             </button>
           </div>
           <div class="home-cta-stack">
-            <div class="home-cta-row">
-              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">💝 定制 1v1 礼盒</button>
-              <button type="button" class="secondary home-cta-btn" id="homeStartCoopBtn">🎄 种共创圣诞树</button>
-            </div>
-            <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn" style="width:100%">✨ 立即体验收礼人炫酷拆盒视角</button>
+            <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">✨ 立即定制我的贺卡</button>
+            <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn" style="width:100%">👁️ 体验收礼人拆卡视角</button>
           </div>
         </div>
 
         <nav class="home-panel home-guides-panel" id="homeGuidesPanel" aria-label="玩法专题内页">
           <div class="home-panel-head">
             <h3 id="homeGuidesHeading">📚 玩法专题与场景指南</h3>
-            <button type="button" class="home-panel-more" id="homeAllGuidesBtn">全部 7 篇 →</button>
+            <button type="button" class="home-panel-more" id="homeAllGuidesBtn">全部 4 篇 →</button>
           </div>
           <div class="home-guide-links" id="homeGuideLinksList">
-            <a class="home-guide-link" href="/zh/3d-christmas-card"><strong><span>3D 圣诞电子贺卡定制</span><span>↗</span></strong><span>1v1 烫金魔法书 · 配乐、长信与树下盲盒全流程</span></a>
+            <a class="home-guide-link" href="/zh/3d-christmas-card"><strong><span>3D 圣诞电子贺卡定制</span><span>↗</span></strong><span>烫金贺卡 · 配乐、长信与拍立得照片树全流程</span></a>
             <a class="home-guide-link" href="/zh/christmas-tree-album"><strong><span>3D 圣诞树照片相册</span><span>↗</span></strong><span>把 12 张情侣/家人合照变成挂满松枝的拍立得</span></a>
-            <a class="home-guide-link" href="/zh/friend-wish-tree"><strong><span>线上圣诞树挂祝福</span><span>↗</span></strong><span>1vN 好友共创树 · 一键生成朋友圈 9:16 扫码海报</span></a>
-            <a class="home-guide-link" href="/digital-gift-card-wrapper"><strong><span>Digital Gift Card Wrapper</span><span>↗</span></strong><span>用 3D 魔法书包装电子礼品卡与专属兑换券</span></a>
+            <a class="home-guide-link" href="/3d-christmas-card"><strong><span>3D Christmas Card (EN)</span><span>↗</span></strong><span>Interactive holiday card with music, photos &amp; letter</span></a>
+            <a class="home-guide-link" href="/online-christmas-tree"><strong><span>Online Photo Christmas Tree (EN)</span><span>↗</span></strong><span>Turn family &amp; couple photos into a glowing 3D tree</span></a>
           </div>
         </nav>
 
         <div class="home-mobile-strip" id="homeMobileStrip">
           <div class="home-mobile-head">
-            <strong id="homeMobileTitle">✨ 3D 圣诞魔法书礼物站</strong>
+            <strong id="homeMobileTitle">✨ 3D 烫金贺卡礼物站</strong>
             <button type="button" class="home-collapse-btn" id="homeMobileCollapseBtn">收起</button>
           </div>
-          <div class="home-mobile-sub" id="homeMobileSub">内置 3 首配乐 · 12 张拍立得 · 8 个盲盒口令 · 1vN 共创树</div>
+          <div class="home-mobile-sub" id="homeMobileSub">3 首圣诞名曲 · 12 张拍立得 · 专属收礼短链 · 9:16 扫码海报</div>
           <div class="home-cta-row">
-            <button type="button" class="primary home-cta-btn" id="homeMobileGiftBtn" style="min-height:32px;font-size:11px">💝 定制 1v1 贺卡</button>
-            <button type="button" class="secondary home-cta-btn" id="homeMobileCoopBtn" style="min-height:32px;font-size:11px">🎄 种好友共创树</button>
+            <button type="button" class="primary home-cta-btn" id="homeMobileGiftBtn" style="min-height:32px;font-size:11px">✨ 定制我的贺卡</button>
+            <button type="button" class="secondary home-cta-btn" id="homeMobileDemoBtn" style="min-height:32px;font-size:11px">👁️ 体验收礼视角</button>
           </div>
           <div class="home-mobile-links" id="homeMobileGuideLinks">
-            <a class="home-mobile-chip" href="/zh/3d-christmas-card">📖 3D 贺卡专题</a>
+            <a class="home-mobile-chip" href="/zh/3d-christmas-card">🎴 3D 贺卡专题</a>
             <a class="home-mobile-chip" href="/zh/christmas-tree-album">📷 照片相册树</a>
-            <a class="home-mobile-chip" href="/zh/friend-wish-tree">🎄 好友共创树</a>
             <a class="home-mobile-chip" href="/3d-christmas-card">EN Guides ↗</a>
           </div>
         </div>
@@ -2731,35 +2800,24 @@
             <svg class="icon" style="width:14px;height:14px"><use href="#i-card" /></svg>
             <span id="readLetterLabel">展信阅读</span>
           </button>
-          <button type="button" class="sub-pill" id="openWishesBtn" hidden>
-            <svg class="icon" style="width:14px;height:14px"><use href="#i-star" /></svg>
-            <span id="openWishesLabel">祝福墙 (0)</span>
-          </button>
-        </div>
-        <div>
-          <button type="button" class="wish-ticker-pill" id="wishTickerBtn" hidden></button>
         </div>
       </div>
       <div class="footer">
       <section class="album-controls" id="hero" aria-label="相册操作">
         <div class="controls">
           <button id="primary" class="primary">
-            <svg class="icon"><use href="#i-book" /></svg><span>翻开来信</span></button
-          ><button id="unwrapBtn" class="secondary" hidden>
-            <svg class="icon"><use href="#i-fortune" /></svg><span id="unwrapLabel">拆盲盒 (0/8)</span>
-          </button><button id="coopWishBtn" class="secondary" hidden>
-            <svg class="icon"><use href="#i-heart" /></svg><span id="coopWishLabel">挂上祝福</span>
-          </button><button id="quickSealBtn" class="secondary viral-cta" hidden>
+            <svg class="icon"><use href="#i-book" /></svg><span>打开贺卡</span></button
+          ><button id="quickSealBtn" class="secondary viral-cta" hidden>
             <svg class="icon"><use href="#i-card" /></svg><span id="quickSealLabel">封存送出</span>
           </button><button id="viralReplyBtn" class="secondary viral-cta" hidden>
             <svg class="icon"><use href="#i-star" /></svg><span id="viralReplyLabel">制作同款送朋友</span>
           </button>
           <!-- 保留隐藏钩子兼容原逻辑，海报入口统一收进封存/分享流 -->
           <button id="makeCard" hidden></button><button id="upload" hidden></button>
-          <button id="returnBook" class="return" hidden>合上书</button>
+          <button id="returnBook" class="return" hidden>合上贺卡</button>
         </div>
         <div class="photo-details" id="footerMetaRow">
-          <svg class="icon"><use href="#i-star" /></svg><span id="privacyFootNote">点击树下 8 个礼盒拆惊喜 · 拖动可 360° 赏树</span>
+          <svg class="icon"><use href="#i-star" /></svg><span id="privacyFootNote">拖动可 360° 赏树 · 点拍立得放大细看</span>
           <span id="photoCount" hidden></span><button id="clear" class="clear" hidden>恢复示例图</button>
         </div>
       </section>
@@ -2777,7 +2835,7 @@
             <svg class="icon"><use href="#i-x" /></svg>
           </button>
         </div>
-        <p id="guideLeadText">轻点鎏金魔法书翻开 3D 圣诞树，拖动可 360° 旋转，双指或滚轮缩放。<br>点树下 8 个礼盒拆盲盒惊喜，点左上角「定制送礼」可挑配乐、传照片并生成专属收礼短链。</p>
+        <p id="guideLeadText">轻点烫金贺卡打开 3D 圣诞树，拖动可 360° 旋转，双指或滚轮缩放。<br>点左上角「定制送礼」写下祝福、传照片、选配乐，即可生成专属收礼短链。</p>
         <details id="allHelp">
           <summary id="guideMoreSummary">更多玩法与专题</summary>
           <table>
@@ -2786,20 +2844,20 @@
               <td id="guideRow1V">内置《铃儿响叮当》八音盒、《平安夜》星空竖琴与《圣诞颂歌》暖冬钟琴</td>
             </tr>
             <tr>
-              <td id="guideRow2K">盲盒藏礼</td>
-              <td id="guideRow2V">支持藏入红包/奶茶口令、海外电子礼品卡、承诺兑换券与定时解锁悄悄话</td>
+              <td id="guideRow2K">烫金贺卡封面</td>
+              <td id="guideRow2V">输入收件人昵称实时烫金压印，点开贺卡金色星尘升空长出圣诞树</td>
             </tr>
             <tr>
               <td id="guideRow3K">双端纯净分离</td>
               <td id="guideRow3V">送礼人自由定制并封存云端短链，收礼人打开为无编辑按钮的纯净礼物现场</td>
             </tr>
             <tr>
-              <td id="guideRow4K">好友共创树</td>
-              <td id="guideRow4V">一键切换 1vN 共创模式，发链接或 9:16 二维码海报让好友挂匿名/署名祝福</td>
+              <td id="guideRow4K">专属短链与海报</td>
+              <td id="guideRow4V">一键封存生成 /c/ 收礼短链与 9:16 带二维码纪念海报，也可一键回赠同款</td>
             </tr>
           </table>
         </details>
-          <button type="button" class="guide-more-btn" id="guideMoreBtn">查看全部 7 个专题 →</button>
+          <button type="button" class="guide-more-btn" id="guideMoreBtn">查看全部 4 个专题 →</button>
       </aside>
       <div class="focus-nav" id="focusNav" hidden>
         <button id="prev" aria-label="上一张">
@@ -2824,7 +2882,7 @@
       <div id="cardModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="cardModalTitle">冬夜来信 · 分享贺卡</h2>
+            <h2 id="cardModalTitle">冬日贺卡 · 分享贺卡</h2>
             <button type="button" class="modal-close" id="closeCardModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <div class="card-preview-wrap">
@@ -2840,48 +2898,18 @@
         </div>
       </div>
 
-      <!-- 1. 一站式流畅制卡工作台抽屉（选配色+试听选曲+写信+传照片+塞盲盒+云端短链生成） -->
+      <!-- 1. 极简一站式制卡抽屉（写祝福 → 挂照片 → 选配乐配色 → 生成链接） -->
       <aside class="studio-drawer" id="studioDrawer" aria-label="定制贺卡工作台">
         <div class="drawer-head">
-          <h2 id="drawerTitle">✦ 定制冬夜来信</h2>
+          <h2 id="drawerTitle">✦ 定制冬日贺卡</h2>
           <button type="button" class="modal-close" id="closeStudioBtn" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
         </div>
-        <div class="drawer-tabs" role="tablist">
-          <button type="button" class="drawer-tab active" data-tab="cover" id="tabBtnCover">1. 音乐与信件</button>
-          <button type="button" class="drawer-tab" data-tab="photos" id="tabBtnPhotos">2. 拍立得照片</button>
-          <button type="button" class="drawer-tab" data-tab="gifts" id="tabBtnGifts">3. 树下藏盲盒</button>
-        </div>
-        <div class="drawer-body">
-          <!-- Tab 1: 场景、配色、背景名曲、署名与亲笔信 -->
-          <div id="tabPaneCover">
-            <div class="field-group">
-              <div class="field-label"><span id="lblSceneMode">选择贺卡玩法</span></div>
-              <div class="mode-cards">
-                <button type="button" class="mode-card active" data-cardmode="gift" id="modeCardGift">
-                  <strong id="modeGiftTitle">💝 1v1 专属礼盒卡</strong>
-                  <span id="modeGiftDesc">送伴侣/挚友/家人，藏口令与兑换券</span>
-                </button>
-                <button type="button" class="mode-card" data-cardmode="coop" id="modeCardCoop">
-                  <strong id="modeCoopTitle">🎄 1vN 好友共创树</strong>
-                  <span id="modeCoopDesc">发朋友圈/IG 收集好友挂件与祝福</span>
-                </button>
-              </div>
-            </div>
+        <div class="drawer-body" id="studioBody">
+          <p class="studio-lead" id="studioLead">只需 3 步：写下祝福语 → 挂上照片 → 生成收礼链接，其余都可以直接用默认。</p>
 
-            <div class="field-group">
-              <div class="field-label">
-                <span id="lblPickMusic">🎵 选择收礼背景音乐</span>
-                <small id="lblPickMusicSub">点击即刻试听 · 收礼人翻书自动播放</small>
-              </div>
-              <div class="music-track-list" id="studioMusicList"></div>
-            </div>
-
-            <div class="field-group">
-              <div class="field-label"><span id="lblPickTheme">🎨 选择圣诞树与封皮配色</span></div>
-              <div class="studio-theme-grid" id="studioThemeGrid"></div>
-            </div>
-
-            <div class="row-2 field-group">
+          <div class="studio-step">
+            <div class="studio-step-title"><span class="studio-step-num">1</span><span id="lblStepTo">写给谁</span></div>
+            <div class="row-2 field-group" style="margin-bottom:10px">
               <div>
                 <div class="field-label"><span id="lblTo">收件人昵称 (To)</span></div>
                 <input type="text" class="pro-input" id="inpTo" maxlength="24" placeholder="林小满 / Sarah" />
@@ -2891,33 +2919,19 @@
                 <input type="text" class="pro-input" id="inpFrom" maxlength="24" placeholder="阿泽 / Alex" />
               </div>
             </div>
-
-            <div class="field-group">
+            <div class="field-group" style="margin-bottom:0">
               <div class="field-label">
-                <span id="lblHeadline">树顶主祝福语</span>
+                <span id="lblHeadline">主祝福语</span>
                 <small id="lblHeadlineTip">支持自由改写</small>
               </div>
               <input type="text" class="pro-input" id="inpHeadline" maxlength="44" />
               <div class="mini-chips" id="studioHeadlineChips"></div>
             </div>
-
-            <div class="field-group" style="margin-bottom:4px">
-              <div class="field-label">
-                <span id="lblLetter">火漆羊皮信正文</span>
-                <small id="lblLetterTplHint">一键套用模板 ↓</small>
-              </div>
-              <textarea class="pro-textarea" id="inpLetter" rows="4" maxlength="600"></textarea>
-              <div class="mini-chips" id="letterTplChips"></div>
-            </div>
           </div>
 
-          <!-- Tab 2: 树上拍立得照片 -->
-          <div id="tabPanePhotos" hidden>
-            <div class="field-group">
-              <div class="field-label">
-                <span id="lblPhotoUpload">上传挂在树枝上的拍立得</span>
-                <small id="studioPhotoStat">当前：12 张插画</small>
-              </div>
+          <div class="studio-step" id="secPhotos">
+            <div class="studio-step-title"><span class="studio-step-num">2</span><span id="lblStepPhotos">挂上照片</span><small id="studioPhotoStat">当前：12 张插画</small></div>
+            <div class="field-group" style="margin-bottom:8px">
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="primary" id="studioUploadBtn" style="flex:1;min-height:38px">
                   <svg class="icon"><use href="#i-upload" /></svg><span id="studioUploadLabel">从相册选照片挂上树</span>
@@ -2927,63 +2941,42 @@
                 </button>
               </div>
               <p class="modal-tip" id="studioPhotoTip" style="text-align:left;margin-top:6px">
-                支持一次多选 3～12 张照片，封存时自动压缩为超清轻量 WebP 存入云端，收礼人点开秒加载。
+                可选：一次多选 3～12 张照片，封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。
               </p>
             </div>
-            <div class="field-group">
-              <div class="field-label"><span id="lblCaptionList">修改每张拍立得底部的手写字</span></div>
-              <div class="caption-list" id="studioCaptionList"></div>
+            <details class="studio-details" id="photoCaptionDetails">
+              <summary id="lblCaptionList">给每张照片写一句手写配文（可选）</summary>
+              <div class="caption-list" id="studioCaptionList" style="margin-top:8px"></div>
+            </details>
+          </div>
+
+          <div class="studio-step" id="secLook">
+            <div class="studio-step-title"><span class="studio-step-num">3</span><span id="lblStepLook">配乐与配色</span></div>
+            <div class="field-group" style="margin-bottom:10px">
+              <div class="field-label">
+                <span id="lblPickMusic">🎵 选择收礼背景音乐</span>
+                <small id="lblPickMusicSub">点击试听 · 打开贺卡自动响起</small>
+              </div>
+              <div class="music-track-list" id="studioMusicList"></div>
+            </div>
+            <div class="field-group" style="margin-bottom:0">
+              <div class="field-label"><span id="lblPickTheme">🎨 选择圣诞树与封面配色</span></div>
+              <div class="studio-theme-grid" id="studioThemeGrid"></div>
             </div>
           </div>
 
-          <!-- Tab 3: 树下盲盒藏礼 -->
-          <div id="tabPaneGifts" hidden>
-            <div class="gift-slot-card">
-              <div class="gift-slot-head">
-                <span id="lblBox1Head">🎁 1号礼盒 · 藏口令红包 / 礼品卡</span>
-                <label style="font-size:11px;color:#dce4e3;display:flex;align-items:center;gap:4px">
-                  <input type="checkbox" id="chkGiftCode" checked /> <span id="lblEnable1">启用</span>
-                </label>
-              </div>
-              <div class="field-group" style="margin-bottom:8px">
-                <input type="text" class="pro-input" id="inpGiftTitle" maxlength="40" placeholder="平安夜双杯热奶茶 / $25 Starbucks eGift" />
-              </div>
-              <div class="field-group" style="margin-bottom:8px">
-                <input type="text" class="pro-input" id="inpGiftCode" maxlength="80" placeholder="填写红包/奶茶口令 或 Gift Card 兑换码" />
-              </div>
-              <div class="field-group" style="margin-bottom:0">
-                <input type="text" class="pro-input" id="inpGiftLink" maxlength="180" placeholder="可选外链 https://... (电子礼品卡链接)" />
-              </div>
+          <details class="studio-details" id="letterDetails">
+            <summary id="lblLetter">💌 附一封火漆长信（可选）</summary>
+            <div class="field-group" style="margin-top:8px;margin-bottom:0">
+              <div class="mini-chips" id="letterTplChips" style="margin-top:0;margin-bottom:6px"></div>
+              <textarea class="pro-textarea" id="inpLetter" rows="4" maxlength="600"></textarea>
+              <p class="modal-tip" id="lblLetterTplHint" style="text-align:left;margin-top:5px">不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。</p>
             </div>
-
-            <div class="gift-slot-card">
-              <div class="gift-slot-head">
-                <span id="lblBox2Head">🎟️ 2号礼盒 · 专属承诺兑换券</span>
-                <label style="font-size:11px;color:#dce4e3;display:flex;align-items:center;gap:4px">
-                  <input type="checkbox" id="chkVoucher" checked /> <span id="lblEnable2">启用</span>
-                </label>
-              </div>
-              <input type="text" class="pro-input" id="inpVoucherTitle" maxlength="42" />
-              <div class="mini-chips" id="voucherTplChips"></div>
-            </div>
-
-            <div class="gift-slot-card" style="margin-bottom:4px">
-              <div class="gift-slot-head">
-                <span id="lblBox3Head">🔒 3号礼盒 · 定时解锁悄悄话</span>
-              </div>
-              <select class="pro-select" id="selTimeLock" style="margin-bottom:8px">
-                <option value="none" id="optLockNone">立即可拆（无时间锁）</option>
-                <option value="xmas_eve" id="optLockEve">锁至 12月24日 20:00（平安夜解锁）</option>
-                <option value="xmas_morn" id="optLockMorn">锁至 12月25日 08:00（圣诞清晨解锁）</option>
-                <option value="new_year" id="optLockNY">锁至 1月1日 00:00（2027 跨年零点解锁）</option>
-              </select>
-              <input type="text" class="pro-input" id="inpCapsuleNote" maxlength="120" placeholder="写一句到点才能拆开的悄悄话…" />
-            </div>
-          </div>
+          </details>
         </div>
         <div class="drawer-foot">
           <button type="button" class="secondary" id="previewRecipientBtn">👁️ 看收礼效果</button>
-          <button type="button" class="primary" id="sealShareBtn">✨ 封存生成收礼链接</button>
+          <button type="button" class="primary" id="sealShareBtn">✨ 生成收礼链接</button>
         </div>
       </aside>
 
@@ -2997,81 +2990,20 @@
             <div class="wax-seal-badge">✦</div>
             <div class="letter-salutation" id="letterSalutation">致 亲爱的你：</div>
             <div class="letter-content" id="letterBodyText"></div>
-            <div class="letter-sign" id="letterSignature">— 冬夜来信</div>
+            <div class="letter-sign" id="letterSignature">— 冬日贺卡</div>
             <div class="modal-actions" style="margin-top:16px">
-              <button type="button" class="primary" id="letterUnwrapNextBtn" style="min-height:38px">🎁 去拆树下惊喜盲盒</button>
+              <button type="button" class="primary" id="letterCloseBtn" style="min-height:38px">💌 收下这封信</button>
               <button type="button" class="secondary" id="letterReplyBtn" style="min-height:38px;color:#5c222c;border-color:#c9a368;background:rgba(201,163,104,0.16)" hidden>💌 回赠一封给 Ta</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. 树下盲盒开箱惊喜弹窗 -->
-      <div id="giftRevealModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
-        <div class="modal-card">
-          <div class="modal-head">
-            <h2 id="giftModalHeader">🎁 拆开冬夜礼盒</h2>
-            <button type="button" class="modal-close" id="closeGiftModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
-          </div>
-          <div id="giftModalBody"></div>
-          <div class="modal-actions" id="giftModalActions"></div>
-        </div>
-      </div>
-
-      <!-- 4. 1vN 好友共创挂祝福弹窗 & 祝福墙弹窗 -->
-      <div id="wishModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
-        <div class="modal-card">
-          <div class="modal-head">
-            <h2 id="wishModalTitle">🌟 挂一枚圣诞祝福挂件</h2>
-            <button type="button" class="modal-close" id="closeWishModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
-          </div>
-          <div id="wishFormWrap">
-            <div class="ornament-grid" id="ornamentGrid"></div>
-            <div class="field-group" style="margin-bottom:9px">
-              <input type="text" class="pro-input" id="inpWishAuthor" maxlength="20" placeholder="你的署名（留空则为神秘圣诞老人）" />
-            </div>
-            <div class="field-group" style="margin-bottom:10px">
-              <textarea class="pro-textarea" id="inpWishText" rows="3" maxlength="140" placeholder="写下给 Ta 的圣诞/新年祝福…"></textarea>
-            </div>
-            <div class="modal-actions">
-              <button type="button" class="primary" id="submitWishBtn" style="width:100%">✨ 挂上圣诞树</button>
-            </div>
-          </div>
-          <div id="wishSuccessWrap" hidden>
-            <div class="fortune-box">
-              <span class="fortune-rarity rarity-UR" id="wishDoneBadge">挂件已点亮</span>
-              <h3 class="fortune-title" id="wishDoneTitle">祝福已挂上 Ta 的圣诞树！</h3>
-              <p class="fortune-desc" id="wishDoneDesc">只需 30 秒，你也可以免费种一棵自己的 3D 圣诞树，发朋友圈/IG 收集好友盲盒祝福。</p>
-            </div>
-            <div class="modal-actions">
-              <button type="button" class="primary" id="plantMyOwnAfterWishBtn" style="width:100%">🎄 免费种一棵我的 3D 圣诞树 →</button>
-            </div>
-            <div class="modal-actions" style="margin-top:8px">
-              <button type="button" class="secondary" id="inviteMoreAfterWishBtn" style="width:100%">🔗 复制这棵树的链接，喊更多好友来挂祝福</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="wishesWallModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
-        <div class="modal-card">
-          <div class="modal-head">
-            <h2 id="wishesWallTitle">🌟 树上的好友祝福挂件</h2>
-            <button type="button" class="modal-close" id="closeWishesWall" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
-          </div>
-          <div class="wish-list" id="wishesListContainer"></div>
-          <div class="modal-actions">
-            <button type="button" class="primary" id="addMoreWishFromWallBtn">🌟 我也挂一枚祝福</button>
-            <button type="button" class="secondary" id="plantFromWallBtn">🎄 种我的同款树</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. 云端封存分享弹窗（优先调用 CF Worker /api/cards 生成 /c/短码，本地未部署时自动无缝回退离线链接） -->
+      <!-- 3. 云端封存分享弹窗（优先调用 CF Worker /api/cards 生成 /c/短码，本地未部署时自动无缝回退离线链接） -->
       <div id="sharePublishModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="shareModalTitle">✨ 冬夜来信已封存</h2>
+            <h2 id="shareModalTitle">✨ 冬日贺卡已封存</h2>
             <button type="button" class="modal-close" id="closeShareModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <div id="cloudStatusBadge" class="cloud-badge" hidden>☁️ 已同步至云端短链</div>
@@ -3096,25 +3028,22 @@
         </div>
       </div>
 
-      <!-- 6. 收礼人欣赏完后的裂变转化弹窗 -->
+      <!-- 4. 收礼人欣赏完后的裂变转化弹窗 -->
       <div id="viralModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="viralModalTitle">💌 我也要寄一封冬夜来信</h2>
+            <h2 id="viralModalTitle">💌 我也要寄一张冬日贺卡</h2>
             <button type="button" class="modal-close" id="closeViralModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <p class="modal-tip" id="viralModalDesc" style="margin:0 0 12px">
-            选一种玩法，30 秒定制你的专属 3D 魔法书圣诞树送给重要的人：
+            30 秒定制一张专属 3D 烫金贺卡送给重要的人：
           </p>
           <div style="display:flex;flex-direction:column;gap:9px">
             <button type="button" class="primary viral-cta" id="viralReplySenderBtn" style="width:100%;justify-content:center" hidden>
-              💌 回赠一封给 Ta（自动填好收件人）
+              💌 回赠一张给 Ta（自动填好收件人）
             </button>
             <button type="button" class="primary" id="viralStartGiftBtn" style="width:100%;justify-content:center">
-              💝 制作 1v1 专属盲盒贺卡（回赠 Ta / 送挚友伴侣）
-            </button>
-            <button type="button" class="secondary" id="viralStartCoopBtn" style="width:100%;justify-content:center">
-              🎄 免费种一棵「好友共创圣诞树」发朋友圈收祝福
+              ✨ 立即制作我的 3D 贺卡
             </button>
             <button type="button" class="secondary" id="viralShareCurrentPosterBtn" style="width:100%;justify-content:center">
               🖼️ 保存当前这棵树的 9:16 纪念海报晒朋友圈
@@ -3123,33 +3052,30 @@
         </div>
       </div>
 
-      <!-- 7. 专题玩法总入口：把 7 个 SEO 落地页集中成一个可发现的面板 -->
+      <!-- 5. 专题玩法总入口：把 4 个 SEO 落地页集中成一个可发现的面板 -->
       <div id="guidesModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guidesTitle">
         <div class="modal-card guides-card">
           <div class="modal-head">
-            <h2 id="guidesTitle">❄ 冬夜专题与玩法</h2>
+            <h2 id="guidesTitle">❄ 冬日专题与玩法</h2>
             <button type="button" class="modal-close" id="closeGuidesModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <p class="modal-tip" style="margin:0 0 4px;text-align:left">选一篇专题，看看不同玩法、横向对比与成品示例。</p>
           <div class="guides-group">
             <h3>中文专题</h3>
             <div class="guides-list">
-              <a class="guide-item" href="/zh/3d-christmas-card"><strong>3D 圣诞电子贺卡</strong><span>把照片、信件与配乐装进一本 3D 魔法书</span></a>
+              <a class="guide-item" href="/zh/3d-christmas-card"><strong>3D 圣诞电子贺卡</strong><span>把照片、长信与配乐装进一张 3D 烫金贺卡</span></a>
               <a class="guide-item" href="/zh/christmas-tree-album"><strong>圣诞树照片相册</strong><span>挂在松枝上的拍立得回忆，可 360° 旋转欣赏</span></a>
-              <a class="guide-item" href="/zh/friend-wish-tree"><strong>线上圣诞树挂祝福</strong><span>发一条链接，让好友一起挂满匿名祝福</span></a>
             </div>
           </div>
           <div class="guides-group">
             <h3>English Guides</h3>
             <div class="guides-list">
-              <a class="guide-item" href="/3d-christmas-card"><strong>3D Christmas Card</strong><span>An interactive magic book with photos, music &amp; gifts</span></a>
-              <a class="guide-item" href="/deco-my-tree-alternative"><strong>Deco My Tree Alternative</strong><span>A richer, photo-filled alternative to plain tree decorating</span></a>
-              <a class="guide-item" href="/digital-gift-card-wrapper"><strong>Digital Gift Card Wrapper</strong><span>Wrap a gift code inside a 3D tree with a secret box</span></a>
-              <a class="guide-item" href="/online-christmas-tree"><strong>Online Christmas Tree</strong><span>Grow a shareable tree and hang wishes with friends</span></a>
+              <a class="guide-item" href="/3d-christmas-card"><strong>3D Christmas Card</strong><span>An interactive greeting card with photos, music &amp; a letter</span></a>
+              <a class="guide-item" href="/online-christmas-tree"><strong>Online Christmas Tree</strong><span>Turn family &amp; couple photos into a glowing 3D tree</span></a>
             </div>
           </div>
           <div class="modal-actions" style="margin-top:14px">
-            <button type="button" class="primary" id="guidesStartStudioBtn" style="width:100%">✨ 立即免费定制我的 3D 圣诞贺卡</button>
+            <button type="button" class="primary" id="guidesStartStudioBtn" style="width:100%">✨ 立即免费定制我的 3D 贺卡</button>
           </div>
         </div>
       </div>
@@ -3600,15 +3526,9 @@
           const aroundStar =
             Math.hypot(((starNdc.x - pointer.x) * width) / 2, ((starNdc.y - pointer.y) * height) / 2) <
             Math.max(17, Math.min(width, height) * 0.035);
-          let gift = -1;
-          if (tree.root.visible && tree.giftBodies?.parent?.visible) {
-            const gh = ray.intersectObject(tree.giftBodies, false);
-            if (gh.length && typeof gh[0].instanceId === 'number') gift = gh[0].instanceId;
-          }
           return {
             book: book.root.visible && ray.intersectObject(book.hit, false).length > 0,
             star: tree.root.visible && (aroundStar || ray.intersectObject(tree.star, false).length > 0),
-            gift,
             index: album.hit(ray),
             caption: album.hitCaption(ray),
             face: root.visible && ray.intersectObject(root, true).length > 0,
@@ -3632,7 +3552,6 @@
           quality,
           update,
           hit,
-          popGift: tree.popGift,
           refreshFoil: () => book.refreshFoil(),
           captureFrame,
           trigger: fx.trigger,
@@ -3737,7 +3656,7 @@
           }
           haze(800, 625, 870, 275, c.halo, 0.32);
           haze(1080, 183, 258, 133, c.halo, 0.073);
-          // 梦幻丝绸极光帷幕 + 星河柔雾（所有主题均呈现通透的高级冬夜光感）
+          // 梦幻丝绸极光帷幕 + 星河柔雾（所有主题均呈现通透的高级冬日光感）
           ctx.save();
           ctx.globalCompositeOperation = 'screen';
           const auroraColors =
@@ -4110,7 +4029,7 @@
             }
             ctx.restore();
           }
-          // 远山雪谷暖灯童话木屋群（避开中央魔法书区域，在左右林间点缀温暖壁炉窗光与雪地金辉）
+          // 远山雪谷暖灯童话木屋群（避开中央贺卡区域，在左右林间点缀温暖壁炉窗光与雪地金辉）
           function drawChalet(cx, cy, s, flip = 1) {
             ctx.save();
             ctx.translate(cx, cy);
@@ -4249,7 +4168,7 @@
       let cachedBookArt,
         cachedFoilBase = null,
         bookFoilVersion = 1,
-        currentBookTopLabel = '冬夜来信',
+        currentBookTopLabel = '冬日贺卡',
         currentBookBottomLabel = '十二月 · 冬日珍藏';
       function stampBookFoilLabels(foilCanvas, topStr, bottomStr) {
         if (!foilCanvas || !cachedFoilBase) return;
@@ -4316,19 +4235,19 @@
           lc.bezierCurveTo(x + 5, y + 1.5, x + 9, y - 5, x + 15, y - 2.5);
           lc.stroke();
         }
-        // 手工古籍皮面四边压暗包浆与书脊压槽立体阴影
-        const bev = lc.createRadialGradient(264, 256, 110, 256, 256, 360);
-        bev.addColorStop(0, 'rgba(255,245,230,0.08)');
-        bev.addColorStop(0.7, 'rgba(0,0,0,0)');
-        bev.addColorStop(1, 'rgba(18,8,10,0.42)');
+        // 卡纸贺卡：纸面四边轻微压暗，左侧一道对折压痕高光
+        const bev = lc.createRadialGradient(264, 256, 120, 256, 256, 360);
+        bev.addColorStop(0, 'rgba(255,248,236,0.1)');
+        bev.addColorStop(0.72, 'rgba(0,0,0,0)');
+        bev.addColorStop(1, 'rgba(22,10,12,0.3)');
         lc.fillStyle = bev;
         lc.fillRect(0, 0, 512, 512);
-        const spineGroove = lc.createLinearGradient(0, 0, 56, 0);
-        spineGroove.addColorStop(0, 'rgba(15,6,8,0.45)');
-        spineGroove.addColorStop(0.55, 'rgba(15,6,8,0.18)');
-        spineGroove.addColorStop(1, 'rgba(255,255,255,0.06)');
-        lc.fillStyle = spineGroove;
-        lc.fillRect(0, 0, 56, 512);
+        const foldCrease = lc.createLinearGradient(0, 0, 30, 0);
+        foldCrease.addColorStop(0, 'rgba(18,8,10,0.32)');
+        foldCrease.addColorStop(0.45, 'rgba(255,248,236,0.16)');
+        foldCrease.addColorStop(1, 'rgba(255,248,236,0)');
+        lc.fillStyle = foldCrease;
+        lc.fillRect(0, 0, 30, 512);
 
         const foil = albumCanvas(800, 1000),
           c = foil.getContext('2d');
@@ -4561,12 +4480,13 @@
         const art = makeBookArt(T),
           W = 2.56,
           H = 3.18,
-          leather = new T.MeshStandardMaterial({
+          card = new T.MeshStandardMaterial({
             color: 0x8d2638,
             map: art.leather,
-            roughness: 0.67,
-            metalness: 0.1,
+            roughness: 0.86,
+            metalness: 0.02,
           }),
+          liner = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.93, side: T.DoubleSide }),
           gilt = new T.MeshStandardMaterial({
             color: 0xf2c27b,
             metalness: 0.52,
@@ -4581,73 +4501,13 @@
             metalness: 0.29,
             emissiveIntensity: 0.24,
           }),
-          paper = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.89, side: T.DoubleSide }),
-          edge = new T.MeshStandardMaterial({ map: art.edges, roughness: 0.79 });
+          paper = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.89, side: T.DoubleSide });
         function box(parent, w, h, d, x, y, z, mat) {
           const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
           m.position.set(x, y, z);
           parent.add(m);
           return m;
         }
-        box(root, W, H, 0.095, 0, 0, -0.19, leather);
-        box(root, W - 0.1, H - 0.13, 0.245, 0.01, 0, -0.007, [edge, edge, edge, edge, paper, paper]);
-        const spine = box(root, 0.14, H, 0.44, -W / 2 + 0.018, 0, 0, leather);
-        for (const y of [-1.38, -1.29, -0.88, -0.44, 0, 0.44, 0.88, 1.29, 1.38])
-          box(spine, 0.154, y === 0 ? 0.032 : 0.021, 0.454, 0, y, 0, gilt);
-        const hinge = new T.Group();
-        hinge.position.set(-W / 2, 0, 0.136);
-        root.add(hinge);
-        const cover = box(hinge, W, H, 0.095, W / 2, 0, 0.042, leather);
-        // 复古立体黄铜书扣（随封皮同步翻开）
-        for (const cy of [-0.72, 0.72]) {
-          box(hinge, 0.13, 0.17, 0.024, W - 0.048, cy, 0.094, gilt);
-          box(hinge, 0.042, 0.19, 0.12, W + 0.008, cy, 0.042, gilt);
-        }
-        const face = new T.Mesh(new T.PlaneGeometry(W - 0.055, H - 0.055), stamp);
-        face.position.set(W / 2, 0, 0.092);
-        hinge.add(face);
-        const cornerShape = new T.Shape();
-        cornerShape.moveTo(0, 0);
-        cornerShape.lineTo(0.175, 0);
-        cornerShape.quadraticCurveTo(0.117, 0.018, 0.061, 0.068);
-        cornerShape.quadraticCurveTo(0.022, 0.116, 0, 0.177);
-        cornerShape.closePath();
-        const cornerGeo = new T.ExtrudeGeometry(cornerShape, {
-          depth: 0.01,
-          bevelEnabled: true,
-          bevelThickness: 0.005,
-          bevelSize: 0.005,
-          bevelSegments: 1,
-          steps: 1,
-        });
-        for (const [x, y, sx, sy] of [
-          [0.012, -H / 2 + 0.012, 1, 1],
-          [W - 0.012, -H / 2 + 0.012, -1, 1],
-          [0.012, H / 2 - 0.012, 1, -1],
-          [W - 0.012, H / 2 - 0.012, -1, -1],
-        ]) {
-          const m = new T.Mesh(cornerGeo, gilt);
-          m.position.set(x, y, 0.09);
-          m.scale.set(sx, sy, 1);
-          hinge.add(m);
-        }
-        const endpaper = new T.Mesh(new T.PlaneGeometry(W - 0.15, H - 0.15), paper);
-        endpaper.rotation.y = Math.PI;
-        endpaper.position.set(W / 2, 0, -0.006);
-        hinge.add(endpaper);
-        const markerShape = new T.Shape();
-        markerShape.moveTo(0, 0);
-        markerShape.lineTo(0.15, 0);
-        markerShape.lineTo(0.18, -0.43);
-        markerShape.lineTo(0.1, -0.356);
-        markerShape.lineTo(0.04, -0.458);
-        markerShape.closePath();
-        const bookmark = new T.Mesh(
-          new T.ShapeGeometry(markerShape),
-          new T.MeshStandardMaterial({ color: 0x88152c, side: T.DoubleSide, roughness: 0.7 }),
-        );
-        bookmark.position.set(0.79, -H / 2 + 0.09, 0.05);
-        root.add(bookmark);
         const seamMat = new T.MeshBasicMaterial({
           color: 0xffcf6b,
           transparent: true,
@@ -4655,7 +4515,30 @@
           opacity: 0.3,
           blending: T.AdditiveBlending,
         });
-        const seam = box(root, 0.014, H - 0.14, 0.028, W / 2 - 0.032, 0, 0.098, seamMat);
+        // 对折卡纸贺卡：底卡 + 米色内衬 + 圆润折痕 + 可翻开的封面卡纸
+        box(root, W, H, 0.034, 0, 0, -0.058, card);
+        box(root, W - 0.1, H - 0.1, 0.008, 0, 0, -0.038, liner);
+        const fold = new T.Mesh(new T.CylinderGeometry(0.026, 0.026, H, 12), card);
+        fold.position.set(-W / 2, 0, -0.04);
+        root.add(fold);
+        const hinge = new T.Group();
+        hinge.position.set(-W / 2, 0, -0.022);
+        root.add(hinge);
+        const cover = box(hinge, W, H, 0.034, W / 2, 0, 0.017, card);
+        // 封面烫金面（随卡纸同步翻开）
+        const face = new T.Mesh(new T.PlaneGeometry(W - 0.06, H - 0.06), stamp);
+        face.position.set(W / 2, 0, 0.036);
+        hinge.add(face);
+        // 封面卡纸上下两道细金边
+        for (const y of [-H / 2 + 0.012, H / 2 - 0.012]) {
+          box(hinge, W - 0.02, 0.012, 0.008, W / 2, y, 0.036, gilt);
+        }
+        const endpaper = new T.Mesh(new T.PlaneGeometry(W - 0.1, H - 0.1), liner);
+        endpaper.rotation.y = Math.PI;
+        endpaper.position.set(W / 2, 0, -0.002);
+        hinge.add(endpaper);
+        // 折缝金光：打开时从折痕处溢出
+        const seam = box(root, 0.014, H - 0.16, 0.016, W / 2 - 0.03, 0, 0.004, seamMat);
         const pageW = W - 0.12,
           pageH = H - 0.14;
         // 浅金印纹和书脊处的阴影，让每张转过来的纸都能辨认出来。
@@ -4693,7 +4576,7 @@
         const leafPapers = [printedPaper(0), printedPaper(1)];
         // 封面、纸页在同一屏幕像素一起消隐，内页不会一层层透过封面发白。
         const bookCoverage = { value: 1 };
-        for (const material of [leather, gilt, stamp, paper, edge, bookmark.material, ...leafPapers]) {
+        for (const material of [card, liner, gilt, stamp, paper, ...leafPapers]) {
           material.onBeforeCompile = shader => {
             shader.uniforms.uBookCoverage = bookCoverage;
             shader.fragmentShader = 'uniform float uBookCoverage;\n' + shader.fragmentShader.replace(
@@ -4707,13 +4590,14 @@
           };
         }
         const segments = 24;
-        const leaves = Array.from({ length: 8 }, (_, i) => {
+        const leafCount = 4;
+        const leaves = Array.from({ length: leafCount }, (_, i) => {
           const g = new T.PlaneGeometry(pageW, pageH, segments, 6);
           const attr = g.attributes.position,
             original = Float32Array.from(attr.array);
           const m = new T.Mesh(g, leafPapers[i % 2]);
           m.frustumCulled = false;
-          m.position.set(-W / 2 + 0.052, 0, 0.119 + i * 0.0018);
+          m.position.set(-W / 2 + 0.052, 0, -0.022 + i * 0.0016);
           root.add(m);
           return { m, attr, original };
         });
@@ -4744,11 +4628,11 @@
           lastPages = value;
           let sourceX = 0.48, sourceY = 0, sourceZ = 0.192, sourceWeight = 1;
           leaves.forEach(({ m, attr, original }, i) => {
-            const startTime = (7 - i) * 0.10;
-            const travel = Math.min(1, Math.max(0, (value - startTime) / 0.30));
+            const startTime = (leafCount - 1 - i) * 0.14;
+            const travel = Math.min(1, Math.max(0, (value - startTime) / 0.34));
             m.visible = (travel > 0 && travel < 1)
-              || (travel === 0 && (i === 7 || value > startTime - 0.10))
-              || (travel === 1 && (i === 0 || value < startTime + 0.40));
+              || (travel === 0 && (i === leafCount - 1 || value > startTime - 0.14))
+              || (travel === 1 && (i === 0 || value < startTime + 0.44));
             const lift = Math.sin(Math.PI * travel);
             if (m.userData.travel !== travel) {
               m.userData.travel = travel;
@@ -4840,13 +4724,12 @@
             pageGlow.material.color.copy(palette.bulb2).lerp(palette.bulb,.34).multiplyScalar(2.05);
             pageGlow.material.opacity = bookOpacity * emission * (.79+.055*Math.sin(t*4.1));
             pageGlow.scale.set(1.36+.21*emission, .68+.10*emission, 1);
-            leather.color.copy(palette.leather);
+            card.color.copy(palette.leather);
             gilt.color.copy(palette.gold);
             stamp.color.copy(palette.gold);
             stamp.emissive.copy(palette.gold);
             stamp.emissiveIntensity = 0.14 + 0.22 * hover;
             gilt.emissive.copy(palette.gold);
-            bookmark.material.color.copy(palette.accent);
             seam.visible = open < 0.9;
             seamMat.color.copy(palette.bulb);
             seamMat.opacity = bookOpacity * (0.27 + 0.4 * hover + 0.1 * Math.sin(t * 2)) * (1 - open);
@@ -7066,48 +6949,6 @@
         for(const [x,y,z] of (mobile?[[.18,2.1,.42],[-.22,4.1,.20]]:[[.18,1.72,.40],[-.31,3.05,.23],[.14,4.52,.06]])){
           const light=new T.PointLight(0xffdf99,0,2.55,2);light.position.set(x,y,z);root.add(light);inside.push(light);
         }
-        // 礼物与魔法书共处树下；彩纸、盒盖和缎带均由几何体组成。
-        const gifts=[[-1.25,.56,.64,.38,.50,-.22],[-.96,1.08,.48,.45,.44,.35],[-.65,-.89,.67,.40,.53,-.16],[1.17,.68,.68,.41,.49,.23],[1.47,.24,.40,.53,.40,-.39],[.39,-1.23,.56,.41,.46,.25],[1.06,-.65,.49,.36,.45,-.35],[-1.41,-.27,.44,.36,.39,.34]];
-        const giftGroup=new T.Group(),box=new T.BoxGeometry(1,1,1);
-        const giftBodies=new T.InstancedMesh(box,paper,gifts.length),lids=new T.InstancedMesh(box,paper,gifts.length),belts=new T.InstancedMesh(box,gold,2*gifts.length);
-        const loops=new T.InstancedMesh(new T.TorusGeometry(.48,.080,6,17),gold,2*gifts.length);
-        giftGroup.add(giftBodies,lids,belts,loops);root.add(giftGroup);
-        function boxAt(mesh,i,x,y,z,w,h,d,turn,roll=0){
-          dummy.position.set(x,y,z);dummy.rotation.set(0,turn,roll);dummy.scale.set(w,h,d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-        }
-        for(const mesh of giftGroup.children)mesh.frustumCulled=false;
-        let lastGiftProgress=-1, giftLastT=0;
-        const giftPopAt = new Float32Array(gifts.length).fill(-100);
-        function popGift(i) {
-          if (i >= 0 && i < gifts.length) {
-            giftPopAt[i] = giftLastT;
-            lastGiftProgress = -1;
-          }
-        }
-        function placeGifts(form, curT = 0) {
-          giftLastT = curT;
-          let animatingPop = false;
-          for (let i = 0; i < gifts.length; i++) if (curT - giftPopAt[i] < 0.95) animatingPop = true;
-          if(lastGiftProgress===form && !animatingPop)return;
-          lastGiftProgress=form;
-          giftGroup.visible=form>.52;
-          if(!giftGroup.visible)return;
-          gifts.forEach(([x,z,w,h,d,a],i)=>{
-            const start=.52+.036*i,s=smooth(form,start,start+.215);
-            const popAge = curT - giftPopAt[i];
-            const pop = popAge >= 0 && popAge < 0.95 ? Math.sin(Math.PI * Math.min(1, popAge / 0.95)) : 0;
-            const lift = pop * 0.42;
-            const lidLift = pop * 0.28;
-            const twist = a + pop * 0.85;
-            w*=s*(1+pop*.12);h*=s*(1+pop*.12);d*=s*(1+pop*.12);
-            boxAt(giftBodies,i,x,h*.5+lift,z,w,h,d,twist);
-            boxAt(lids,i,x,h-.014*s+lift+lidLift,z,w*1.055,.082*s,d*1.055,twist,pop*.18);
-            boxAt(belts,i*2,x,h*.5+lift,z,.14*w,h*1.07,d*1.07,twist);
-            boxAt(belts,i*2+1,x,h*.5+lift,z,w*1.06,h*1.08,.13*d,twist);
-            for(const [j,side] of [-1,1].entries())boxAt(loops,2*i+j,x+side*.057*s*Math.cos(twist),h+.061*s+lift+lidLift,z-side*.057*s*Math.sin(twist),.168*s,.085*s,.065*s,twist,side*.43+pop*.2);
-          });
-          for(const mesh of giftGroup.children)mesh.instanceMatrix.needsUpdate=true;
-        }
         let tier=0,lastPalette=null;
         function quality(level){
           tier=Math.max(0,Math.min(2,Math.trunc(level||0)));
@@ -7142,7 +6983,6 @@
           }
           const visible=ornaments>.001;for(const b of batches)b.mesh.visible=visible;
           if(visible)poseOrnaments(t,ornaments,scatter);
-          placeGifts(formation, t);
           if(lastPalette!==v.paletteHex || !lastPalette){
             for(const batch of batches)if(batch.colors){
               batch.ids.forEach((id,j)=>{
@@ -7151,15 +6991,11 @@
               });
               batch.mesh.instanceColor.needsUpdate=true;
             }
-            gifts.forEach((_,i)=>{
-              const c=[p.accent,p.leather,p.leaf,p.gold][i%4];giftBodies.setColorAt(i,c);
-              lids.setColorAt(i,ornamentColor.copy(c).multiplyScalar(1.08));
-            });
-            giftBodies.instanceColor.needsUpdate=true;lids.instanceColor.needsUpdate=true;lastPalette=v.paletteHex;
+            lastPalette=v.paletteHex;
           }
         }
         root.visible=false;
-        return {root,star,giftBodies,popGift,update,quality};
+        return {root,star,update,quality};
       }
 
       // ── 粒子特效：从书页发出的彗尾、枝梢流星、烛光波和回旋碎金共用三维轨迹 ──
@@ -8476,21 +8312,6 @@
           p: random() * TAU,
         }));
         const glows = Array.from({ length: 49 }, () => ({ a: random() * TAU, h: random(), s: random() }));
-        // 两个低矮的红包裹压住外侧，其他礼物错落叠在树脚，各面铺上带金色压纹的包装纸。
-        const gifts = [
-          [-1.36,.67,0,1.16,.72,.25,-.20,0], [1.29,.76,0,1.12,.77,.32,.13,0],
-          [-.86,.04,0,.65,.51,.40,.43,1], [.48,-.74,0,.78,.51,.42,-.32,1],
-          [-.48,-.69,0,.59,.46,.36,.49,2], [.83,-.11,0,.67,.50,.44,-.22,0],
-          [-.95,.38,.25,.52,.36,.18,-.06,2], [.96,.51,.32,.49,.33,.18,.26,1]
-        ];
-        const paperMap = albumCanvas(80, 80), paperInk = paperMap.getContext('2d');
-        paperInk.strokeStyle = 'rgba(255,230,164,.36)';
-        paperInk.lineWidth = .8;
-        for (let y = 0; y < 80; y += 14)
-          for (let x = y % 28 / 2; x < 80; x += 14) {
-            paperInk.beginPath(); paperInk.moveTo(x, y - 2.4); paperInk.lineTo(x + 1.65, y);
-            paperInk.lineTo(x, y + 2.4); paperInk.lineTo(x - 1.65, y); paperInk.closePath();paperInk.stroke();
-          }
         function tintBook(gold) {
           const foilVerKey = gold + ':' + bookFoilVersion;
           if (foilColor === foilVerKey) return;
@@ -8665,21 +8486,28 @@
           c.fillStyle = '#020b12';
           c.fillRect(-0.488, -0.478, 1.03, 1.022);
           c.globalAlpha = 1;
+          // 对折卡纸贺卡：底卡 + 圆润折痕 + 米色内衬
           c.fillStyle = p.leather;
-          c.fillRect(-0.509, -0.514, 1.048, 1.024);
-          c.drawImage(art.edges, -0.48, -0.499, 1.006, 1.001);
-          c.fillStyle = p.accent;
           c.beginPath();
-          c.moveTo(0.17, 0.47);
-          c.lineTo(0.26, 0.46);
-          c.lineTo(0.24, 0.61);
-          c.lineTo(0.204, 0.566);
-          c.lineTo(0.167, 0.608);
+          c.roundRect ? c.roundRect(-0.509, -0.514, 1.048, 1.024, 0.014) : c.rect(-0.509, -0.514, 1.048, 1.024);
           c.fill();
-          c.drawImage(art.paper, -0.49, -0.51, 0.988, 1.0);
+          const stockEdge = c.createLinearGradient(-0.509, 0, 0.539, 0);
+          stockEdge.addColorStop(0, 'rgba(255,245,230,0.18)');
+          stockEdge.addColorStop(0.045, 'rgba(0,0,0,0.18)');
+          stockEdge.addColorStop(0.068, 'rgba(255,245,230,0.12)');
+          stockEdge.addColorStop(0.5, 'rgba(255,255,255,0)');
+          stockEdge.addColorStop(1, 'rgba(0,0,0,0.14)');
+          c.fillStyle = stockEdge;
+          c.fillRect(-0.509, -0.514, 1.048, 1.024);
+          c.fillStyle = '#f6ecd4';
+          c.fillRect(-0.487, -0.492, 1.004, 0.98);
+          c.save();
+          c.globalAlpha = 0.55;
+          c.drawImage(art.paper, -0.487, -0.492, 1.004, 0.98);
+          c.restore();
           c.lineWidth = 0.004;
-          c.strokeStyle = p.gold;
-          c.strokeRect(-0.45, -0.46, 0.898, 0.88);
+          c.strokeStyle = p.gold + 'aa';
+          c.strokeRect(-0.452, -0.458, 0.934, 0.91);
           function drawCover(angle) {
             const co = Math.cos(angle),
               si = Math.sin(angle);
@@ -8691,14 +8519,17 @@
               return;
             }
             if (co >= 0) {
-              const leather = c.createLinearGradient(0, 0, 1, 0.9);
-              leather.addColorStop(0, p.leather);
-              leather.addColorStop(0.05, p.leather);
-              leather.addColorStop(0.075, '#281921');
-              leather.addColorStop(0.106, p.leather);
-              leather.addColorStop(1, p.leather);
-              c.fillStyle = leather;
-              c.fillRect(0, 0, 1.007, 1.0);
+              const stock = c.createLinearGradient(0, 0, 1, 0.9);
+              stock.addColorStop(0, p.leather);
+              stock.addColorStop(0.04, p.leather);
+              stock.addColorStop(0.058, 'rgba(255,244,228,0.3)');
+              stock.addColorStop(0.082, p.leather);
+              stock.addColorStop(0.5, p.leather);
+              stock.addColorStop(1, p.leather);
+              c.fillStyle = stock;
+              c.beginPath();
+              c.roundRect ? c.roundRect(0, 0, 1.007, 1.0, 0.014) : c.rect(0, 0, 1.007, 1.0);
+              c.fill();
               c.save();
               c.globalCompositeOperation = 'multiply';
               c.globalAlpha = 0.5;
@@ -8712,19 +8543,6 @@
               gloss.addColorStop(1, 'rgba(0,0,0,.21)');
               c.fillStyle = gloss;
               c.fillRect(0, 0, 1, 1);
-              for (const [x, y, dx, dy] of [
-                [0, 0, 1, 1],
-                [1, 0, -1, 1],
-                [1, 1, -1, -1],
-                [0, 1, 1, -1],
-              ]) {
-                c.fillStyle = p.gold;
-                c.beginPath();
-                c.moveTo(x, y);
-                c.lineTo(x + dx * 0.081, y);
-                c.lineTo(x, y + dy * 0.06);
-                c.fill();
-              }
               c.save();
               c.globalAlpha = 0.5 + 0.35 * v.hover;
               c.shadowColor = p.bulb;
@@ -8733,7 +8551,7 @@
               c.fillRect(0.996, 0.052, 0.006, 0.904);
               c.restore();
             } else {
-              c.fillStyle = co < 0 ? '#dcc79e' : '#ebdab7';
+              c.fillStyle = co < 0 ? '#f2e5c8' : '#f8eeda';
               c.beginPath();
               c.moveTo(0, 0);
               c.quadraticCurveTo(0.47, -0.015 * Math.abs(si), 0.985, 0.018 * Math.abs(si));
@@ -8741,13 +8559,14 @@
               c.quadraticCurveTo(0.44, 1 - 0.035 * Math.abs(si), 0, 1);
               c.closePath();
               c.fill();
-              c.globalAlpha = 0.33;
+              c.save();
+              c.globalAlpha = 0.5;
               c.drawImage(art.paper, 0.014, 0.018, 0.95, 0.952);
-              c.globalAlpha = 1;
-              c.strokeStyle = '#ab8a5d';
+              c.restore();
+              c.strokeStyle = '#b9986a';
               c.lineWidth = 0.0034;
               c.strokeRect(0.045, 0.054, 0.88, 0.88);
-              c.strokeStyle = '#bd9d64';
+              c.strokeStyle = '#c8a875';
               c.lineWidth = 0.008;
               albumFlake(c, 0.49, 0.48, 0.13);
             }
@@ -8794,10 +8613,11 @@
           }
           const coverAngle = 2.80 * open;
           if (coverAngle >= Math.PI / 2) drawCover(coverAngle);
-          const pageTime = pages * 1.85, turnTime = 0.44, stagger = (1.85 - turnTime) / 7;
-          const settled = Math.min(7, Math.floor((pageTime - turnTime) / stagger));
+          const leafCount = 4;
+          const pageTime = pages * 1.85, turnTime = 0.44, stagger = (1.85 - turnTime) / (leafCount - 1);
+          const settled = Math.min(leafCount - 1, Math.floor((pageTime - turnTime) / stagger));
           if (settled >= 0) turnedPage(1, settled);
-          for (let i = 7; i >= 0; i--) {
+          for (let i = leafCount - 1; i >= 0; i--) {
             const progress = (pageTime - i * stagger) / turnTime;
             if (progress > 0 && progress < 1) turnedPage(progress, i);
           }
@@ -9679,7 +9499,6 @@
         function tree() {
           const f=v.formation;
           if(f<.001){starSpot=null;return;}
-          const parcels=ease((f-.57)/.40);if(parcels>.002)drawParcels(parcels);
           startTreeLayer();drawWood();drawSolidTips();paintWires();drawFoliage();drawOrnaments();drawLamps();
           leafCtx.putImageData(layerImage,0,0);
           const scale=unit/layerUnit;
@@ -9698,87 +9517,6 @@
             c.globalAlpha=rising*Math.sin(h*Math.PI)*(.30+.26*Math.sin(v.t+n.a));glint(at.x,at.y,Math.max(1,unit*.018));
           }
           c.globalAlpha=1;
-        }
-        let parcelSpots = [];
-        function drawParcels(grow) {
-          parcelSpots = [];
-          if(grow<=.003)return;
-          const co=Math.cos(v.yaw),si=Math.sin(v.yaw),orbit=v.orbit||0;
-          const order=gifts.map((g,giftIdx)=>({g,giftIdx,depth:g[1]*co-g[0]*si})).sort((a,b)=>a.depth-b.depth);
-          const lo=Math.cos(orbit),ls=Math.sin(orbit),lx=.66*lo+.77*ls,lz=.66*ls-.77*lo;
-          // 先画所有盒子的投影，再从后往前画盒身。堆叠的上层礼物沿用下层的接触面。
-          for(const {g} of order){
-            const [x,z,base,w,d,h,turn]=g;if(base)continue;
-            const px=x*co+z*si,pz=z*co-x*si,shift=h*grow;
-            softFootprint(px+.51*lx*shift,pz+.51*lz*shift,Math.cos(turn+v.yaw),-Math.sin(turn+v.yaw),
-              grow*(w*1.39+.57*h),grow*(d*1.42+.7*h),.52*grow);
-            softFootprint(px,pz,Math.cos(turn+v.yaw),-Math.sin(turn+v.yaw),grow*w*1.07,grow*d*1.09,.79*grow);
-          }
-          const nx=[0,1,0,-1],nz=[-1,0,1,0];
-          for(const {g, giftIdx} of order){
-            const [x,z,base,w,d,h,turn,kind]=g;
-            const ca=Math.cos(turn),sa=Math.sin(turn);
-            const realTurn=turn+v.yaw+orbit,wx=Math.cos(realTurn),wz=Math.sin(realTurn);
-            function corner(u,t,y){
-              const px=x+grow*(ca*u+sa*t),pz=z+grow*(ca*t-sa*u);
-              const xx=px*co+pz*si,zz=pz*co-px*si,k=1/(1-zz*lensDepth);
-              return [cx+xx*unit*k,floor-(base+y)*grow*unit*k+zz*unit*floorSlope,zz];
-            }
-            function ring(y,over){
-              const a=w*.5*over,b=d*.5*over;
-              return [corner(-a,-b,y),corner(a,-b,y),corner(a,b,y),corner(-a,b,y)];
-            }
-            function face(a,b,e,top,shade,lip=false){
-              c.save();c.transform(b[0]-a[0],b[1]-a[1],e[0]-a[0],e[1]-a[1],a[0],a[1]);
-              c.fillStyle=[p.accent,p.accent2,p.deep][kind];c.fillRect(0,0,1,1);
-              c.globalAlpha=lip?.37:.72;c.drawImage(paperMap,0,0,1,1);c.globalAlpha=1;
-              const ribbon=c.createLinearGradient(.43,0,.57,0);
-              ribbon.addColorStop(0,p.accent2);ribbon.addColorStop(.14,p.gold);ribbon.addColorStop(.36,p.bulb);
-              ribbon.addColorStop(.53,p.gold);ribbon.addColorStop(.91,p.accent2);ribbon.addColorStop(1,p.gold);
-              c.fillStyle=ribbon;c.fillRect(.43,0,.14,1);
-              if(top){
-                const across=c.createLinearGradient(0,.45,0,.54);
-                across.addColorStop(0,p.accent2);across.addColorStop(.42,p.bulb);across.addColorStop(.58,p.gold);across.addColorStop(1,p.accent2);
-                c.fillStyle=across;c.fillRect(0,.45,1,.09);
-              }
-              const pigment=c.createLinearGradient(0,0,0,1);
-              pigment.addColorStop(0,'rgba(32,16,19,'+shade+')');
-              pigment.addColorStop(1,'rgba(34,16,20,'+Math.min(.7,shade+(top?.02:.12))+')');
-              c.fillStyle=pigment;c.fillRect(0,0,1,1);
-              if(lip){c.fillStyle='rgba(255,239,194,.28)';c.fillRect(0,0,1,.17);}
-              c.restore();
-            }
-            const rimHeight=Math.min(.083,h*.21),body=ring(h-rimHeight,1),bottom=ring(0,1);
-            const lid=ring(h,1.055),skirt=ring(h-rimHeight,1.055);
-            const visible=[];
-            for(let k=0;k<4;k++){
-              const j=(k+1)%4;
-              const cross=(body[j][0]-body[k][0])*(bottom[k][1]-body[k][1])-(body[j][1]-body[k][1])*(bottom[k][0]-body[k][0]);
-              if(cross<0)visible.push({k,j,z:(bottom[k][2]+bottom[j][2])*.5});
-            }
-            visible.sort((a,b)=>a.z-b.z);
-            for(const {k,j} of visible){
-              const normalX=wx*nx[k]+wz*nz[k],normalZ=wx*nz[k]-wz*nx[k];
-              const incidence=Math.max(0,-.47*normalX+.55*normalZ);
-              const shade=.47-.55*incidence;
-              face(body[k],body[j],bottom[k],false,shade);
-              face(lid[k],lid[j],skirt[k],false,Math.max(.05,shade-.075),true);
-              drawLine(skirt[k][0],skirt[k][1],skirt[j][0],skirt[j][1],'rgba(33,17,21,.52)',Math.max(.6,unit*grow*.009));
-            }
-            face(lid[0],lid[1],lid[3],true,.07);
-            // 丝带结离开盒盖少许，在盒面留下接触线，侧转时也能看出折面的厚度。
-            const knot=corner(0,0,h+.018),span=Math.min(w,d)*.26;
-            const gCenter=corner(0,0,h*.5);
-            parcelSpots.push({idx:giftIdx,x:gCenter[0],y:gCenter[1],r:Math.max(18,Math.max(w,d)*.48*grow*unit)});
-            for(const side of [-1,1]){
-              const e=corner(side*span,.03,h+.065),cp=corner(side*span*.68,-.025,h+.15);
-              c.beginPath();c.moveTo(knot[0],knot[1]);c.quadraticCurveTo(cp[0],cp[1],e[0],e[1]);
-              c.quadraticCurveTo((e[0]+knot[0])*.5,(e[1]+knot[1])*.5+grow*unit*.038,knot[0],knot[1]);
-              c.strokeStyle=p.accent2;c.lineWidth=Math.max(.65,unit*grow*.023);c.stroke();
-              c.beginPath();c.moveTo(knot[0],knot[1]);c.quadraticCurveTo(cp[0],cp[1],e[0],e[1]);
-              c.strokeStyle=p.bulb;c.lineWidth=Math.max(.4,unit*grow*.007);c.stroke();
-            }
-          }
         }
         let items = [],
           custom = false,
@@ -10229,7 +9967,7 @@
         function hit(x, y) {
           const px = x * width,
             py = y * height,
-            ans = { book: false, star: false, gift: -1, index: -1, caption: false, face: false };
+            ans = { book: false, star: false, index: -1, caption: false, face: false };
           if (!v) return ans;
           if (focal && v.focus > 0.1) {
             const fy = inside(focal, px, py);
@@ -10249,15 +9987,6 @@
               break;
             }
           }
-          if (ans.index < 0 && v.formation > 0.7) {
-            for (let i = parcelSpots.length - 1; i >= 0; i--) {
-              const g = parcelSpots[i];
-              if (Math.hypot(px - g.x, py - g.y) <= g.r) {
-                ans.gift = g.idx;
-                break;
-              }
-            }
-          }
           return ans;
         }
         return {
@@ -10267,7 +9996,6 @@
           captureFrame() {
             return canvas;
           },
-          popGift() {},
           get album() {
             return album;
           },
@@ -10353,8 +10081,8 @@
         if ($('guide').classList.contains('first')) showGuide(false);
       }
       const stateCopy = {
-        BOOK: { action: '翻开书', hint: '点击魔法书，翻开冬夜来信' },
-        TREE: { action: '展开相册', hint: '拖动转树 · 点树下礼盒拆盲盒 · 点按钮生成贺卡' },
+        BOOK: { action: '打开贺卡', hint: '点击烫金贺卡，开启专属冬日祝福' },
+        TREE: { action: '展开相册', hint: '拖动转树 · 点拍立得放大细看 · 点按钮生成贺卡' },
         PHOTOS: { action: '收起相册', hint: '点照片放大 · 拖动转树' },
         FOCUS: { hint: '左右切换 · 点留白写说明 · 点空白返回' },
       };
@@ -10406,7 +10134,7 @@
         '愿家里的灯，为你亮到回来那刻。',
         '今天早点收工，回家喝碗热汤。',
         '答案可以明天找，今晚先吃块蛋糕。',
-        '冬夜来信已送达 · 万事胜意',
+        '冬日贺卡已送达 · 万事胜意',
         '禁止焦虑，今晚只负责收礼物',
         '愿你的新年，有盼头，也有闲暇。',
         '谢谢你，把普通的日子变成了节日。',
@@ -10842,7 +10570,7 @@
           'hot',
           hoverBook ||
             hoverIndex >= 0 ||
-            (['TREE', 'PHOTOS'].includes(fsm) && (h.star || h.gift >= 0)) ||
+            (['TREE', 'PHOTOS'].includes(fsm) && h.star) ||
             (fsm === 'FOCUS' && h.caption),
         );
       }
@@ -10929,7 +10657,6 @@
           if (h.caption) captionEdit();
           else if (!h.face) putBack();
         } else if (fsm === 'PHOTOS' && h.index >= 0) focusPhoto(h.index);
-        else if (['TREE', 'PHOTOS'].includes(fsm) && h.gift >= 0) openGiftBox(h.gift);
         else if (['TREE', 'PHOTOS'].includes(fsm) && h.star) effect('light');
       }
       stage.addEventListener('pointerup', (e) => releasePointer(e));
@@ -11140,7 +10867,7 @@
           showBlessing();
           adaptQuality(elapsed, stamp);
         } catch (err) {
-          console.error('冬夜相册绘制失败', err);
+          console.error('冬日相册绘制失败', err);
           if (!flatMode) {
             activateFlat('三维绘制暂不可用，已切换到兼容画面。');
           } else {
@@ -11317,7 +11044,7 @@
       // 分享贺卡二维码地址：确定 PlayBloo 正式地址后填这里（为空则不画二维码）
       const TOY_SHARE_URL = '';
       const BiliToyBridge = {
-        async saveImage(dataUrl, filename = '冬夜来信-圣诞贺卡.png') {
+        async saveImage(dataUrl, filename = '冬日贺卡-圣诞贺卡.png') {
           try {
             const a = document.createElement('a');
             a.href = dataUrl;
@@ -11562,16 +11289,16 @@
 
       const I18N = {
         zh: {
-          brand: '冬夜来信',
-          bookTop: '冬夜来信',
+          brand: '冬日贺卡',
+          bookTop: '冬日贺卡',
           bookBotDefault: '十二月 · 冬日珍藏',
           bookBotPrefix: '致 ',
-          bookBotSuffix: ' · 冬夜亲启',
+          bookBotSuffix: ' · 冬日亲启',
           roleSender: '定制送礼',
           roleRecipient: '👁️ 收礼人视角',
           langSwitch: 'EN',
           guidesBtn: '❄ 专题',
-          guidesTitle: '❄ 冬夜专题与玩法',
+          guidesTitle: '❄ 冬日专题与玩法',
           themes: ['经典红绿金', '冰雪蓝银', '粉金梦幻', '极光流金'],
           effects: { firework: '烟花', heart: '爱心', snow: '大雪', light: '点亮', scatter: '吹散' },
           musicModes: [
@@ -11584,31 +11311,25 @@
             '冬日赠礼', '平安夜钟声', '雪人朋友', '常青花环', '雪橇出发', '金铃轻响',
           ],
           stateCopySender: {
-            BOOK: { action: '翻开预览', hint: '正在定制你的贺卡 · 点左上角「定制送礼」选音乐与写信' },
+            BOOK: { action: '打开预览', hint: '正在定制你的贺卡 · 点「定制送礼」写祝福、传照片、选配乐' },
             TREE: { action: '展开相册', hint: '拖动预览 3D 圣诞树 · 满意后点底部「封存送出」生成收礼短链' },
             PHOTOS: { action: '收起相册', hint: '点击拍立得可改配文 · 拖动旋转圣诞树' },
             FOCUS: { hint: '左右切换照片 · 点底部留白改手写字 · 点空白返回' },
           },
           stateCopyRecipient: {
-            BOOK: { action: '翻开来信', hint: '轻点鎏金魔法书，开启寄给你的专属冬夜来信' },
-            TREE: { action: '展开相册', hint: '拖动 360° 赏树 · 点击树下礼盒拆开专属惊喜' },
+            BOOK: { action: '打开贺卡', hint: '轻点烫金贺卡，开启寄给你的专属冬日祝福' },
+            TREE: { action: '展开相册', hint: '拖动 360° 赏树 · 点击拍立得放大细看回忆' },
             PHOTOS: { action: '收起相册', hint: '点击拍立得放大细看回忆 · 拖动旋转圣诞树' },
             FOCUS: { hint: '左右切换回忆照片 · 点击空白处放回松枝' },
           },
           readLetter: '展信阅读',
-          wishesBtn: (n) => `祝福墙 (${n})`,
-          unwrapBtn: (n) => `拆盲盒 (${n}/8)`,
-          coopWishBtn: '挂上祝福',
           quickSealBtn: '✨ 封存送出',
           viralReplyBtn: '✨ 制作同款送朋友',
-          viralPlantBtn: '🎄 我也种一棵',
-          returnBook: '合上书',
+          returnBook: '合上贺卡',
           footSender: '制卡模式：可自由切换配乐与主题，点顶部「收礼人视角」查看对方收到的纯净画面',
-          footRecipientGift: '点击树下礼盒拆专属惊喜 · 读完信也可以免费制作同款送给重要的人',
-          footRecipientCoop: '点击「挂上祝福」留匿名/署名挂件 · 一起点亮这棵 2026 圣诞树',
-          dedicationTo: (to) => `✦ 致 ${to || '特别的你'} · 冬夜亲启 ✦`,
-          dedicationFromGift: (from) => `来自 ${from || '冬夜寄信人'} 的私人魔法书 · 翻书聆听专属八音盒`,
-          dedicationFromCoop: (from, n) => `${from || '好友'} 的 2026 共创圣诞树 · 已挂 ${n} 枚好友祝福`,
+          footRecipientGift: '拖动可 360° 赏树 · 点拍立得放大细看 · 也可以免费制作同款送给重要的人',
+          dedicationTo: (to) => `✦ 致 ${to || '特别的你'} · 冬日亲启 ✦`,
+          dedicationFromGift: (from) => `来自 ${from || '冬日寄信人'} 的专属冬日贺卡 · 点开聆听八音盒`,
           presets: [
             '愿你平安夜有雪，2027 眼里有光',
             '把树上最亮的那颗星，留给你。',
@@ -11616,130 +11337,90 @@
             '隔着一座城，也陪你一起过圣诞。',
             '谢谢你，把普通的日子变成了节日。',
             '2027 万事胜意，所愿皆成真！',
-            '来我的 2026 圣诞树挂一枚祝福吧！',
           ],
           letterTemplates: [
             {
               label: '💑 情侣深情',
-              text: '今年冬天的风好像格外温柔。\n把我们这一年的回忆悄悄挂在了这棵圣诞树上，树下的礼盒里也藏了给你的小惊喜。\n愿往后每一个落雪的冬夜，我们都在彼此身旁。圣诞快乐！',
+              text: '今年冬天的风好像格外温柔。\n把我们这一年的回忆悄悄挂在了这棵圣诞树上。\n愿往后每一个落雪的冬日，我们都在彼此身旁。圣诞快乐！',
             },
             {
               label: '🥂 挚友暖心',
-              text: '虽然平时各自忙碌，但每到年末盘点这一年最庆幸的事，一定有你这位老朋友。\n点点树下的礼盒接住好运，祝你 2027 暴富暴美、自由且松弛！',
+              text: '虽然平时各自忙碌，但每到年末盘点这一年最庆幸的事，一定有你这位老朋友。\n祝你 2027 暴富暴美、自由且松弛，圣诞快乐！',
             },
             {
               label: '🏠 家人团圆',
               text: '把今年最珍贵的瞬间挂满枝头。\n谢谢家里永远亮着的那盏暖灯，愿新的一年全家平安喜乐，岁岁常欢愉。',
             },
-            {
-              label: '🎄 共创邀约',
-              text: '我种下了一棵 2026 冬夜圣诞树！\n快来选一枚挂件写下你的署名或匿名悄悄话，等平安夜钟声敲响，我们一起拆开整棵树的祝福！',
-            },
-          ],
-          voucherPresets: [
-            '🍽️ 周末大餐免单兑换券（随时生效）',
-            '☕ 冬日热红酒 / 双杯奶茶召唤券',
-            '🏳️ 无条件和好·不讲道理免死金牌',
-            '🧹 包揽一整天家务劳动特权卡',
-          ],
-          fortunes: [
-            { rarity: 'UR', title: '2027 心想事成 · 奇迹签', desc: '你心中暗暗许下的那个愿望，正在穿过冬夜风雪向你奔来。' },
-            { rarity: 'SSR', title: '财源滚滚 · 暴富金签', desc: '拆出满屏金币雨！新的一年正财偏财双丰收，烦恼清零。' },
-            { rarity: 'SSR', title: '良缘常伴 · 暖冬桃花签', desc: '温柔的人终会与温柔相逢，今年所有的付出都会收获回响。' },
-            { rarity: 'SR', title: '松弛自在 · 好眠平安签', desc: '允许自己偶尔慢下来吃块蛋糕，今夜好梦，明日晴朗。' },
-            { rarity: 'UR', title: '星光加冕 · 破局上上签', desc: '过去一年的不易已翻篇，2027 你将迎来属于自己的高光时刻！' },
-          ],
-          ornaments: [
-            { icon: '❄️', name: '初雪晶星' },
-            { icon: '🦌', name: '驯鹿金铃' },
-            { icon: '🍪', name: '暖心姜饼' },
-            { icon: '🕯️', name: '许愿暖烛' },
-            { icon: '🎀', name: '丝绒礼结' },
-            { icon: '🌟', name: '极光伯利恒' },
           ],
           drawer: {
-            title: '✦ 定制冬夜来信',
-            tabs: ['1. 音乐与信件', '2. 拍立得照片', '3. 树下藏盲盒'],
-            sceneMode: '选择贺卡玩法',
-            giftModeTitle: '💝 1v1 专属礼盒卡',
-            giftModeDesc: '送伴侣/挚友/家人，藏口令与兑换券',
-            coopModeTitle: '🎄 1vN 好友共创树',
-            coopModeDesc: '发朋友圈/群聊，收集好友祝福挂件',
-            pickMusic: '🎵 选择收礼背景音乐',
-            pickMusicSub: '点击试听 · 收礼人翻书自动响起该曲',
-            pickTheme: '🎨 选择圣诞树与封皮配色',
+            title: '✦ 定制冬日贺卡',
+            lead: '只需 3 步：写下祝福语 → 挂上照片 → 生成收礼链接，其余都可以直接用默认。',
+            stepTo: '写给谁',
+            stepPhotos: '挂上照片',
+            stepLook: '配乐与配色',
             to: '收件人昵称 (To)',
             from: '你的署名 (From)',
-            headline: '树顶主祝福语',
+            headline: '主祝福语',
             headlineTip: '支持自由改写',
-            letter: '火漆羊皮信正文',
-            letterHint: '一键套用模板 ↓',
-            photoUpload: '上传挂在树枝上的拍立得',
+            pickMusic: '🎵 选择收礼背景音乐',
+            pickMusicSub: '点击试听 · 打开贺卡自动响起',
+            pickTheme: '🎨 选择圣诞树与封面配色',
             uploadBtn: '从相册选照片挂上树',
             resetBtn: '恢复默认插画',
-            photoTip: '支持一次多选 3～12 张照片，封存时自动压缩为超清 WebP 存入云端，对方点开秒加载。',
-            captionList: '修改每张拍立得底部的手写字',
-            box1: '🎁 1号礼盒 · 藏口令红包 / 礼品卡',
-            box2: '🎟️ 2号礼盒 · 专属承诺兑换券',
-            box3: '🔒 3号礼盒 · 定时解锁悄悄话',
-            enable: '启用',
-            lockNone: '立即可拆（无时间锁）',
-            lockEve: '锁至 12月24日 20:00（平安夜解锁）',
-            lockMorn: '锁至 12月25日 08:00（圣诞清晨解锁）',
-            lockNY: '锁至 1月1日 00:00（2027 跨年零点解锁）',
+            photoTip: '可选：一次多选 3～12 张照片，封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。',
+            captionList: '给每张照片写一句手写配文（可选）',
+            letter: '💌 附一封火漆长信（可选）',
+            letterHint: '不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。',
             previewBtn: '👁️ 看收礼效果',
-            sealBtn: '✨ 封存生成收礼链接',
+            sealBtn: '✨ 生成收礼链接',
           },
           poster: {
-            topTitle: '冬 夜 来 信',
+            topTitle: '冬 日 贺 卡',
             subTitle: (to) => `FOR ${(to || 'YOU').toUpperCase()} · 2026 WINTER EDITION`,
             fromPrefix: '寄信人 · ',
             themePrefix: '配乐与主题 · ',
-            scanCtaGift: '长按扫码 · 亲手翻开你的 3D 魔法书 →',
-            scanCtaCoop: '长按扫码 · 在我的 3D 圣诞树挂上祝福 →',
-            modalTitle: '冬夜来信 · 9:16 朋友圈/小红书海报',
+            scanCtaGift: '长按扫码 · 亲手打开你的 3D 烫金贺卡 →',
+            modalTitle: '冬日贺卡 · 9:16 朋友圈/小红书海报',
             saveBtn: '保存高清海报发朋友圈',
             regenBtn: '重新截取当前 3D 角度',
             tip: '朋友圈 / 小红书 / IG 无法直发外链时，发这张带专属码的海报即可扫码直达',
           },
           home: {
-            badge: '✨ 3D 动态礼物贺卡站',
-            title: '送一份会发光的 3D 冬夜魔法书',
-            desc: '免登录免下载。把合照、治愈配乐、火漆长信和惊喜盲盒装进 3D 魔法书，发一条短链让对方亲手拆开漫天烟花与圣诞树。',
+            badge: '✨ 3D 动态贺卡礼物站',
+            title: '送一张会发光的 3D 烫金贺卡',
+            desc: '免登录免下载。选一首圣诞配乐、传几张合照、写一句祝福，30 秒生成一条收礼短链；对方点开贺卡，就会看到漫天烟花与长满拍立得的 3D 圣诞树。',
             collapse: '收起',
             reopen: '✨ 站点玩法与专题介绍',
             features: [
-              { t: '📖 3D 魔法书开箱', d: '姓名烫金压印 + 3 首圣诞名曲自动响起' },
+              { t: '🎴 烫金贺卡开箱', d: '姓名烫金压印 + 打开贺卡点亮圣诞树' },
               { t: '📷 拍立得记忆树', d: '挂 3～12 张合照，360° 旋转放大细看' },
-              { t: '🎁 树下 8 个盲盒', d: '藏口令/礼品卡、兑换券与定时胶囊' },
-              { t: '🎄 1vN 好友共创', d: '发链接或 9:16 扫码海报收匿名祝福' },
+              { t: '🎵 3 首圣诞名曲', d: '八音盒 / 星空竖琴 / 暖冬钟琴自动响起' },
+              { t: '🖼️ 专属短链 + 扫码海报', d: '生成收礼链接与 9:16 朋友圈纪念海报' },
             ],
-            ctaGift: '💝 定制 1v1 礼盒',
-            ctaCoop: '🎄 种共创圣诞树',
-            ctaDemo: '✨ 立即体验收礼人炫酷拆盒视角',
+            ctaGift: '✨ 立即定制我的贺卡',
+            ctaDemo: '👁️ 体验收礼人拆卡视角',
             guidesHeading: '📚 玩法专题与场景指南',
-            allGuides: '全部 7 篇 →',
+            allGuides: '全部 4 篇 →',
             guides: [
-              { href: '/zh/3d-christmas-card', t: '3D 圣诞电子贺卡定制', d: '1v1 烫金魔法书 · 配乐、长信与树下盲盒全流程' },
+              { href: '/zh/3d-christmas-card', t: '3D 圣诞电子贺卡定制', d: '烫金贺卡 · 配乐、长信与拍立得照片树全流程' },
               { href: '/zh/christmas-tree-album', t: '3D 圣诞树照片相册', d: '把 12 张情侣/家人合照变成挂满松枝的拍立得' },
-              { href: '/zh/friend-wish-tree', t: '线上圣诞树挂祝福', d: '1vN 好友共创树 · 一键生成朋友圈 9:16 扫码海报' },
-              { href: '/digital-gift-card-wrapper', t: 'Digital Gift Card Wrapper', d: '用 3D 魔法书包装电子礼品卡与专属兑换券' },
+              { href: '/3d-christmas-card', t: '3D Christmas Card (EN)', d: 'Interactive holiday card with music, photos & letter' },
+              { href: '/online-christmas-tree', t: 'Online Photo Christmas Tree (EN)', d: 'Turn family & couple photos into a glowing 3D tree' },
             ],
-            mobileTitle: '✨ 3D 圣诞魔法书礼物站',
-            mobileSub: '内置 3 首配乐 · 12 张拍立得 · 8 个盲盒口令 · 1vN 共创树',
-            mobileCtaGift: '💝 定制 1v1 贺卡',
-            mobileCtaCoop: '🎄 种好友共创树',
+            mobileTitle: '✨ 3D 烫金贺卡礼物站',
+            mobileSub: '3 首圣诞名曲 · 12 张拍立得 · 专属收礼短链 · 9:16 扫码海报',
+            mobileCtaGift: '✨ 定制我的贺卡',
+            mobileCtaDemo: '👁️ 体验收礼视角',
             mobileChips: [
-              { href: '/zh/3d-christmas-card', t: '📖 3D 贺卡专题' },
+              { href: '/zh/3d-christmas-card', t: '🎴 3D 贺卡专题' },
               { href: '/zh/christmas-tree-album', t: '📷 照片相册树' },
-              { href: '/zh/friend-wish-tree', t: '🎄 好友共创树' },
-              { href: '/digital-gift-card-wrapper', t: '🎁 礼品卡包装' },
+              { href: '/3d-christmas-card', t: 'EN Guides ↗' },
             ],
           },
         },
         en: {
-          brand: 'Winter Letter',
-          bookTop: 'WINTER LETTER',
+          brand: 'Winter Card',
+          bookTop: 'WINTER CARD',
           bookBotDefault: 'DECEMBER · KEEPSAKE',
           bookBotPrefix: 'FOR ',
           bookBotSuffix: ' · 2026',
@@ -11747,7 +11428,7 @@
           roleRecipient: '👁️ Recipient View',
           langSwitch: '中文',
           guidesBtn: '❄ Guides',
-          guidesTitle: '❄ Winter Night Guides',
+          guidesTitle: '❄ Winter Card Guides',
           themes: ['Crimson & Gold', 'Frosted Silver', 'Rose Gold Dream', 'Northern Aurora'],
           effects: { firework: 'Fireworks', heart: 'Hearts', snow: 'Snowfall', light: 'Starlight', scatter: 'Breeze' },
           musicModes: [
@@ -11760,31 +11441,25 @@
             'Holiday Gift', 'Midnight Chimes', 'Snowman Friend', 'Pine Wreath', 'Sleigh Ride', 'Golden Bells',
           ],
           stateCopySender: {
-            BOOK: { action: 'Open Preview', hint: 'Studio Mode · Pick music, photos & gifts in the Customize drawer' },
-            TREE: { action: 'View Polaroids', hint: 'Orbit 360° · Tap "Seal & Share" below to generate your gift link' },
+            BOOK: { action: 'Open Preview', hint: 'Studio Mode · Tap "Customize" to write a wish, add photos & pick music' },
+            TREE: { action: 'View Polaroids', hint: 'Orbit 360° · Tap "Seal & Share" below to generate your card link' },
             PHOTOS: { action: 'Fold Polaroids', hint: 'Tap any Polaroid to edit caption · Drag to spin' },
             FOCUS: { hint: 'Swipe photos · Tap bottom border to edit caption' },
           },
           stateCopyRecipient: {
-            BOOK: { action: 'Open Book', hint: 'Tap the gilt magic book to unwrap your private Winter Letter' },
-            TREE: { action: 'View Polaroids', hint: 'Drag 360° to explore · Tap the gift boxes under the tree to unwrap' },
+            BOOK: { action: 'Open Card', hint: 'Tap the gilt greeting card to open your private Winter Card' },
+            TREE: { action: 'View Polaroids', hint: 'Drag 360° to explore · Tap any Polaroid to zoom in' },
             PHOTOS: { action: 'Fold Polaroids', hint: 'Tap any Polaroid to view · Drag to orbit the tree' },
             FOCUS: { hint: 'Swipe through memories · Tap outside to return' },
           },
           readLetter: 'Read Letter',
-          wishesBtn: (n) => `Wishes (${n})`,
-          unwrapBtn: (n) => `Unwrap (${n}/8)`,
-          coopWishBtn: 'Hang a Wish',
           quickSealBtn: '✨ Seal & Share',
           viralReplyBtn: '✨ Create Yours Free',
-          viralPlantBtn: '🎄 Plant My Tree',
-          returnBook: 'Close Book',
-          footSender: 'Creator Mode: Customize music & gifts, or tap "Recipient View" above to preview',
-          footRecipientGift: 'Tap the 8 gift boxes under the tree · Create your own 3D letter for someone special',
-          footRecipientCoop: 'Tap "Hang a Wish" to add your ornament & secret holiday note',
+          returnBook: 'Close Card',
+          footSender: 'Creator Mode: Customize music & theme, or tap "Recipient View" above to preview',
+          footRecipientGift: 'Drag 360° to explore · Tap any Polaroid to zoom in · Create your own card for someone special',
           dedicationTo: (to) => `✦ For ${to || 'Someone Special'} · Open Tonight ✦`,
-          dedicationFromGift: (from) => `A Private 3D Magic Book from ${from || 'Someone Special'} · Tap to Play Music`,
-          dedicationFromCoop: (from, n) => `${from || 'Alex'}'s 2026 Group Tree · ${n} Friend Ornaments Hung`,
+          dedicationFromGift: (from) => `A Private Winter Card from ${from || 'Someone Special'} · Tap to Play Music`,
           presets: [
             'Merry Christmas & A Bright 2027',
             'Saving the brightest star on the tree for you.',
@@ -11792,124 +11467,84 @@
             'Miles apart, yet celebrating under the same winter sky.',
             'Thank you for turning ordinary days into magic.',
             'Wishing your family warmth, peace & holiday joy.',
-            'Hang an ornament on my 2026 Christmas Tree!',
           ],
           letterTemplates: [
             {
               label: '❤️ Partner / Love',
-              text: 'Every favorite memory from this year is hanging on these pine branches.\nI also tucked a little surprise inside the gift boxes beneath the tree just for you.\nThank you for being my favorite part of every season. Merry Christmas!',
+              text: 'Every favorite memory from this year is hanging on these pine branches.\nThank you for being my favorite part of every season. Merry Christmas!',
             },
             {
               label: '🥂 Best Friend',
-              text: 'No matter how busy life gets, counting my blessings at the end of the year always starts with our friendship.\nTap the gift boxes under the tree for a surprise—wishing you magic, joy, and abundance in 2027!',
+              text: 'No matter how busy life gets, counting my blessings at the end of the year always starts with our friendship.\nWishing you magic, joy, and abundance in 2027!',
             },
             {
               label: '👨‍👩‍👧 Family Card',
-              text: 'Wrapping up our favorite family moments from 2026 inside this little winter music box.\nSending warm hugs across the miles—wishing you peace, laughter, and a wonderful holiday season!',
+              text: 'Wrapping up our favorite family moments from 2026 inside this little winter keepsake.\nSending warm hugs across the miles—wishing you peace, laughter, and a wonderful holiday season!',
             },
-            {
-              label: '🎄 Group Tree Invite',
-              text: 'Welcome to my 2026 Winter Christmas Tree!\nPick an ornament to hang your signed or Secret Santa note on my branches so we can unwrap them together!',
-            },
-          ],
-          voucherPresets: [
-            '🍽️ Good for One Homemade Dinner Night',
-            '☕ Free Morning Coffee & Pastry Delivery',
-            '🎬 Full Movie-Night Pick (Zero Veto Power!)',
-            '✈️ 2027 Weekend Getaway Co-Pilot Pass',
-          ],
-          fortunes: [
-            { rarity: 'UR', title: '2027 Golden Miracle Blessing', desc: 'A quiet wish you held all year is already on its way through the winter snow.' },
-            { rarity: 'SSR', title: 'Abundance & Starlight Charm', desc: 'Golden coin shower unlocked! Expect joyful surprises and bold wins in 2027.' },
-            { rarity: 'SSR', title: 'Warm Hearth & Kindred Spirits', desc: 'Deep connections and unforgettable laughter will fill your calendar this year.' },
-            { rarity: 'SR', title: 'Cozy Rest & Serene Nights', desc: 'Permission granted to slow down, sip hot cocoa, and savor every gentle moment.' },
-            { rarity: 'UR', title: 'Northern Star Breakthrough', desc: 'Every effort you planted in 2026 is ready to bloom brighter than ever.' },
-          ],
-          ornaments: [
-            { icon: '❄️', name: 'Frost Star' },
-            { icon: '🦌', name: 'Reindeer Bell' },
-            { icon: '🍪', name: 'Gingerbread' },
-            { icon: '🕯️', name: 'Warm Candle' },
-            { icon: '🎀', name: 'Velvet Bow' },
-            { icon: '🌟', name: 'North Star' },
           ],
           drawer: {
-            title: '✦ Customize Winter Letter',
-            tabs: ['1. Music & Note', '2. Polaroids', '3. Gift Boxes'],
-            sceneMode: 'Choose Card Experience',
-            giftModeTitle: '💝 1v1 Luxury Gift Book',
-            giftModeDesc: 'For partner, family or friend with hidden eGift & voucher',
-            coopModeTitle: '🎄 1vN Group Wish Tree',
-            coopModeDesc: 'Share on IG/WhatsApp so friends hang ornaments',
-            pickMusic: '🎵 Choose Background Melody',
-            pickMusicSub: 'Tap to preview · Plays when recipient opens book',
-            pickTheme: '🎨 Choose Tree & Cover Palette',
+            title: '✦ Customize Winter Card',
+            lead: 'Just 3 steps: write a wish → add photos → create your link. Everything else works with defaults.',
+            stepTo: 'Who It\'s For',
+            stepPhotos: 'Add Photos',
+            stepLook: 'Music & Palette',
             to: 'Recipient Name (To)',
             from: 'Your Name (From)',
-            headline: 'Tree-Top Headline',
+            headline: 'Main Greeting',
             headlineTip: 'Editable custom greeting',
-            letter: 'Personal Wax-Seal Letter',
-            letterHint: '1-tap templates ↓',
-            photoUpload: 'Hanging Polaroid Memories',
+            pickMusic: '🎵 Choose Background Melody',
+            pickMusicSub: 'Tap to preview · Plays when the card opens',
+            pickTheme: '🎨 Choose Tree & Card Palette',
             uploadBtn: 'Select Photos for Tree',
             resetBtn: 'Restore Illustrations',
-            photoTip: 'Select 3–12 photos; auto-compressed to crisp WebP & synced to cloud for instant loading.',
-            captionList: 'Handwritten Polaroid Captions',
-            box1: '🎁 Box #1 · Digital Gift Card / Secret Code',
-            box2: '🎟️ Box #2 · Love / Family IOU Coupon',
-            box3: '🔒 Box #3 · Time-Locked Holiday Capsule',
-            enable: 'Active',
-            lockNone: 'Open Anytime (Unlocked)',
-            lockEve: 'Seal until Dec 24, 8:00 PM (Christmas Eve)',
-            lockMorn: 'Seal until Dec 25, 8:00 AM (Christmas Morning)',
-            lockNY: 'Seal until Jan 1, 12:00 AM (New Year 2027)',
+            photoTip: 'Optional: select 3–12 photos; auto-compressed to crisp WebP & synced to cloud. Without photos, 12 winter illustrations are used.',
+            captionList: 'Handwritten Polaroid Captions (Optional)',
+            letter: '💌 Add a Wax-Seal Letter (Optional)',
+            letterHint: 'Optional—templates for partner / friend / family are ready by default.',
             previewBtn: '👁️ Recipient View',
-            sealBtn: '✨ Seal & Create Link',
+            sealBtn: '✨ Create Card Link',
           },
           poster: {
-            topTitle: 'WINTER LETTER',
+            topTitle: 'WINTER CARD',
             subTitle: (to) => `FOR ${(to || 'YOU').toUpperCase()} · 3D HOLIDAY KEEPSAKE`,
             fromPrefix: 'Sent with love by ',
             themePrefix: 'Music & Edition · ',
-            scanCtaGift: 'Scan QR to open your 3D Magic Book →',
-            scanCtaCoop: 'Scan QR to hang an ornament on my tree →',
-            modalTitle: 'Winter Letter · 9:16 Story Card',
+            scanCtaGift: 'Scan QR to open your 3D Gilt Greeting Card →',
+            modalTitle: 'Winter Card · 9:16 Story Card',
             saveBtn: 'Save 9:16 Story Image',
             regenBtn: 'Recapture Current 3D Angle',
             tip: 'Share to Instagram Stories, TikTok or WhatsApp Status with scannable QR',
           },
           home: {
-            badge: '✨ 3D Animated Greeting Gift Studio',
-            title: 'Send a Glowing 3D Winter Magic Book',
-            desc: 'No sign-up, no app. Tuck photos, cozy music, a wax-sealed letter and secret gift boxes inside a 3D magic book — share one link and watch them unwrap fireworks & a glowing tree.',
+            badge: '✨ 3D Animated Greeting Card Studio',
+            title: 'Send a Glowing 3D Gilt Greeting Card',
+            desc: 'No sign-up, no app. Pick a holiday melody, add a few photos, write one wish—get a shareable link in 30 seconds. When they open the card, fireworks burst and a Polaroid-filled 3D Christmas tree grows.',
             collapse: 'Hide',
             reopen: '✨ Features & Holiday Guides',
             features: [
-              { t: '📖 3D Book Unboxing', d: 'Gold-foil name embossing + 3 holiday melodies' },
+              { t: '🎴 Gilt Card Unboxing', d: 'Gold-foil name embossing + open the card to light the tree' },
               { t: '📷 Polaroid Memory Tree', d: 'Hang 3–12 photos, orbit 360° & zoom in' },
-              { t: '🎁 8 Secret Gift Boxes', d: 'Gift codes, IOU coupons & time-locked capsules' },
-              { t: '🎄 1vN Group Wish Tree', d: 'Collect signed or Secret Santa wishes via link or QR' },
+              { t: '🎵 3 Holiday Melodies', d: 'Music box, starlight harp & warm carillon' },
+              { t: '🖼️ Short Link + Story Poster', d: 'Shareable card link & 9:16 QR keepsake poster' },
             ],
-            ctaGift: '💝 Create 1v1 Gift Book',
-            ctaCoop: '🎄 Plant Group Wish Tree',
-            ctaDemo: '✨ Preview the Recipient Unboxing Show',
+            ctaGift: '✨ Create My Card Now',
+            ctaDemo: '👁️ Preview the Recipient Unboxing',
             guidesHeading: '📚 Holiday Guides',
-            allGuides: 'All 7 →',
+            allGuides: 'All 4 →',
             guides: [
-              { href: '/3d-christmas-card', t: 'Interactive 3D Christmas Card', d: 'A gold-foil magic book with music, letter & gift boxes' },
-              { href: '/deco-my-tree-alternative', t: 'Deco My Tree Alternative', d: 'A richer, photo-filled group tree with Secret Santa wishes' },
-              { href: '/digital-gift-card-wrapper', t: 'Digital Gift Card Wrapper', d: 'Wrap an eGift code or IOU coupon in a 3D book' },
+              { href: '/3d-christmas-card', t: 'Interactive 3D Christmas Card', d: 'A gilt greeting card with music, letter & Polaroid tree' },
               { href: '/online-christmas-tree', t: 'Online Photo Christmas Tree', d: 'Turn family & couple photos into hanging Polaroids' },
+              { href: '/zh/3d-christmas-card', t: '3D 圣诞电子贺卡定制 (中文)', d: '烫金贺卡 · 配乐、长信与拍立得照片树全流程' },
+              { href: '/zh/christmas-tree-album', t: '3D 圣诞树照片相册 (中文)', d: '把 12 张情侣/家人合照变成挂满松枝的拍立得' },
             ],
-            mobileTitle: '✨ 3D Winter Magic Book Studio',
-            mobileSub: '3 melodies · 12 Polaroids · 8 gift boxes · 1vN Group Tree',
-            mobileCtaGift: '💝 Create 1v1 Card',
-            mobileCtaCoop: '🎄 Plant Group Tree',
+            mobileTitle: '✨ 3D Gilt Greeting Card Studio',
+            mobileSub: '3 melodies · 12 Polaroids · short link · 9:16 QR poster',
+            mobileCtaGift: '✨ Create My Card',
+            mobileCtaDemo: '👁️ Recipient View',
             mobileChips: [
-              { href: '/3d-christmas-card', t: '📖 3D Card Guide' },
+              { href: '/3d-christmas-card', t: '🎴 3D Card Guide' },
               { href: '/online-christmas-tree', t: '📷 Photo Tree' },
-              { href: '/deco-my-tree-alternative', t: '🎄 Group Tree' },
-              { href: '/digital-gift-card-wrapper', t: '🎁 Gift Wrapper' },
+              { href: '/zh/3d-christmas-card', t: '中文专题 ↗' },
             ],
           },
         },
@@ -11960,49 +11595,23 @@
       function defaultCardConfig(lang) {
         if (lang === 'en') {
           return {
-            cardMode: 'gift',
             to: 'Sarah',
             from: 'Alex',
             theme: 0,
             music: 'silent',
             headline: 'Saving the brightest star on the tree for you.',
             letter: I18N.en.letterTemplates[0].text,
-            gift1On: true,
-            gift1Title: '☕ $25 Holiday Coffee & Treat eGift',
-            gift1Code: 'STAR-2026-WINT-8899',
-            gift1Link: '',
-            voucherOn: true,
-            voucherTitle: '🍽️ Good for One Cozy Homemade Dinner Night',
-            timeLock: 'none',
-            capsuleNote: 'May 2027 bring us even closer—let us take that winter trip we dreamed about!',
             photos: [],
-            wishes: [
-              { icon: '❄️', author: 'Emma', text: 'Wishing you the coziest holiday season and an unforgettable 2027!' },
-              { icon: '🦌', author: 'Secret Santa', text: 'May hot cocoa and good news find you all winter long!' },
-            ],
           };
         }
         return {
-          cardMode: 'gift',
           to: '林小满',
           from: '阿泽',
           theme: 0,
           music: 'silent',
           headline: '愿你平安夜有雪，2027 眼里有光',
           letter: I18N.zh.letterTemplates[0].text,
-          gift1On: true,
-          gift1Title: '🧋 平安夜双杯热奶茶 / 惊喜口令',
-          gift1Code: '冬夜想见你2026',
-          gift1Link: '',
-          voucherOn: true,
-          voucherTitle: '🍽️ 周末大餐免单兑换券（截图随时生效）',
-          timeLock: 'none',
-          capsuleNote: '悄悄许个愿：2027 年想和你一起去看真正的大雪与极光！',
           photos: [],
-          wishes: [
-            { icon: '❄️', author: '小鹿', text: '祝我们年年有今日，2027 继续一起暴富暴美！' },
-            { icon: '🌟', author: '神秘圣诞老人', text: '今年辛苦啦，今晚只负责开心收礼物！' },
-          ],
         };
       }
 
@@ -12016,23 +11625,13 @@
         if (src.l === 'en' || src.l === 'zh') currentLang = src.l;
         cardState = {
           ...defaultCardConfig(currentLang),
-          cardMode: src.m === 'coop' ? 'coop' : 'gift',
           to: src.t ?? cardState.to,
           from: src.f ?? cardState.from,
           theme: Number.isInteger(src.th) ? clamp(src.th, 0, 3) : 0,
           music: normalizeMusicId(src.mu),
           headline: src.h || cardState.headline,
           letter: src.lt || cardState.letter,
-          gift1On: src.g1 !== 0,
-          gift1Title: src.gt ?? cardState.gift1Title,
-          gift1Code: src.gc ?? cardState.gift1Code,
-          gift1Link: src.gl ?? '',
-          voucherOn: src.v1 !== 0,
-          voucherTitle: src.vt ?? cardState.voucherTitle,
-          timeLock: src.tl || 'none',
-          capsuleNote: src.cn ?? cardState.capsuleNote,
           photos: Array.isArray(src.ph) ? src.ph : [],
-          wishes: Array.isArray(src.w) && src.w.length ? src.w : cardState.wishes,
         };
       }
       if (incomingData) hydrateCardData(incomingData);
@@ -12045,12 +11644,9 @@
       let lastGeneratedShareUrl = '';
       let cardDataUrl = '';
       let letterRead = false;
-      let voucherClaimed = false;
-      const openedBoxes = new Set();
-      let selectedOrnamentIdx = 0;
       let savingToCloud = false;
 
-      const ALL_MODALS = ['cardModal', 'letterModal', 'giftRevealModal', 'wishModal', 'wishesWallModal', 'sharePublishModal', 'viralModal', 'guidesModal'];
+      const ALL_MODALS = ['cardModal', 'letterModal', 'sharePublishModal', 'viralModal', 'guidesModal'];
       function closeAnyModal() {
         let closed = false;
         for (const id of ALL_MODALS) {
@@ -12118,7 +11714,6 @@
         window.__proStateCopy = inRecipient ? d.stateCopyRecipient : d.stateCopySender;
         document.body.classList.toggle('is-strict-recipient', isStrictRecipientUrl);
         updateRecipientStats();
-        updateWishTicker();
 
         // 1. 顶部栏分流：真实收礼链接隐藏视角切换条；只要处于收礼视角（含预览），就隐藏主题色盘与切歌按钮！
         $('creatorRoleBar').hidden = isStrictRecipientUrl;
@@ -12127,31 +11722,17 @@
         $('headerThemePicker').hidden = inRecipient;
         $('musicMode').hidden = inRecipient;
 
-        // 2. 底部主控栏分流：制卡态主打「封存送出」，收礼态主打「拆盲盒 + 制作同款裂变」！
-        const isCoop = cardState.cardMode === 'coop';
-        $('unwrapBtn').hidden = !activeTree;
-        $('unwrapBtn').disabled = !activeTree || !canUse();
-        $('unwrapLabel').textContent = d.unwrapBtn(openedBoxes.size);
-
-        $('coopWishBtn').hidden = !activeTree || !isCoop;
-        $('coopWishBtn').disabled = !activeTree || !canUse();
-        $('coopWishLabel').textContent = d.coopWishBtn;
-
+        // 2. 底部主控栏分流：制卡态主打「封存送出」，收礼态主打「制作同款送朋友」裂变！
         $('quickSealBtn').hidden = !activeTree || inRecipient;
         $('quickSealBtn').disabled = !activeTree || !canUse();
         $('quickSealLabel').textContent = d.quickSealBtn;
 
         $('viralReplyBtn').hidden = !activeTree || !inRecipient;
-        $('viralReplyLabel').textContent = isCoop ? d.viralPlantBtn : d.viralReplyBtn;
-        $('viralReplyBtn').classList.toggle('pulse', openedBoxes.size >= 1 || letterRead);
-
-        $('openWishesBtn').hidden = !(isCoop || (cardState.wishes && cardState.wishes.length > 0));
-        $('openWishesLabel').textContent = d.wishesBtn(cardState.wishes.length);
+        $('viralReplyLabel').textContent = d.viralReplyBtn;
+        $('viralReplyBtn').classList.toggle('pulse', letterRead);
 
         $('letterUnreadDot').hidden = letterRead;
-        $('privacyFootNote').textContent = !inRecipient
-          ? d.footSender
-          : (isCoop ? d.footRecipientCoop : d.footRecipientGift);
+        $('privacyFootNote').textContent = !inRecipient ? d.footSender : d.footRecipientGift;
 
         const effective = fsm === 'OPENING' ? 'BOOK' : fsm;
         const copyInfo = window.__proStateCopy[effective] || window.__proStateCopy.BOOK;
@@ -12226,9 +11807,7 @@
         applyMusicMode(cardState.music || 'silent', false);
 
         $('dedicationTo').textContent = d.dedicationTo(cardState.to);
-        $('dedicationFrom').textContent = cardState.cardMode === 'coop'
-          ? d.dedicationFromCoop(cardState.from, cardState.wishes.length)
-          : d.dedicationFromGift(cardState.from);
+        $('dedicationFrom').textContent = d.dedicationFromGift(cardState.from);
         updateBookCoverFoil(d.bookTop, computeBookBottomFoil());
 
         blessingText = cardState.headline || d.presets[0];
@@ -12240,14 +11819,10 @@
         }
 
         $('drawerTitle').textContent = d.drawer.title;
-        $('tabBtnCover').textContent = d.drawer.tabs[0];
-        $('tabBtnPhotos').textContent = d.drawer.tabs[1];
-        $('tabBtnGifts').textContent = d.drawer.tabs[2];
-        $('lblSceneMode').textContent = d.drawer.sceneMode;
-        $('modeGiftTitle').textContent = d.drawer.giftModeTitle;
-        $('modeGiftDesc').textContent = d.drawer.giftModeDesc;
-        $('modeCoopTitle').textContent = d.drawer.coopModeTitle;
-        $('modeCoopDesc').textContent = d.drawer.coopModeDesc;
+        $('studioLead').textContent = d.drawer.lead;
+        $('lblStepTo').textContent = d.drawer.stepTo;
+        $('lblStepPhotos').textContent = d.drawer.stepPhotos;
+        $('lblStepLook').textContent = d.drawer.stepLook;
         $('lblPickMusic').textContent = d.drawer.pickMusic;
         $('lblPickMusicSub').textContent = d.drawer.pickMusicSub;
         $('lblPickTheme').textContent = d.drawer.pickTheme;
@@ -12257,20 +11832,10 @@
         $('lblHeadlineTip').textContent = d.drawer.headlineTip;
         $('lblLetter').textContent = d.drawer.letter;
         $('lblLetterTplHint').textContent = d.drawer.letterHint;
-        $('lblPhotoUpload').textContent = d.drawer.photoUpload;
         $('studioUploadLabel').textContent = d.drawer.uploadBtn;
         $('studioResetPhotosLabel').textContent = d.drawer.resetBtn;
         $('studioPhotoTip').textContent = d.drawer.photoTip;
         $('lblCaptionList').textContent = d.drawer.captionList;
-        $('lblBox1Head').textContent = d.drawer.box1;
-        $('lblBox2Head').textContent = d.drawer.box2;
-        $('lblBox3Head').textContent = d.drawer.box3;
-        $('lblEnable1').textContent = d.drawer.enable;
-        $('lblEnable2').textContent = d.drawer.enable;
-        $('optLockNone').textContent = d.drawer.lockNone;
-        $('optLockEve').textContent = d.drawer.lockEve;
-        $('optLockMorn').textContent = d.drawer.lockMorn;
-        $('optLockNY').textContent = d.drawer.lockNY;
         $('previewRecipientBtn').textContent = d.drawer.previewBtn;
         $('sealShareBtn').textContent = d.drawer.sealBtn;
 
@@ -12302,10 +11867,6 @@
         if (cardState.from === prevDef.from) cardState.from = nextDef.from;
         if (cardState.headline === prevDef.headline) cardState.headline = nextDef.headline;
         if (cardState.letter === prevDef.letter) cardState.letter = nextDef.letter;
-        if (cardState.gift1Title === prevDef.gift1Title) cardState.gift1Title = nextDef.gift1Title;
-        if (cardState.gift1Code === prevDef.gift1Code) cardState.gift1Code = nextDef.gift1Code;
-        if (cardState.voucherTitle === prevDef.voucherTitle) cardState.voucherTitle = nextDef.voucherTitle;
-        if (cardState.capsuleNote === prevDef.capsuleNote) cardState.capsuleNote = nextDef.capsuleNote;
         $('cardPresets').innerHTML = '';
         applyLanguageAndState(true);
         feedback(currentLang === 'en' ? 'English Edition' : '已切换为中文版');
@@ -12313,17 +11874,17 @@
 
       // ── 顶部双端角色切换与制卡抽屉 ──
       function switchDrawerTab(tabName) {
-        for (const key of ['cover', 'photos', 'gifts']) {
-          const cap = key[0].toUpperCase() + key.slice(1);
-          $('tabBtn' + cap).classList.toggle('active', key === tabName);
-          $('tabPane' + cap).hidden = key !== tabName;
+        const target = tabName === 'photos'
+          ? $('secPhotos')
+          : ((tabName === 'letter' || tabName === 'gifts')
+            ? $('letterDetails')
+            : (tabName === 'music' ? $('secLook') : $('studioBody')));
+        if (target === $('letterDetails')) $('letterDetails').open = true;
+        if (target && target.scrollIntoView) {
+          try { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch {}
         }
-        if (tabName === 'photos') renderStudioCaptionList();
+        renderStudioCaptionList();
       }
-      ['cover', 'photos', 'gifts'].forEach((k) => {
-        const cap = k[0].toUpperCase() + k.slice(1);
-        $('tabBtn' + cap).onclick = () => switchDrawerTab(k);
-      });
 
       function enterSenderStudio(openDrawer = true, tab = 'cover') {
         isLocalPreviewingRecipient = false;
@@ -12339,7 +11900,6 @@
         $('studioDrawer').classList.remove('open');
         isLocalPreviewingRecipient = true;
         letterRead = false;
-        openedBoxes.clear();
         refresh();
         notify(
           currentLang === 'en'
@@ -12396,20 +11956,8 @@
           tplBox.append(b);
         });
 
-        const vBox = $('voucherTplChips');
-        vBox.innerHTML = '';
-        d.voucherPresets.forEach((vt) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'mini-chip';
-          b.textContent = vt.length > 22 ? vt.slice(0, 22) + '…' : vt;
-          b.onclick = () => {
-            cardState.voucherTitle = vt;
-            $('inpVoucherTitle').value = vt;
-          };
-          vBox.append(b);
-        });
       }
+
 
       function renderStudioCaptionList() {
         const list = $('studioCaptionList');
@@ -12443,28 +11991,12 @@
       }
 
       function syncDrawerInputsFromState() {
-        $('modeCardGift').classList.toggle('active', cardState.cardMode === 'gift');
-        $('modeCardCoop').classList.toggle('active', cardState.cardMode === 'coop');
         $('inpTo').value = cardState.to;
         $('inpFrom').value = cardState.from;
         $('inpHeadline').value = cardState.headline;
         $('inpLetter').value = cardState.letter;
-        $('chkGiftCode').checked = cardState.gift1On;
-        $('inpGiftTitle').value = cardState.gift1Title;
-        $('inpGiftCode').value = cardState.gift1Code;
-        $('inpGiftLink').value = cardState.gift1Link;
-        $('chkVoucher').checked = cardState.voucherOn;
-        $('inpVoucherTitle').value = cardState.voucherTitle;
-        $('selTimeLock').value = cardState.timeLock;
-        $('inpCapsuleNote').value = cardState.capsuleNote;
       }
 
-      ['modeCardGift', 'modeCardCoop'].forEach((id) => {
-        $(id).onclick = () => {
-          cardState.cardMode = $(id).dataset.cardmode;
-          applyLanguageAndState(false);
-        };
-      });
       $('inpTo').oninput = (e) => {
         cardState.to = e.target.value;
         $('dedicationTo').textContent = tDict().dedicationTo(cardState.to);
@@ -12472,9 +12004,7 @@
       };
       $('inpFrom').oninput = (e) => {
         cardState.from = e.target.value;
-        $('dedicationFrom').textContent = cardState.cardMode === 'coop'
-          ? tDict().dedicationFromCoop(cardState.from, cardState.wishes.length)
-          : tDict().dedicationFromGift(cardState.from);
+        $('dedicationFrom').textContent = tDict().dedicationFromGift(cardState.from);
       };
       $('inpHeadline').oninput = (e) => {
         cardState.headline = e.target.value;
@@ -12485,14 +12015,6 @@
         showBlessing();
       };
       $('inpLetter').oninput = (e) => { cardState.letter = e.target.value; };
-      $('chkGiftCode').onchange = (e) => { cardState.gift1On = e.target.checked; };
-      $('inpGiftTitle').oninput = (e) => { cardState.gift1Title = e.target.value; };
-      $('inpGiftCode').oninput = (e) => { cardState.gift1Code = e.target.value; };
-      $('inpGiftLink').oninput = (e) => { cardState.gift1Link = e.target.value.trim(); };
-      $('chkVoucher').onchange = (e) => { cardState.voucherOn = e.target.checked; };
-      $('inpVoucherTitle').oninput = (e) => { cardState.voucherTitle = e.target.value; };
-      $('selTimeLock').onchange = (e) => { cardState.timeLock = e.target.value; };
-      $('inpCapsuleNote').oninput = (e) => { cardState.capsuleNote = e.target.value; };
 
       $('studioUploadBtn').onclick = () => {
         if (canUse()) $('picker').click();
@@ -12504,7 +12026,7 @@
       };
       $('picker').addEventListener('change', () => {
         setTimeout(() => {
-          if (!$('tabPanePhotos').hidden) renderStudioCaptionList();
+          renderStudioCaptionList();
         }, 550);
       });
 
@@ -12513,11 +12035,11 @@
         letterRead = true;
         $('letterUnreadDot').hidden = true;
         const toName = (cardState.to || (currentLang === 'en' ? 'Friend' : '亲爱的你')).trim();
-        const fromName = (cardState.from || (currentLang === 'en' ? 'Yours' : '冬夜寄信人')).trim();
+        const fromName = (cardState.from || (currentLang === 'en' ? 'Yours' : '冬日寄信人')).trim();
         $('letterSalutation').textContent = currentLang === 'en' ? `Dearest ${toName},` : `致 ${toName}：`;
         $('letterBodyText').textContent = cardState.letter || tDict().letterTemplates[0].text;
-        $('letterSignature').textContent = currentLang === 'en' ? `With love, ${fromName} · Dec 2026` : `—— ${fromName} · 2026 冬夜手书`;
-        $('letterUnwrapNextBtn').textContent = currentLang === 'en' ? '🎁 Unwrap Gifts Under the Tree' : '🎁 去拆树下惊喜盲盒';
+        $('letterSignature').textContent = currentLang === 'en' ? `With love, ${fromName} · Dec 2026` : `—— ${fromName} · 2026 冬日手书`;
+        $('letterCloseBtn').textContent = currentLang === 'en' ? '💌 Keep This Letter' : '💌 收下这封信';
         const showReply = isStrictRecipientUrl || isLocalPreviewingRecipient;
         $('letterReplyBtn').hidden = !showReply;
         $('letterReplyBtn').textContent = currentLang === 'en'
@@ -12529,36 +12051,7 @@
       }
       $('readLetterBtn').onclick = openLetterModal;
       $('closeLetterModal').onclick = () => { $('letterModal').hidden = true; };
-      $('letterUnwrapNextBtn').onclick = () => {
-        $('letterModal').hidden = true;
-        triggerNextUnopenedBox();
-      };
-
-      // ── 树下 8 个惊喜盲盒逻辑 ──
-      function getLockTargetDate(lockType) {
-        const year = new Date().getFullYear();
-        if (lockType === 'xmas_eve') return new Date(year, 11, 24, 20, 0, 0);
-        if (lockType === 'xmas_morn') return new Date(year, 11, 25, 8, 0, 0);
-        if (lockType === 'new_year') return new Date(year + 1, 0, 1, 0, 0, 0);
-        return null;
-      }
-
-      function showGiftRevealModal(headerText, bodyHtml, actionsList) {
-        $('giftModalHeader').textContent = headerText;
-        $('giftModalBody').innerHTML = bodyHtml;
-        const actBox = $('giftModalActions');
-        actBox.innerHTML = '';
-        actionsList.forEach(({ label, primary: isPri, onClick }) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = isPri ? 'primary' : 'secondary';
-          btn.textContent = label;
-          btn.onclick = onClick;
-          actBox.append(btn);
-        });
-        $('giftRevealModal').hidden = false;
-      }
-      $('closeGiftModal').onclick = () => { $('giftRevealModal').hidden = true; };
+      $('letterCloseBtn').onclick = () => { $('letterModal').hidden = true; };
 
       function escapeHtml(str) {
         return String(str || '')
@@ -12568,311 +12061,8 @@
           .replace(/"/g, '&quot;');
       }
 
-      function openGiftBox(idx, forceBypassLock = false) {
-        if (!canUse() || !['TREE', 'PHOTOS'].includes(fsm)) return;
-        closeWelcome();
-        openedBoxes.add(idx);
-        world?.popGift?.(idx);
-        audioSystem?.play('gift');
-        refresh();
-
-        const en = currentLang === 'en';
-        if (idx === 0 && cardState.gift1On && (cardState.gift1Title || cardState.gift1Code)) {
-          world?.trigger('firework');
-          audioSystem?.play('coin');
-          celebration.coins(20);
-          celebration.confetti(innerWidth / 2, innerHeight * 0.34, { count: 54, power: 520 });
-          celebration.firework(innerWidth * 0.5, innerHeight * 0.3, { power: 360 });
-          const codeStr = cardState.gift1Code || (en ? 'GIFT-2026-LOVE' : '圣诞快乐2026');
-          const safeUrl = /^https?:\/\//i.test(cardState.gift1Link) ? cardState.gift1Link : '';
-          const html = `
-            <div class="fortune-box" style="margin-bottom:8px">
-              <span class="fortune-rarity rarity-UR">${en ? 'SECRET GIFT #1' : '头号惊喜礼盒'}</span>
-              <h3 class="fortune-title">${escapeHtml(cardState.gift1Title || (en ? 'Holiday Surprise Gift' : '专属节日心意礼'))}</h3>
-              <p class="fortune-desc" style="margin-bottom:8px">${en ? 'Copy your secret gift code below to redeem:' : '复制下方专属口令/兑换码领取惊喜：'}</p>
-              <div class="secret-code-box">${escapeHtml(codeStr)}</div>
-              <div class="fortune-meta">${en ? 'From ' : '来自 '}${escapeHtml(cardState.from || 'Ta')}</div>
-            </div>`;
-          const actions = [
-            {
-              label: en ? '📋 Copy Gift Code' : '📋 一键复制口令/兑换码',
-              primary: true,
-              onClick: async () => {
-                try { await navigator.clipboard.writeText(codeStr); } catch {}
-                feedback(en ? 'Copied!' : '口令已复制！');
-                notify(en ? 'Gift code copied to clipboard!' : '已复制口令，快去微信/对应 App 兑换这份心意吧！');
-              },
-            },
-          ];
-          if (safeUrl) {
-            actions.push({
-              label: en ? '🎁 Open Gift Link ↗' : '🎁 打开兑换链接 ↗',
-              primary: false,
-              onClick: () => window.open(safeUrl, '_blank', 'noopener,noreferrer'),
-            });
-          }
-          if (isStrictRecipientUrl || isLocalPreviewingRecipient) {
-            actions.push({
-              label: en ? '💌 Send a Winter Letter Back' : '💌 回赠一封冬夜来信给 Ta',
-              primary: false,
-              onClick: () => { $('giftRevealModal').hidden = true; replyToSender(); },
-            });
-          }
-          showGiftRevealModal(en ? '🎁 Unwrapped Secret Gift!' : '🎁 拆出头号专属惊喜！', html, actions);
-          return;
-        }
-
-        if (idx === 1 && cardState.voucherOn && cardState.voucherTitle) {
-          effect('heart');
-          celebration.hearts(innerWidth / 2, innerHeight * 0.46, 16);
-          celebration.confetti(innerWidth / 2, innerHeight * 0.38, { count: 40, colors: ['#ff9fb2', '#ffd1dc', '#e6c78c', '#fff4dd'] });
-          const stampHtml = voucherClaimed
-            ? `<div class="voucher-stamp">${en ? '✓ CLAIMED & SAVED' : '✓ 已盖章生效 · 截图保存'}</div>`
-            : '';
-          const html = `
-            <div class="voucher-ticket">
-              <span class="fortune-rarity rarity-SSR">${en ? 'OFFICIAL IOU COUPON' : '专属特权兑换券'}</span>
-              <h3 class="fortune-title" style="margin-top:6px">${escapeHtml(cardState.voucherTitle)}</h3>
-              <p class="fortune-desc">${en ? `Issued personally by ${escapeHtml(cardState.from || 'Alex')} · Valid all of 2027` : `发券人：${escapeHtml(cardState.from || 'Ta')} · 2027 全年有效`}</p>
-              <div id="voucherStampSlot">${stampHtml}</div>
-            </div>`;
-          showGiftRevealModal(en ? '🎟️ Special Holiday Coupon!' : '🎟️ 拆出一张专属特权券！', html, [
-            {
-              label: voucherClaimed ? (en ? '✓ Claimed' : '✓ 已收下特权券') : (en ? '✨ Stamp & Claim Coupon' : '✨ 盖章收下这张券'),
-              primary: true,
-              onClick: () => {
-                voucherClaimed = true;
-                audioSystem?.play('light');
-                world?.trigger('firework');
-                celebration.confetti(innerWidth / 2, innerHeight * 0.42, { count: 48, power: 520 });
-                celebration.hearts(innerWidth / 2, innerHeight * 0.48, 14);
-                const slot = document.getElementById('voucherStampSlot');
-                if (slot) slot.innerHTML = `<div class="voucher-stamp">${en ? '✓ CLAIMED & SAVED' : '✓ 已盖章生效 · 截图保存'}</div>`;
-                notify(en ? 'Coupon claimed! Screenshot to redeem anytime.' : '盖章成功！截图发给对方即可兑现特权～');
-              },
-            },
-          ]);
-          return;
-        }
-
-        if (idx === 2 && (cardState.timeLock !== 'none' || cardState.capsuleNote)) {
-          const target = getLockTargetDate(cardState.timeLock);
-          const now = new Date();
-          if (target && now < target && !forceBypassLock) {
-            const diffMs = target - now;
-            const days = Math.floor(diffMs / 86400000);
-            const hrs = Math.floor((diffMs % 86400000) / 3600000);
-            const mins = Math.max(1, Math.floor((diffMs % 3600000) / 60000));
-            const lockLabel = en
-              ? `${days}d ${hrs}h ${mins}m remaining`
-              : `距离解锁还有 ${days} 天 ${hrs} 小时 ${mins} 分钟`;
-            const html = `
-              <div class="fortune-box">
-                <span class="fortune-rarity rarity-SR">🔒 ${en ? 'TIME-LOCKED CAPSULE' : '定时封印礼盒'}</span>
-                <h3 class="fortune-title">${en ? 'Sealed Until the Holiday Moment' : '这份悄悄话已被施下时间魔法'}</h3>
-                <p class="fortune-desc">${escapeHtml(lockLabel)}</p>
-                <div class="fortune-meta">${en ? 'Come back when the clock strikes to reveal!' : '到点再来拆开，仪式感翻倍 ✨'}</div>
-              </div>`;
-            const acts = [
-              { label: en ? 'Keep It Sealed' : '保留悬念等那天', primary: true, onClick: () => { $('giftRevealModal').hidden = true; } },
-            ];
-            if (!isStrictRecipientUrl) {
-              acts.push({
-                label: en ? '👁️ Creator Peek' : '👁️ 制卡人提前预览',
-                primary: false,
-                onClick: () => openGiftBox(2, true),
-              });
-            }
-            showGiftRevealModal(en ? '🔒 Time Capsule Box' : '🔒 时间胶囊盲盒', html, acts);
-            return;
-          }
-          effect('snow');
-          celebration.snow(36);
-          celebration.sparkle(innerWidth / 2, innerHeight * 0.4, 20);
-          const html = `
-            <div class="fortune-box">
-              <span class="fortune-rarity rarity-UR">${en ? 'UNLOCKED CAPSULE' : '时间胶囊已开启'}</span>
-              <h3 class="fortune-title">${en ? 'A Secret Note Left for You' : '藏在树底的悄悄话'}</h3>
-              <p class="fortune-desc">${escapeHtml(cardState.capsuleNote || (en ? 'Wishing us an unforgettable 2027 together!' : '愿我们 2027 依然并肩看遍人间烟火！'))}</p>
-            </div>`;
-          showGiftRevealModal(en ? '✨ Time Capsule Revealed' : '✨ 时间胶囊揭晓', html, [
-            { label: en ? '✨ Create My Own 3D Letter' : '✨ 我也制作一封送朋友', primary: true, onClick: () => { $('giftRevealModal').hidden = true; openViralModal(); } },
-          ]);
-          return;
-        }
-
-        const spellPool = ['firework', 'coin', 'snow', 'heart', 'light'];
-        const sp = spellPool[idx % spellPool.length];
-        if (sp === 'coin') {
-          audioSystem?.play('coin');
-          world?.trigger('coin');
-        } else {
-          effect(sp);
-        }
-
-        const wishIdx = idx - 3;
-        if (cardState.wishes && cardState.wishes[wishIdx]) {
-          const w = cardState.wishes[wishIdx];
-          celebration.confetti(innerWidth / 2, innerHeight * 0.36, { count: 34, power: 460 });
-          celebration.hearts(innerWidth / 2, innerHeight * 0.46, 10);
-          const html = `
-            <div class="fortune-box">
-              <span class="fortune-rarity rarity-SSR">${w.icon || '🌟'} ${en ? 'FRIEND ORNAMENT' : '好友挂件盲盒'}</span>
-              <h3 class="fortune-title">${en ? 'From ' : '来自 '}${escapeHtml(w.author || (en ? 'Secret Santa' : '神秘圣诞老人'))}</h3>
-              <p class="fortune-desc">“${escapeHtml(w.text)}”</p>
-            </div>`;
-          showGiftRevealModal(en ? '🌟 Friend Wish Unwrapped!' : '🌟 拆出一枚好友祝福挂件！', html, [
-            { label: en ? '🌟 Hang My Wish Too' : '🌟 我也挂一枚祝福', primary: true, onClick: () => { $('giftRevealModal').hidden = true; openWishModal(); } },
-            { label: en ? '🎄 Plant My Own Tree' : '🎄 种一棵我的同款树', primary: false, onClick: () => { $('giftRevealModal').hidden = true; startFreshTree('coop'); } },
-          ]);
-          return;
-        }
-
-        const fList = tDict().fortunes;
-        const fort = fList[idx % fList.length];
-        celebration.confetti(innerWidth / 2, innerHeight * 0.36, { count: 44, power: 500 });
-        if (fort.rarity === 'UR') celebration.coins(16);
-        else if (idx % 2 === 0) celebration.firework(innerWidth * 0.5, innerHeight * 0.32, { power: 300 });
-        const html = `
-          <div class="fortune-box">
-            <span class="fortune-rarity rarity-${fort.rarity}">${fort.rarity} · ${en ? '2027 FORTUNE' : '冬夜上上签'}</span>
-            <h3 class="fortune-title">${escapeHtml(fort.title)}</h3>
-            <p class="fortune-desc">${escapeHtml(fort.desc)}</p>
-          </div>`;
-        showGiftRevealModal(en ? `🎁 Gift Box #${idx + 1}` : `🎁 拆开第 ${idx + 1} 号冬夜礼盒`, html, [
-          {
-            label: openedBoxes.size < 8 ? (en ? '🎁 Unwrap Next Box' : '🎁 继续拆下一个礼盒') : (en ? '✨ Create Mine Free' : '✨ 我也做一封送朋友'),
-            primary: true,
-            onClick: () => {
-              $('giftRevealModal').hidden = true;
-              if (openedBoxes.size < 8) triggerNextUnopenedBox();
-              else openViralModal();
-            },
-          },
-        ]);
-      }
-
-      function triggerNextUnopenedBox() {
-        if (!['TREE', 'PHOTOS'].includes(fsm)) return;
-        for (let i = 0; i < 8; i++) {
-          if (!openedBoxes.has(i)) {
-            openGiftBox(i);
-            return;
-          }
-        }
-        openGiftBox(0);
-      }
-      $('unwrapBtn').onclick = triggerNextUnopenedBox;
-
-      // ── 1vN 好友挂件共创（自动实时同步至 Cloudflare Worker /api/cards/:id/wishes） ──
-      function openWishModal() {
-        const d = tDict();
-        const en = currentLang === 'en';
-        $('wishModalTitle').textContent = en ? '🌟 Hang an Ornament Wish' : '🌟 挂一枚圣诞祝福挂件';
-        $('inpWishAuthor').placeholder = en ? 'Your name (leave blank for Secret Santa)' : '你的署名（留空则显示为神秘圣诞老人）';
-        $('inpWishText').placeholder = en ? 'Write a warm holiday wish for their tree...' : '写下给 Ta 的圣诞/跨年祝福，将同步挂上这棵树…';
-        $('submitWishBtn').textContent = en ? '✨ Hang on 3D Tree' : '✨ 挂上圣诞树';
-        $('wishFormWrap').hidden = false;
-        $('wishSuccessWrap').hidden = true;
-
-        const grid = $('ornamentGrid');
-        grid.innerHTML = '';
-        d.ornaments.forEach((orn, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ornament-pick' + (idx === selectedOrnamentIdx ? ' active' : '');
-          btn.innerHTML = `<em>${orn.icon}</em><span>${orn.name}</span>`;
-          btn.onclick = () => {
-            selectedOrnamentIdx = idx;
-            [...grid.children].forEach((c, i) => c.classList.toggle('active', i === idx));
-          };
-          grid.append(btn);
-        });
-        $('wishModal').hidden = false;
-      }
-      $('coopWishBtn').onclick = openWishModal;
-      $('closeWishModal').onclick = () => { $('wishModal').hidden = true; };
-
-      $('submitWishBtn').onclick = async () => {
-        const en = currentLang === 'en';
-        const txt = ($('inpWishText').value || '').trim();
-        if (!txt) {
-          notify(en ? 'Please write a short holiday wish first!' : '请先写下一句祝福语再挂上树哦～');
-          return;
-        }
-        const orn = tDict().ornaments[selectedOrnamentIdx] || { icon: '🌟' };
-        const author = ($('inpWishAuthor').value || '').trim() || (en ? 'Secret Santa' : '神秘圣诞老人');
-        const newWish = { icon: orn.icon, author, text: txt };
-
-        $('submitWishBtn').disabled = true;
-        try {
-          if (activeCloudCardId && ['http:', 'https:'].includes(location.protocol)) {
-            const resp = await fetch(`/api/cards/${encodeURIComponent(activeCloudCardId)}/wishes`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(newWish),
-            });
-            if (resp.ok) {
-              const resJson = await resp.json();
-              if (Array.isArray(resJson.wishes)) cardState.wishes = resJson.wishes;
-              else cardState.wishes.unshift(newWish);
-            } else {
-              cardState.wishes.unshift(newWish);
-            }
-          } else {
-            cardState.wishes.unshift(newWish);
-          }
-        } catch {
-          cardState.wishes.unshift(newWish);
-        } finally {
-          $('submitWishBtn').disabled = false;
-        }
-
-        $('inpWishText').value = '';
-        world?.trigger('firework');
-        audioSystem?.play('light');
-        celebration.finale(false);
-
-        $('wishDoneBadge').textContent = en ? 'ORNAMENT LIT ✨' : '挂件已点亮 ✨';
-        $('wishDoneTitle').textContent = en ? 'Your Wish Is Hanging on the Tree!' : '祝福已成功挂上 Ta 的圣诞树！';
-        $('wishDoneDesc').textContent = en
-          ? 'In 30 seconds, plant your own free 3D Christmas Tree and share it on Instagram / WhatsApp to collect secret wishes from your friends!'
-          : '只需 30 秒，你也可以免费种一棵自己的 3D 圣诞树，发朋友圈/群聊收集好友们的平安夜盲盒祝福！';
-        $('plantMyOwnAfterWishBtn').textContent = en ? '🎄 Plant My Own 3D Tree (Free) →' : '🎄 免费种一棵我的 3D 圣诞树 →';
-        $('wishFormWrap').hidden = true;
-        $('wishSuccessWrap').hidden = false;
-        wishTickerIdx = 0;
-        applyLanguageAndState(false);
-      };
-
-      function openWishesWall() {
-        const en = currentLang === 'en';
-        $('wishesWallTitle').textContent = en
-          ? `🌟 Friend Wishes (${cardState.wishes.length})`
-          : `🌟 树上的好友祝福墙 (${cardState.wishes.length})`;
-        $('addMoreWishFromWallBtn').textContent = en ? '🌟 Add My Wish' : '🌟 我也挂一枚祝福';
-        $('plantFromWallBtn').textContent = en ? '🎄 Create My Tree' : '🎄 种我的同款树';
-        const box = $('wishesListContainer');
-        box.innerHTML = '';
-        cardState.wishes.forEach((w) => {
-          const div = document.createElement('div');
-          div.className = 'wish-item';
-          div.innerHTML = `
-            <div class="wish-item-head"><span>${escapeHtml(w.icon || '🌟')} ${escapeHtml(w.author)}</span><span>2026.12</span></div>
-            <p>${escapeHtml(w.text)}</p>`;
-          box.append(div);
-        });
-        $('wishesWallModal').hidden = false;
-      }
-      $('openWishesBtn').onclick = openWishesWall;
-      $('closeWishesWall').onclick = () => { $('wishesWallModal').hidden = true; };
-      $('addMoreWishFromWallBtn').onclick = () => {
-        $('wishesWallModal').hidden = true;
-        openWishModal();
-      };
-
       // 收礼人点「我也要制作同款」→ 清空旧收礼 ID，平滑切入制卡工作台！
-      function startFreshTree(mode) {
+      function startFreshTree() {
         closeAnyModal();
         activeCloudCardId = '';
         lastGeneratedShareUrl = '';
@@ -12882,38 +12072,27 @@
           try { history.replaceState(null, '', currentLang === 'en' ? '/en' : '/zh'); } catch {}
         }
         const en = currentLang === 'en';
-        cardState.cardMode = mode;
-        cardState.to = mode === 'coop' ? (en ? 'Friends' : '各位好友') : '';
+        cardState.to = '';
         cardState.from = '';
-        cardState.wishes = [];
-        if (mode === 'coop') {
-          cardState.headline = en ? 'Hang an ornament on my 2026 Christmas Tree!' : '来我的 2026 圣诞树挂一枚祝福吧！';
-          cardState.letter = I18N[currentLang].letterTemplates[3].text;
-        }
         world?.album?.clear?.();
         applyLanguageAndState(true);
         enterSenderStudio(true, 'cover');
         notify(
           en
-            ? 'Creator Studio ready! Pick music, add photos & tap "Seal & Create Link".'
-            : '已进入定制模式！挑一首背景音乐、传上照片，即可生成你的专属收礼短链。',
+            ? 'Creator Studio ready! Write a wish, add photos & tap "Create Card Link".'
+            : '已进入定制模式！写下祝福、传上照片，即可生成你的专属收礼短链。',
         );
       }
-      $('plantMyOwnAfterWishBtn').onclick = () => startFreshTree('coop');
-      $('plantFromWallBtn').onclick = () => startFreshTree('coop');
 
       function openViralModal() {
         const en = currentLang === 'en';
-        $('viralModalTitle').textContent = en ? '💌 Create Your Own 3D Winter Letter' : '💌 制作同款 3D 冬夜来信';
+        $('viralModalTitle').textContent = en ? '💌 Create Your Own 3D Winter Card' : '💌 我也要寄一张冬日贺卡';
         $('viralModalDesc').textContent = en
-          ? 'Send a magical 3D book card with music, Polaroids & secret gifts in 30 seconds:'
-          : '选一种玩法，30 秒定制你的专属 3D 魔法书送给重要的人：';
+          ? 'Create a glowing 3D gilt greeting card with music, Polaroids & a letter in 30 seconds:'
+          : '30 秒定制一张专属 3D 烫金贺卡送给重要的人：';
         $('viralStartGiftBtn').textContent = en
-          ? '💝 Create a 1v1 Gift Book (Reply / Send to Someone Special)'
-          : '💝 定制 1v1 专属盲盒贺卡（回赠 Ta / 送伴侣挚友）';
-        $('viralStartCoopBtn').textContent = en
-          ? '🎄 Plant a Free "Friend-Wish Tree" for IG / WhatsApp'
-          : '🎄 免费种一棵「好友共创圣诞树」发朋友圈收祝福';
+          ? '✨ Create My 3D Card Now'
+          : '✨ 立即制作我的 3D 贺卡';
         $('viralShareCurrentPosterBtn').textContent = en
           ? '🖼️ Save 9:16 Story Poster of This Tree'
           : '🖼️ 保存当前这棵树的 9:16 纪念海报晒朋友圈';
@@ -12922,15 +12101,14 @@
         if (canReply) {
           const senderName = (cardState.from || '').trim();
           $('viralReplySenderBtn').textContent = senderName
-            ? (en ? `💌 Reply with a Letter to ${senderName} (auto-filled)` : `💌 回赠一封给 ${senderName}（自动填好收件人）`)
-            : (en ? '💌 Reply with Your Own Winter Letter' : '💌 回赠一封冬夜来信给 Ta');
+            ? (en ? `💌 Reply with a Card to ${senderName} (auto-filled)` : `💌 回赠一张给 ${senderName}（自动填好收件人）`)
+            : (en ? '💌 Reply with Your Own Winter Card' : '💌 回赠一张冬日贺卡给 Ta');
         }
         $('viralModal').hidden = false;
       }
       $('viralReplyBtn').onclick = openViralModal;
       $('closeViralModal').onclick = () => { $('viralModal').hidden = true; };
-      $('viralStartGiftBtn').onclick = () => startFreshTree('gift');
-      $('viralStartCoopBtn').onclick = () => startFreshTree('coop');
+      $('viralStartGiftBtn').onclick = () => startFreshTree();
       $('viralShareCurrentPosterBtn').onclick = () => {
         $('viralModal').hidden = true;
         openCardModal();
@@ -12985,29 +12163,18 @@
       function buildCompactPayload(uploadedPhotos = []) {
         return {
           l: currentLang,
-          m: cardState.cardMode,
           t: cardState.to,
           f: cardState.from,
           th: themeIndex,
           mu: cardState.music,
           h: cardState.headline,
           lt: cardState.letter,
-          g1: cardState.gift1On ? 1 : 0,
-          gt: cardState.gift1Title,
-          gc: cardState.gift1Code,
-          gl: cardState.gift1Link,
-          v1: cardState.voucherOn ? 1 : 0,
-          vt: cardState.voucherTitle,
-          tl: cardState.timeLock,
-          cn: cardState.capsuleNote,
           ph: uploadedPhotos,
-          w: (cardState.wishes || []).slice(0, 20),
         };
       }
 
       function buildOfflineFallbackUrl() {
         const compact = buildCompactPayload([]);
-        compact.w = (cardState.wishes || []).slice(0, 5);
         const base = location.href.split('?')[0].split('#')[0];
         return `${base}?view=recipient#gift=${encodeCardPayload(compact)}`;
       }
@@ -13082,10 +12249,10 @@
         $('cloudStatusBadge').textContent = usedCloud
           ? (en ? '☁️ Synced to Cloudflare Short Link' : '☁️ 已生成云端专属短链（含真机照片与配乐）')
           : '';
-        $('shareModalTitle').textContent = en ? '✨ Your Winter Letter Is Ready!' : '✨ 专属冬夜来信已封存！';
+        $('shareModalTitle').textContent = en ? '✨ Your Winter Card Is Ready!' : '✨ 专属冬日贺卡已封存！';
         $('shareModalSub').textContent = en
-          ? 'Send this link via iMessage / WhatsApp / DM, or let them scan the QR. Your recipient sees a pure, distraction-free 3D magic book with your chosen music & gifts:'
-          : '复制下方专属链接发给微信好友，或直接让对方扫左侧二维码。对方点开看到的是隐藏一切编辑按钮的纯净礼物现场（自动响起你选的配乐）：';
+          ? 'Send this link via iMessage / WhatsApp / DM, or let them scan the QR. Your recipient sees a pure, distraction-free 3D greeting card with your chosen music:'
+          : '复制下方专属链接发给微信好友，或直接让对方扫左侧二维码。对方点开看到的是隐藏一切编辑按钮的纯净贺卡现场（自动响起你选的配乐）：';
         $('generatedShareUrlBox').textContent = finalUrl;
         $('copyShareLinkBtn').textContent = en ? '🔗 Copy Gift Link' : '🔗 一键复制收礼链接';
         $('copyInviteMsgBtn').textContent = en ? '💬 Copy Invite Text + Link' : '💬 复制邀约文案+链接';
@@ -13110,7 +12277,7 @@
         if (navigator.share && compactDevice) {
           try {
             await navigator.share({
-              title: currentLang === 'en' ? `Winter Letter for ${cardState.to || 'You'}` : `给 ${cardState.to || '你'} 的冬夜来信`,
+              title: currentLang === 'en' ? `Winter Card for ${cardState.to || 'You'}` : `给 ${cardState.to || '你'} 的冬日贺卡`,
               text: cardState.headline,
               url,
             });
@@ -13132,7 +12299,7 @@
           notify(
             currentLang === 'en'
               ? 'Unfolding your 3D tree—tap the headline or "Seal & Share" once grown to capture your poster!'
-              : '正在翻开魔法书点亮 3D 圣诞树，树长出后点顶部祝福语即可保存高清扫码海报！',
+              : '正在打开烫金贺卡点亮 3D 圣诞树，树长出后点顶部祝福语即可保存高清扫码海报！',
           );
           return;
         }
@@ -13146,8 +12313,8 @@
         if (new TextEncoder().encode(full).length <= 128) return full;
         const base = ['http:', 'https:'].includes(location.protocol)
           ? location.origin + location.pathname
-          : 'https://winternightletter.com';
-        return new TextEncoder().encode(base).length <= 128 ? base : 'https://winternightletter.com';
+          : 'https://wintercard.app';
+        return new TextEncoder().encode(base).length <= 128 ? base : 'https://wintercard.app';
       }
 
       // ── 9:16 朋友圈/小红书/IG Stories 扫码海报合成 ──
@@ -13260,7 +12427,7 @@
         c.lineTo(W - 96, footY);
         c.stroke();
 
-        const fromDisplay = cardState.from || (en ? 'Winter Messenger' : '冬夜寄信人');
+        const fromDisplay = cardState.from || (en ? 'Winter Messenger' : '冬日寄信人');
         const musicName = tDict().musicModes.find((m) => m.id === cardState.music)?.label || '';
         c.textAlign = 'left';
         c.fillStyle = '#f8f2e5';
@@ -13271,7 +12438,7 @@
         c.fillText(dp.themePrefix + musicName + ' · ' + p.name, 96, footY + 128, 590);
         c.fillStyle = p.gold;
         c.font = en ? '600 23px Georgia, serif' : '500 24px "PingFang SC", sans-serif';
-        c.fillText(cardState.cardMode === 'coop' ? dp.scanCtaCoop : dp.scanCtaGift, 96, footY + 182, 590);
+        c.fillText(dp.scanCtaGift, 96, footY + 182, 590);
 
         let qrMatrix = null;
         try {
@@ -13347,7 +12514,7 @@
       };
       $('saveCardBtn').onclick = async () => {
         if (!cardDataUrl) renderGreetingCard();
-        const fname = currentLang === 'en' ? 'Winter-Night-Letter-Card.png' : '冬夜来信-专属圣诞海报.png';
+        const fname = currentLang === 'en' ? 'Winter-Card-Card.png' : '冬日贺卡-专属圣诞海报.png';
         const res = await BiliToyBridge.saveImage(cardDataUrl, fname);
         if (res === 'download') {
           notify(currentLang === 'en' ? '9:16 Story Poster downloaded!' : '高清扫码海报已开始下载，手机端也可长按图片保存。');
@@ -13374,34 +12541,27 @@
         } catch {}
       }
 
-      // 支持从 SEO 内页直达指定场景与抽屉页签（如 /?lang=en&mode=coop&openStudio=1&tab=gifts）
+      // 支持从 SEO 内页直达制卡抽屉（如 /?lang=en&openStudio=1&tab=photos）
       const initMode = urlParams.get('mode') || initRoute.mode || '';
-      if (!incomingData && (initMode === 'coop' || initMode === 'gift')) {
-        cardState.cardMode = initMode;
-        if (initMode === 'coop') {
-          cardState.to = currentLang === 'en' ? 'Friends' : '各位好友';
-          cardState.headline = currentLang === 'en'
-            ? 'Hang an ornament on my 2026 Christmas Tree!'
-            : '来我的 2026 圣诞树挂一枚祝福吧！';
-          cardState.letter = I18N[currentLang].letterTemplates[3].text;
-        }
+      if (!incomingData && initMode === 'gift') {
+        cardState.cardMode = 'gift';
       }
 
       function syncGuideLanguage() {
         const en = currentLang === 'en';
         $('guideTitleText').textContent = en ? 'How It Works' : '玩法指南';
         $('guideLeadText').innerHTML = en
-          ? 'Tap the gilt magic book to grow your 3D Christmas tree, drag 360° to orbit, pinch or scroll to zoom.<br>Tap the 8 gift boxes under the tree to unwrap surprises, or tap "Customize" to pick music, upload Polaroids &amp; create a share link.'
-          : '轻点鎏金魔法书翻开 3D 圣诞树，拖动可 360° 旋转，双指或滚轮缩放。<br>点树下 8 个礼盒拆盲盒惊喜，点左上角「定制送礼」可挑配乐、传照片并生成专属收礼短链。';
+          ? 'Tap the gilt greeting card to open your 3D Christmas tree, drag 360° to orbit, pinch or scroll to zoom.<br>Tap "Customize" to write your wish, upload Polaroids, pick music &amp; create a share link.'
+          : '轻点烫金贺卡打开 3D 圣诞树，拖动可 360° 旋转，双指或滚轮缩放。<br>点左上角「定制送礼」写下祝福、传照片、选配乐，即可生成专属收礼短链。';
         $('guideMoreSummary').textContent = en ? 'Features & Holiday Guides' : '更多玩法与专题';
         $('guideRow1K').textContent = en ? '3 Holiday Melodies' : '3 首圣诞配乐';
         $('guideRow1V').textContent = en ? 'Crystal Music Box Jingle Bells, Starlight Harp Silent Night & Warm Carillon.' : '内置《铃儿响叮当》八音盒、《平安夜》星空竖琴与《圣诞颂歌》暖冬钟琴';
-        $('guideRow2K').textContent = en ? 'Secret Gift Boxes' : '盲盒藏礼';
-        $('guideRow2V').textContent = en ? 'Hide eGift card codes, custom IOU coupons & date-locked capsules under the tree.' : '支持藏入红包/奶茶口令、海外电子礼品卡、承诺兑换券与定时解锁悄悄话';
+        $('guideRow2K').textContent = en ? 'Gilt Greeting Card' : '烫金贺卡封面';
+        $('guideRow2V').textContent = en ? 'Enter the recipient name for live gold-foil embossing—open the card and golden dust rises to grow a 3D tree.' : '输入收件人昵称实时烫金压印，点开贺卡金色星尘升空长出圣诞树';
         $('guideRow3K').textContent = en ? 'Sender vs Recipient' : '双端纯净分离';
-        $('guideRow3V').textContent = en ? 'Recipients open a pure, edit-free 3D unboxing experience with your chosen melody.' : '送礼人自由定制并封存云端短链，收礼人打开为无编辑按钮的纯净礼物现场';
-        $('guideRow4K').textContent = en ? 'Group Wish Tree' : '好友共创树';
-        $('guideRow4V').textContent = en ? 'Switch to 1vN Group Tree so friends hang ornaments with notes—no app or login.' : '一键切换 1vN 共创模式，发链接或 9:16 二维码海报让好友挂匿名/署名祝福';
+        $('guideRow3V').textContent = en ? 'Senders customize and seal a cloud link; recipients open a pure, edit-free greeting card with your chosen melody.' : '送礼人自由定制并封存云端短链，收礼人打开为无编辑按钮的纯净贺卡现场';
+        $('guideRow4K').textContent = en ? 'Short Link & Story Poster' : '专属短链与海报';
+        $('guideRow4V').textContent = en ? 'Seal once to get a /c/ short link and a 9:16 QR keepsake poster—and reply with your own card in one tap.' : '一键封存生成 /c/ 收礼短链与 9:16 带二维码纪念海报，也可一键回赠同款';
       }
 
       const _origApplyLang = applyLanguageAndState;
@@ -13410,7 +12570,6 @@
         syncGuideLanguage();
         syncHomeLanguage();
         updateRecipientStats();
-        updateWishTicker();
         syncHomeShowcase();
       };
 
@@ -13418,7 +12577,7 @@
       // v3 酷炫庆典礼花引擎 · 首页玩法/专题面板控制 · 裂变增长组件
       // ══════════════════════════════════════════════════════════════════
 
-      // ── 1) 全屏 2D 粒子画布：彩带、烟花、金币雨、爱心、飘雪、光环 ──
+      // ── 1) 全屏 2D 粒子画布：彩带、烟花、金币雨、爱心、飘雪 ──
       const celebration = (() => {
         const canvas = $('celebrationCanvas');
         const ctx = canvas.getContext('2d');
@@ -13487,7 +12646,6 @@
           const colors = opts.colors || pick(palettes);
           const n = reduced ? 16 : (opts.count || Math.round(rnd(48, 68)));
           const power = opts.power || 330;
-          add({ k: 'ring', x, y, r: 4, vr: opts.ring || 230, color: colors[0], lw: 2.2, age: 0, life: 0.72 });
           add({ k: 'flash', x, y, r: 90, color: colors[0], age: 0, life: 0.32 });
           for (let i = 0; i < n; i++) {
             const a = (i / n) * Math.PI * 2 + Math.random() * 0.28;
@@ -13593,7 +12751,6 @@
             if (p.y <= p.targetY || p.vy > -80) { p.age = p.life + 1; firework(p.x, Math.max(40, p.y), { colors: p.colors }); }
             return;
           }
-          if (p.k === 'ring') { p.r += (p.vr || 0) * dt; return; }
           if (p.k === 'flash') { p.r += 260 * dt; return; }
           p.px = p.x; p.py = p.y;
           if (p.drag) { const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vy *= d; }
@@ -13658,9 +12815,6 @@
             ctx.save(); ctx.globalAlpha = Math.min(1, p.alpha * fade); const s = p.size * 1.9;
             ctx.drawImage(sprites.snow, p.x - s, p.y - s, s * 2, s * 2);
             ctx.restore();
-          } else if (p.k === 'ring') {
-            ctx.save(); ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = p.color; ctx.lineWidth = p.lw * fade + 0.4;
-            ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, p.r), 0, 6.283); ctx.stroke(); ctx.restore();
           } else if (p.k === 'flash') {
             ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.55;
             const s = p.r * 1.4;
@@ -13697,7 +12851,6 @@
       // ── 2) 首页站点介绍 + 专题内页入口（仅制卡人首页展示；收礼链接/翻书/抽屉/弹窗自动让位）──
       let homeCollapsed = stored('home-collapsed') === '1';
       let cardViewCount = Number(window.__PRELOADED_CARD__?.views || 0);
-      let wishTickerIdx = 0, wishTickerTimer = 0, wishTickerList = [];
 
       function isHomeContext() {
         const inRecipient = isStrictRecipientUrl || isLocalPreviewingRecipient;
@@ -13732,10 +12885,9 @@
         $('homeIntroDesc').textContent = h.desc;
         $('homeCollapseBtn').textContent = h.collapse;
         $('homeReopenBtn').textContent = h.reopen;
-        const featIds = [['featBookT', 'featBookD'], ['featPhotosT', 'featPhotosD'], ['featGiftsT', 'featGiftsD'], ['featCoopT', 'featCoopD']];
+        const featIds = [['featBookT', 'featBookD'], ['featPhotosT', 'featPhotosD'], ['featMusicT', 'featMusicD'], ['featPosterT', 'featPosterD']];
         h.features.forEach((f, i) => { $(featIds[i][0]).textContent = f.t; $(featIds[i][1]).textContent = f.d; });
         $('homeStartGiftBtn').textContent = h.ctaGift;
-        $('homeStartCoopBtn').textContent = h.ctaCoop;
         $('homeDemoRecipientBtn').textContent = h.ctaDemo;
         $('homeGuidesHeading').textContent = h.guidesHeading;
         $('homeAllGuidesBtn').textContent = h.allGuides;
@@ -13744,12 +12896,11 @@
         $('homeMobileSub').textContent = h.mobileSub;
         $('homeMobileCollapseBtn').textContent = h.collapse;
         $('homeMobileGiftBtn').textContent = h.mobileCtaGift;
-        $('homeMobileCoopBtn').textContent = h.mobileCtaCoop;
+        $('homeMobileDemoBtn').textContent = h.mobileCtaDemo;
         $('homeMobileGuideLinks').innerHTML = h.mobileChips.map((c) => `<a class="home-mobile-chip" href="${c.href}">${escapeHtml(c.t)}</a>`).join('');
       }
 
-      function openHomeStudio(mode, tab = 'cover') {
-        if (mode === 'coop') { startFreshTree('coop'); return; }
+      function openHomeStudio(tab = 'cover') {
         cardState.cardMode = 'gift';
         syncDrawerInputsFromState();
         applyLanguageAndState(false);
@@ -13763,17 +12914,16 @@
       $('homeCollapseBtn').onclick = () => setHomeCollapsed(true);
       $('homeMobileCollapseBtn').onclick = () => setHomeCollapsed(true);
       $('homeReopenBtn').onclick = () => setHomeCollapsed(false);
-      $('homeStartGiftBtn').onclick = () => openHomeStudio('gift', 'cover');
-      $('homeMobileGiftBtn').onclick = () => openHomeStudio('gift', 'cover');
-      $('homeStartCoopBtn').onclick = () => startFreshTree('coop');
-      $('homeMobileCoopBtn').onclick = () => startFreshTree('coop');
+      $('homeStartGiftBtn').onclick = () => openHomeStudio('cover');
+      $('homeMobileGiftBtn').onclick = () => openHomeStudio('cover');
       $('homeDemoRecipientBtn').onclick = demoRecipientFlow;
-      $('featCardBook').onclick = () => openHomeStudio('gift', 'cover');
-      $('featCardPhotos').onclick = () => openHomeStudio('gift', 'photos');
-      $('featCardGifts').onclick = () => openHomeStudio('gift', 'gifts');
-      $('featCardCoop').onclick = () => startFreshTree('coop');
+      $('homeMobileDemoBtn').onclick = demoRecipientFlow;
+      $('featCardBook').onclick = () => openHomeStudio('cover');
+      $('featCardPhotos').onclick = () => openHomeStudio('photos');
+      $('featCardMusic').onclick = () => openHomeStudio('music');
+      $('featCardPoster').onclick = () => { if (isHomeContext()) demoRecipientFlow(); else openCardModal(); };
       $('homeAllGuidesBtn').onclick = () => { $('guidesModal').hidden = false; };
-      $('guidesStartStudioBtn').onclick = () => { $('guidesModal').hidden = true; openHomeStudio('gift', 'cover'); };
+      $('guidesStartStudioBtn').onclick = () => { $('guidesModal').hidden = true; openHomeStudio('cover'); };
       $('help').onclick = () => {
         if (isHomeContext()) { setHomeCollapsed(!homeCollapsed); return; }
         showGuide($('guide').hidden);
@@ -13793,72 +12943,27 @@
         if (!isStrictRecipientUrl) { pill.hidden = true; return; }
         const en = currentLang === 'en';
         const views = Math.max(1, cardViewCount || 1);
-        const wishes = (cardState.wishes || []).length;
-        let text;
-        if (cardState.cardMode === 'coop') {
-          text = wishes > 0
-            ? (en ? `✨ ${views} visits · ${wishes} friend wishes hung` : `✨ 已有 ${views} 人点亮 · ${wishes} 枚好友祝福已挂上`)
-            : (en ? `✨ Be the first to hang a wish ornament` : `✨ 来当第 1 位挂上祝福的好友吧`);
-        } else {
-          text = views > 1
-            ? (en ? `✨ ${views} people have opened this letter` : `✨ 已有 ${views} 人点亮这封来信`)
-            : (en ? `✨ You are the 1st to unwrap this letter` : `✨ 你是第 1 位拆开这封来信的人`);
-        }
-        pill.textContent = text;
+        pill.textContent = views > 1
+          ? (en ? `✨ ${views} people have opened this card` : `✨ 已有 ${views} 人点亮这张贺卡`)
+          : (en ? '✨ You are the 1st to open this card' : '✨ 你是第 1 位打开这张贺卡的人');
         pill.hidden = false;
       }
-      function renderWishTicker() {
-        const btn = $('wishTickerBtn');
-        if (!wishTickerList.length) return;
-        const en = currentLang === 'en';
-        const w = wishTickerList[wishTickerIdx % wishTickerList.length];
-        btn.textContent = `${w.icon || '🌟'} ${w.author || (en ? 'Secret Santa' : '神秘圣诞老人')}${en ? ': ' : '：'}${w.text}`;
-      }
-      function updateWishTicker() {
-        const btn = $('wishTickerBtn');
-        if (!btn) return;
-        wishTickerList = cardState.wishes || [];
-        if (!wishTickerList.length) {
-          btn.hidden = true;
-          if (wishTickerTimer) { clearInterval(wishTickerTimer); wishTickerTimer = 0; }
-          return;
-        }
-        wishTickerIdx = wishTickerIdx % wishTickerList.length;
-        renderWishTicker();
-        btn.hidden = false;
-        if (!wishTickerTimer) {
-          wishTickerTimer = setInterval(() => {
-            if (!wishTickerList.length || btn.hidden) return;
-            wishTickerIdx = (wishTickerIdx + 1) % wishTickerList.length;
-            renderWishTicker();
-          }, 4200);
-        }
-      }
-      $('wishTickerBtn').onclick = openWishesWall;
 
       // 收礼人一键回赠：自动把原送礼人填进收件人、把原收礼人填进署名
       function replyToSender() {
         const en = currentLang === 'en';
         const sender = (cardState.from || '').trim();
         const me = (cardState.to || '').trim();
-        startFreshTree('gift');
+        startFreshTree();
         const def = defaultCardConfig(currentLang);
         if (sender) cardState.to = sender;
-        if (me && me !== '各位好友' && me !== 'Friends') cardState.from = me;
-        // 回赠时清空原卡的口令/兑换券与长信，避免把收到的礼品码原样寄回
+        if (me) cardState.from = me;
+        // 回赠时重置为默认长信与祝福语，避免把收到的内容原样寄回
         cardState.letter = def.letter;
-        cardState.gift1On = def.gift1On;
-        cardState.gift1Title = def.gift1Title;
-        cardState.gift1Code = def.gift1Code;
-        cardState.gift1Link = '';
-        cardState.voucherOn = def.voucherOn;
-        cardState.voucherTitle = def.voucherTitle;
-        cardState.timeLock = 'none';
-        cardState.capsuleNote = def.capsuleNote;
         cardState.photos = [];
         cardState.headline = sender
-          ? (en ? `A little winter magic right back to you, ${sender}!` : `回赠一份冬夜魔法给你，${sender}！`)
-          : (en ? 'Sending a little winter magic right back to you!' : '回赠一份冬夜魔法给你！');
+          ? (en ? `A little winter magic right back to you, ${sender}!` : `回赠一张冬日贺卡给你，${sender}！`)
+          : (en ? 'Sending a little winter magic right back to you!' : '回赠一张冬日贺卡给你！');
         blessingText = cardState.headline;
         remember('blessing-custom-v2', blessingText);
         syncDrawerInputsFromState();
@@ -13877,14 +12982,9 @@
         const en = currentLang === 'en';
         const to = (cardState.to || '').trim();
         const from = (cardState.from || '').trim();
-        if (cardState.cardMode === 'coop') {
-          return en
-            ? `🎄 ${from || 'I'} planted a 2026 Winter Wish Tree! Tap to hang a wish ornament (signed or Secret Santa) and unwrap surprises together: ${url}`
-            : `🎄 ${from || '我'}在「冬夜来信」种了一棵 2026 圣诞树！点开链接挂一枚祝福挂件（可匿名），一起点亮它：${url}`;
-        }
         return en
-          ? `💌 ${from || 'Someone special'} sent you a 3D Winter Letter${to ? ' for ' + to : ''}! Tap to open the glowing magic book, play music & unwrap 8 secret gift boxes: ${url}`
-          : `💌 ${from || 'TA'} 给你准备了一份会发光的 3D 冬夜来信${to ? '（致 ' + to + '）' : ''}！点开亲手翻开魔法书、拆树下 8 个惊喜盲盒：${url}`;
+          ? `💌 ${from || 'Someone special'} sent you a 3D Winter Card${to ? ' for ' + to : ''}! Tap to open the gilt card, play music & watch the Polaroid tree light up: ${url}`
+          : `💌 ${from || 'TA'} 给你寄了一张会发光的 3D 冬日贺卡${to ? '（致 ' + to + '）' : ''}！点开亲手打开烫金贺卡、点亮挂满拍立得的圣诞树：${url}`;
       }
       $('copyInviteMsgBtn').onclick = async () => {
         const en = currentLang === 'en';
@@ -13892,22 +12992,11 @@
         const msg = buildInviteMessage(url);
         try { await navigator.clipboard.writeText(msg); } catch {}
         if (navigator.share && compactDevice) {
-          try { await navigator.share({ title: en ? 'Winter Night Letter' : '冬夜来信', text: msg }); return; } catch {}
+          try { await navigator.share({ title: en ? 'Winter Card' : '冬日贺卡', text: msg }); return; } catch {}
         }
         feedback(en ? 'Invite Copied!' : '邀约文案已复制！');
         notify(en ? 'Invite message + link copied—paste it into WhatsApp / iMessage / DM!' : '邀约文案+链接已复制！直接粘贴到微信/朋友圈/群聊即可发送～');
       };
-      $('inviteMoreAfterWishBtn').onclick = async () => {
-        const en = currentLang === 'en';
-        const url = activeCloudCardId && ['http:', 'https:'].includes(location.protocol) ? `${location.origin}/c/${activeCloudCardId}` : location.href.split('#')[0];
-        const msg = en
-          ? `🎄 Hang a wish ornament on this 2026 Winter Tree and unwrap surprises together: ${url}`
-          : `🎄 来这棵 2026 冬夜圣诞树挂一枚你的祝福挂件，一起拆惊喜：${url}`;
-        try { await navigator.clipboard.writeText(msg); } catch {}
-        feedback(en ? 'Invite Copied!' : '邀约已复制！');
-        notify(en ? 'Invite text copied—paste it in your group chat!' : '邀约文案+链接已复制，快发到群聊/朋友圈喊好友来挂祝福吧！');
-      };
-
 
       applyLanguageAndState(false);
       Promise.all([boot(), fetchCloudCardIfNeeded()])
@@ -13923,7 +13012,7 @@
             setTimeout(() => celebration.ambient(), 600);
           }
           if (!isStrictRecipientUrl && urlParams.get('openStudio') === '1') {
-            const tab = ['cover', 'photos', 'gifts'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'cover';
+            const tab = ['cover', 'photos', 'music', 'letter'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'cover';
             enterSenderStudio(true, tab);
           }
         })

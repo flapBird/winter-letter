@@ -1,4 +1,4 @@
-# 冬夜来信 · Winter Night Letter（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
+# 冬日贺卡 · Winter Card（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
 
 > **架构说明**：采用 Cloudflare 官方最新 **Workers + Static Assets (`run_worker_first`)** 单体架构——**只需部署这一个 Worker，无需再额外部署 Cloudflare Pages**。全站静态页、云端 API、短链预注入与全套双语 SEO 落地页全部在一个 Worker 内完成。
 
@@ -9,15 +9,14 @@
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
 | `/` | 自动识别 | 按 `Accept-Language` 自动输出纯净英文或中文 TDK（Googlebot 默认抓纯英文 TDK） |
-| `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card & Virtual Tree Online` |
-| `/zh` | 中文 | 中文独立首页：`冬夜来信 · 3D 圣诞树魔法书互动电子贺卡` |
-| `/3d-christmas-card` | 英文 | 1v1 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
-| `/deco-my-tree-alternative` | 英文 | 1vN 裂变截流页：`3D Deco My Tree Alternative (2026)`, `Free Online Christmas Tree` |
-| `/digital-gift-card-wrapper` | 英文 | 高客单长尾页：`Digital Gift Card Wrapper`, `Last Minute Digital Christmas Gift` |
-| `/online-christmas-tree` | 英文 | 家庭相册树页：`Virtual 3D Christmas Tree Online`, `Photo Christmas Tree` |
-| `/zh/3d-christmas-card` | 中文 | 1v1 贺卡页：`3D 圣诞节电子贺卡在线制作`、`冬夜来信` |
-| `/zh/christmas-tree-album` | 中文 | 照片盲盒页：`可以挂照片的 3D 电子圣诞树`、`圣诞树照片相册` |
-| `/zh/friend-wish-tree` | 中文 | 好友共创页：`线上圣诞树挂祝福网页`、`3D 好友共创圣诞树` |
+| `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card with Music & Photos` |
+| `/zh` | 中文 | 中文独立首页：`冬日贺卡 · 3D 圣诞树互动电子贺卡` |
+| `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
+| `/online-christmas-tree` | 英文 | 照片树页：`Online Photo Christmas Tree`, `Photo Christmas Tree` |
+| `/zh/3d-christmas-card` | 中文 | 中文贺卡页：`3D 圣诞电子贺卡在线定制`、`3D 圣诞节电子贺卡` |
+| `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
+| `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
+| `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
 | `/sitemap.xml` & `/robots.txt` | 自动 | 自动按当前域名动态输出全站 Sitemap（含 `xhtml:link hreflang`）并禁止收录 `/c/` 私人收礼页 |
 | `/c/:id` | 动态 | 私人收礼纯净短链（动态注入专属 OG 分享卡片 + `noindex, nofollow` 保护隐私） |
 

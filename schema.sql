@@ -13,17 +13,6 @@ CREATE TABLE IF NOT EXISTS cards (
   created_at INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS wishes (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  card_id TEXT NOT NULL,
-  icon TEXT NOT NULL DEFAULT '🌟',
-  author TEXT NOT NULL DEFAULT '',
-  content TEXT NOT NULL,
-  created_at INTEGER NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_wishes_card_id ON wishes(card_id, id DESC);
-
 -- 当未配置 R2 BUCKET 时，自动使用此表兜底存储前端压缩后的 WebP 拍立得照片（单张仅约 45KB）
 CREATE TABLE IF NOT EXISTS media (
   key TEXT PRIMARY KEY,
