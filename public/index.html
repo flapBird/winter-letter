@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0a1824" />
     <!-- __CF_SEO_HEAD_START__ -->
-    <title>冬日贺卡 · Winter Card — 3D 圣诞树互动电子贺卡</title>
+    <title>冬夜来信 · Winter Letter — 3D 圣诞树互动电子贺卡</title>
     <meta name="description" content="打开一张烫金 3D 贺卡，点亮挂满回忆拍立得的圣诞树，伴随治愈圣诞名曲与手写长信，一键生成专属收礼短链。" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="✨ 冬日贺卡 · 3D 圣诞树互动贺卡" />
+    <meta property="og:title" content="✨ 冬夜来信 · 3D 圣诞树互动贺卡" />
     <meta property="og:description" content="内藏专属拍立得记忆树、治愈八音盒名曲与手写长信，打开链接即刻点亮圣诞树。" />
     <!-- __CF_SEO_HEAD_END__ -->
     <!-- __CF_SSR_PRELOAD__ -->
@@ -3329,8 +3329,8 @@
       .paywall-plan {
         position: relative;
         display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 2px 10px;
+        grid-template-columns: auto 1fr auto;
+        gap: 2px 9px;
         align-items: center;
         padding: 11px 13px;
         border-radius: 14px;
@@ -3339,6 +3339,7 @@
         color: #eef1eb;
         text-align: left;
         cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
       }
       .paywall-plan:hover {
         border-color: var(--gold);
@@ -3348,9 +3349,49 @@
         border-color: rgba(230, 199, 140, 0.62);
         background: linear-gradient(135deg, rgba(230, 199, 140, 0.14), rgba(255, 255, 255, 0.02));
       }
+      .paywall-plan.selected {
+        border-color: var(--gold);
+        background: linear-gradient(135deg, rgba(230, 199, 140, 0.22), rgba(230, 199, 140, 0.08));
+        box-shadow: 0 0 0 1px var(--gold) inset, 0 6px 18px rgba(0, 0, 0, 0.28);
+      }
+      .paywall-plan .pp-radio {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(230, 199, 140, 0.55);
+        display: grid;
+        place-items: center;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .paywall-plan .pp-radio::after {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--gold);
+        transform: scale(0);
+        transition: transform 0.15s ease;
+      }
+      .paywall-plan.selected .pp-radio {
+        border-color: var(--gold);
+        background: rgba(230, 199, 140, 0.16);
+      }
+      .paywall-plan.selected .pp-radio::after {
+        transform: scale(1);
+      }
+      .paywall-plan.selected .pp-name {
+        color: var(--gold);
+      }
       .paywall-plan[disabled] {
         opacity: 0.6;
         cursor: wait;
+      }
+      .paywall-submit {
+        width: 100%;
+        margin-top: 12px;
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 700;
       }
       .paywall-plan .pp-name {
         font-size: 13px;
@@ -3534,7 +3575,7 @@
       <header class="header">
         <div class="brand">
           <span class="seal"><svg class="icon"><use href="#i-snow" /></svg></span>
-          <h1 id="brandTitle" aria-label="冬日贺卡 · 3D 圣诞树互动贺卡">冬日贺卡</h1>
+          <h1 id="brandTitle" aria-label="冬夜来信 · 3D 圣诞树互动贺卡">冬夜来信</h1>
           <!-- 制卡人与收礼人双端视角切换器（真实收礼短链打开时自动隐藏，呈现 100% 纯净收礼页） -->
           <div class="role-switch" id="creatorRoleBar">
             <button type="button" class="role-btn active" id="roleSenderBtn" title="编辑定制贺卡">
@@ -3573,13 +3614,13 @@
       <div class="dedication-bar" id="dedicationBar">
         <div class="dedication-pill">
           <div class="dedication-to" id="dedicationTo">✦ 致 特别的你 · 冬日亲启 ✦</div>
-          <div class="dedication-from" id="dedicationFrom">来自 冬日贺卡 · 打开贺卡点亮圣诞树</div>
+          <div class="dedication-from" id="dedicationFrom">来自 冬夜来信 · 打开贺卡点亮圣诞树</div>
           <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 已有 1 人点亮这封来信</div>
         </div>
       </div>
 
       <!-- 可滚动首页落地页：首屏互动贺卡 + 玩法步骤 + 亮点 + 双向互寄 + 场景 + 专题 + 常见问题 + 页脚（收礼链接 / 开卡 / 抽屉 / 弹窗时自动让位） -->
-      <div class="home-landing" id="homeLanding" aria-label="冬日贺卡玩法介绍">
+      <div class="home-landing" id="homeLanding" aria-label="冬夜来信玩法介绍">
         <section class="landing-hero" id="landingHero" aria-label="首屏体验">
           <button type="button" class="hero-card-hit" id="heroOpenCardBtn" aria-label="轻点打开贺卡预览"></button>
           <div class="hero-copy">
@@ -3775,7 +3816,7 @@
         <section class="landing-final" id="start" aria-labelledby="homeFinalTitle">
           <div class="landing-inner">
             <div class="final-card">
-              <h3 id="homeFinalTitle">现在，寄一张会发光的冬日贺卡</h3>
+              <h3 id="homeFinalTitle">现在，寄一张会发光的冬夜来信</h3>
               <p id="homeFinalDesc">30 秒定制，免登录，直接把收礼短链发到 Ta 的手机里。</p>
               <div class="final-actions">
                 <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ 立即定制我的贺卡</button>
@@ -3788,7 +3829,7 @@
         <footer class="landing-footer" id="siteFooter">
           <div class="landing-inner footer-grid">
             <div class="footer-brand">
-              <div class="footer-logo">✦ 冬日贺卡</div>
+              <div class="footer-logo">✦ 冬夜来信</div>
               <p id="siteFooterTagline">把祝福装进一张会发光的 3D 烫金贺卡。</p>
               <p class="footer-note" id="siteFooterNote">照片与祝福仅保存在你的贺卡链接中，不会公开展示或用于其他用途。</p>
             </div>
@@ -3816,7 +3857,7 @@
             </div>
           </div>
           <div class="landing-inner footer-bottom">
-            <span id="siteFooterCopy">© 2026 冬日贺卡 Winter Card · 免登录 · 免下载</span>
+            <span id="siteFooterCopy">© 2026 冬夜来信 Winter Letter · 免登录 · 免下载</span>
             <div class="footer-lang">
               <a href="/zh">中文</a>
               <a href="/en">English</a>
@@ -3842,7 +3883,9 @@
         <div class="controls">
           <button id="primary" class="primary">
             <svg class="icon"><use href="#i-book" /></svg><span>打开贺卡</span></button
-          ><button id="quickSealBtn" class="secondary viral-cta" hidden>
+          ><button id="quickEditBtn" class="secondary" hidden>
+            <svg class="icon"><use href="#i-edit" /></svg><span id="quickEditLabel">✏️ 编辑贺卡</span>
+          </button><button id="quickSealBtn" class="secondary viral-cta" hidden>
             <svg class="icon"><use href="#i-card" /></svg><span id="quickSealLabel">封存送出</span>
           </button><button id="viralReplyBtn" class="secondary viral-cta" hidden>
             <svg class="icon"><use href="#i-star" /></svg><span id="viralReplyLabel">制作同款送朋友</span>
@@ -3862,7 +3905,7 @@
         <!-- 免费版收礼页底部的品牌角标（精致版自动隐藏） -->
         <a class="card-brand-badge" id="cardBrandBadge" href="/" target="_blank" rel="noopener" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
-          <span id="cardBrandBadgeText">用 冬日贺卡 制作 · 我也做一张</span>
+          <span id="cardBrandBadgeText">用 冬夜来信 制作 · 我也做一张</span>
         </a>
       </div>
       <aside class="guide" id="guide" aria-labelledby="guideTitle" hidden>
@@ -3922,7 +3965,7 @@
       <div id="cardModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="cardModalTitle">冬日贺卡 · 分享贺卡</h2>
+            <h2 id="cardModalTitle">冬夜来信 · 分享贺卡</h2>
             <button type="button" class="modal-close" id="closeCardModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <div class="card-preview-wrap">
@@ -3941,7 +3984,7 @@
       <!-- 1. 极简一站式制卡抽屉（写祝福 → 挂照片 → 选配乐配色 → 生成链接） -->
       <aside class="studio-drawer" id="studioDrawer" aria-label="定制贺卡工作台">
         <div class="drawer-head">
-          <h2 id="drawerTitle">✦ 定制冬日贺卡</h2>
+          <h2 id="drawerTitle">✦ 定制冬夜来信</h2>
           <button type="button" class="modal-close" id="closeStudioBtn" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
         </div>
         <div class="drawer-body" id="studioBody">
@@ -4034,7 +4077,7 @@
             <div class="wax-seal-badge">✦</div>
             <div class="letter-salutation" id="letterSalutation">致 亲爱的你：</div>
             <div class="letter-content" id="letterBodyText"></div>
-            <div class="letter-sign" id="letterSignature">— 冬日贺卡</div>
+            <div class="letter-sign" id="letterSignature">— 冬夜来信</div>
             <div class="modal-actions" style="margin-top:16px">
               <button type="button" class="primary" id="letterCloseBtn" style="min-height:38px">💌 收下这封信</button>
               <button type="button" class="secondary" id="letterReplyBtn" style="min-height:38px;color:#5c222c;border-color:#c9a368;background:rgba(201,163,104,0.16)" hidden>💌 回赠一封给 Ta</button>
@@ -4047,7 +4090,7 @@
       <div id="sharePublishModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="shareModalTitle">✨ 冬日贺卡已封存</h2>
+            <h2 id="shareModalTitle">✨ 冬夜来信已封存</h2>
             <button type="button" class="modal-close" id="closeShareModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <div id="cloudStatusBadge" class="cloud-badge" hidden>☁️ 已同步至云端短链</div>
@@ -4083,7 +4126,7 @@
       <div id="viralModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="viralModalTitle">💌 我也要寄一张冬日贺卡</h2>
+            <h2 id="viralModalTitle">💌 我也要寄一张冬夜来信</h2>
             <button type="button" class="modal-close" id="closeViralModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <p class="modal-tip" id="viralModalDesc" style="margin:0 0 12px">
@@ -4145,14 +4188,16 @@
             <button type="button" class="primary" id="paywallUseCreditBtn"></button>
           </div>
           <div class="paywall-or" id="paywallOr" hidden></div>
-          <div class="paywall-plans" id="paywallPlans">
-            <button type="button" class="paywall-plan" id="paywallPlanSingle" data-sku="single">
+          <div class="paywall-plans" id="paywallPlans" role="radiogroup" aria-label="选择套餐">
+            <button type="button" class="paywall-plan" id="paywallPlanSingle" data-sku="single" role="radio" aria-checked="false">
+              <span class="pp-radio" aria-hidden="true"></span>
               <span class="pp-name" id="ppSingleName"></span>
               <span class="pp-price" id="ppSinglePrice"></span>
               <span class="pp-sub" id="ppSingleSub"></span>
             </button>
-            <button type="button" class="paywall-plan featured" id="paywallPlanPack" data-sku="pack10">
+            <button type="button" class="paywall-plan featured" id="paywallPlanPack" data-sku="pack10" role="radio" aria-checked="false">
               <span class="pp-badge" id="ppPackBadge"></span>
+              <span class="pp-radio" aria-hidden="true"></span>
               <span class="pp-name" id="ppPackName"></span>
               <span class="pp-price" id="ppPackPrice"></span>
               <span class="pp-sub" id="ppPackSub"></span>
@@ -4160,6 +4205,7 @@
           </div>
           <label class="paywall-email-label" for="paywallEmail" id="paywallEmailLabel"></label>
           <input type="email" class="pro-input" id="paywallEmail" inputmode="email" autocomplete="email" maxlength="120" />
+          <button type="button" class="primary paywall-submit" id="paywallPayBtn"></button>
           <p class="paywall-fine" id="paywallFine"></p>
           <p class="paywall-msg" id="paywallMsg" hidden></p>
         </div>
@@ -5253,7 +5299,7 @@
       let cachedBookArt,
         cachedFoilBase = null,
         bookFoilVersion = 1,
-        currentBookTopLabel = '冬日贺卡',
+        currentBookTopLabel = '冬夜来信',
         currentBookBottomLabel = '十二月 · 冬日珍藏';
       function stampBookFoilLabels(foilCanvas, topStr, bottomStr) {
         if (!foilCanvas || !cachedFoilBase) return;
@@ -11049,7 +11095,7 @@
         '愿家里的灯，为你亮到回来那刻。',
         '今天早点收工，回家喝碗热汤。',
         '答案可以明天找，今晚先吃块蛋糕。',
-        '冬日贺卡已送达 · 万事胜意',
+        '冬夜来信已送达 · 万事胜意',
         '禁止焦虑，今晚只负责收礼物',
         '愿你的新年，有盼头，也有闲暇。',
         '谢谢你，把普通的日子变成了节日。',
@@ -11979,7 +12025,7 @@
       // 分享贺卡二维码地址：确定 PlayBloo 正式地址后填这里（为空则不画二维码）
       const TOY_SHARE_URL = '';
       const BiliToyBridge = {
-        async saveImage(dataUrl, filename = '冬日贺卡-圣诞贺卡.png') {
+        async saveImage(dataUrl, filename = '冬夜来信-圣诞贺卡.png') {
           try {
             const a = document.createElement('a');
             a.href = dataUrl;
@@ -12224,8 +12270,8 @@
 
       const I18N = {
         zh: {
-          brand: '冬日贺卡',
-          bookTop: '冬日贺卡',
+          brand: '冬夜来信',
+          bookTop: '冬夜来信',
           bookBotDefault: '十二月 · 冬日珍藏',
           bookBotPrefix: '致 ',
           bookBotSuffix: ' · 冬日亲启',
@@ -12259,12 +12305,13 @@
           },
           readLetter: '展信阅读',
           quickSealBtn: '✨ 封存送出',
+          quickEditBtn: '✏️ 编辑贺卡',
           viralReplyBtn: '✨ 制作同款送朋友',
           returnBook: '合上贺卡',
           footSender: '制卡模式：可自由切换配乐与主题，点顶部「收礼人视角」查看对方收到的纯净画面',
           footRecipientGift: '拖动可 360° 赏树 · 点拍立得放大细看 · 也可以免费制作同款送给重要的人',
           dedicationTo: (to) => `✦ 致 ${to || '特别的你'} · 冬日亲启 ✦`,
-          dedicationFromGift: (from) => `来自 ${from || '冬日寄信人'} 的专属冬日贺卡 · 点开聆听八音盒`,
+          dedicationFromGift: (from) => `来自 ${from || '冬日寄信人'} 的专属冬夜来信 · 点开聆听八音盒`,
           presets: [
             '愿你平安夜有雪，2027 眼里有光',
             '把树上最亮的那颗星，留给你。',
@@ -12288,7 +12335,7 @@
             },
           ],
           drawer: {
-            title: '✦ 定制冬日贺卡',
+            title: '✦ 定制冬夜来信',
             lead: '只需 3 步：写下祝福语 → 挂上照片 → 生成收礼链接，其余都可以直接用默认。',
             stepTo: '写给谁',
             stepPhotos: '挂上照片',
@@ -12315,7 +12362,7 @@
             fromPrefix: '寄信人 · ',
             themePrefix: '配乐与主题 · ',
             scanCtaGift: '长按扫码 · 亲手打开你的 3D 烫金贺卡 →',
-            modalTitle: '冬日贺卡 · 9:16 朋友圈/小红书海报',
+            modalTitle: '冬夜来信 · 9:16 朋友圈/小红书海报',
             saveBtn: '保存高清海报发朋友圈',
             regenBtn: '重新截取当前 3D 角度',
             tip: '朋友圈 / 小红书 / IG 无法直发外链时，发这张带专属码的海报即可扫码直达',
@@ -12386,11 +12433,11 @@
               { q: '对方打不开链接怎么办？', a: '先把贺卡封存生成短链；如果对方在微信里打不开，复制链接到浏览器打开即可。也可以保存 9:16 扫码海报，让对方扫码直达。' },
               { q: '收礼人可以回赠吗？', a: '可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。' },
             ],
-            finalTitle: '现在，寄一张会发光的冬日贺卡',
+            finalTitle: '现在，寄一张会发光的冬夜来信',
             finalDesc: '30 秒定制，免登录，直接把收礼短链发到 Ta 的手机里。',
             footerTagline: '把祝福装进一张会发光的 3D 烫金贺卡。',
             footerNote: '照片与祝福仅保存在你的贺卡链接中，不会公开展示或用于其他用途。',
-            footerCopy: '© 2026 冬日贺卡 Winter Card · 免登录 · 免下载',
+            footerCopy: '© 2026 冬夜来信 Winter Letter · 免登录 · 免下载',
             footerCols: [
               { h: '玩法', links: [ { t: '立即定制贺卡', go: 'studio', tab: 'cover' }, { t: '体验收礼人视角', go: 'demo' }, { t: '三步玩法', href: '#how' }, { t: '常见问题', href: '#faq' } ] },
               { h: '专题指南', links: [ { t: '3D 圣诞电子贺卡定制', href: '/zh/3d-christmas-card' }, { t: '3D 圣诞树照片相册', href: '/zh/christmas-tree-album' }, { t: '3D Christmas Card (EN)', href: '/3d-christmas-card' }, { t: 'Online Christmas Tree (EN)', href: '/online-christmas-tree' } ] },
@@ -12404,7 +12451,7 @@
           },
         },
         en: {
-          brand: 'Winter Card',
+          brand: 'Winter Letter',
           bookTop: 'WINTER CARD',
           bookBotDefault: 'DECEMBER · KEEPSAKE',
           bookBotPrefix: 'FOR ',
@@ -12413,7 +12460,7 @@
           roleRecipient: '👁️ Recipient View',
           langSwitch: '中文',
           guidesBtn: '❄ Guides',
-          guidesTitle: '❄ Winter Card Guides',
+          guidesTitle: '❄ Winter Letter Guides',
           themes: ['Crimson & Gold', 'Frosted Silver', 'Rose Gold Dream', 'Northern Aurora'],
           effects: { firework: 'Fireworks', heart: 'Hearts', snow: 'Snowfall', light: 'Starlight', scatter: 'Breeze' },
           musicModes: [
@@ -12432,19 +12479,20 @@
             FOCUS: { hint: 'Swipe photos · Tap bottom border to edit caption' },
           },
           stateCopyRecipient: {
-            BOOK: { action: 'Open Card', hint: 'Tap the gilt greeting card to open your private Winter Card' },
+            BOOK: { action: 'Open Card', hint: 'Tap the gilt greeting card to open your private Winter Letter' },
             TREE: { action: 'View Polaroids', hint: 'Drag 360° to explore · Tap any Polaroid to zoom in' },
             PHOTOS: { action: 'Fold Polaroids', hint: 'Tap any Polaroid to view · Drag to orbit the tree' },
             FOCUS: { hint: 'Swipe through memories · Tap outside to return' },
           },
           readLetter: 'Read Letter',
           quickSealBtn: '✨ Seal & Share',
+          quickEditBtn: '✏️ Edit Card',
           viralReplyBtn: '✨ Create Yours Free',
           returnBook: 'Close Card',
           footSender: 'Creator Mode: Customize music & theme, or tap "Recipient View" above to preview',
           footRecipientGift: 'Drag 360° to explore · Tap any Polaroid to zoom in · Create your own card for someone special',
           dedicationTo: (to) => `✦ For ${to || 'Someone Special'} · Open Tonight ✦`,
-          dedicationFromGift: (from) => `A Private Winter Card from ${from || 'Someone Special'} · Tap to Play Music`,
+          dedicationFromGift: (from) => `A Private Winter Letter from ${from || 'Someone Special'} · Tap to Play Music`,
           presets: [
             'Merry Christmas & A Bright 2027',
             'Saving the brightest star on the tree for you.',
@@ -12468,7 +12516,7 @@
             },
           ],
           drawer: {
-            title: '✦ Customize Winter Card',
+            title: '✦ Customize Winter Letter',
             lead: 'Just 3 steps: write a wish → add photos → create your link. Everything else works with defaults.',
             stepTo: 'Who It\'s For',
             stepPhotos: 'Add Photos',
@@ -12495,7 +12543,7 @@
             fromPrefix: 'Sent with love by ',
             themePrefix: 'Music & Edition · ',
             scanCtaGift: 'Scan QR to open your 3D Gilt Greeting Card →',
-            modalTitle: 'Winter Card · 9:16 Story Card',
+            modalTitle: 'Winter Letter · 9:16 Story Card',
             saveBtn: 'Save 9:16 Story Image',
             regenBtn: 'Recapture Current 3D Angle',
             tip: 'Share to Instagram Stories, TikTok or WhatsApp Status with scannable QR',
@@ -12570,7 +12618,7 @@
             finalDesc: 'Ready in 30 seconds, no sign-up, straight to their phone.',
             footerTagline: 'Tuck your wishes inside a glowing 3D gilt greeting card.',
             footerNote: 'Photos and greetings are stored only in your card link — never shown publicly or used for anything else.',
-            footerCopy: '© 2026 Winter Card · No sign-up · No app',
+            footerCopy: '© 2026 Winter Letter · No sign-up · No app',
             footerCols: [
               { h: 'Explore', links: [ { t: 'Create a Card', go: 'studio', tab: 'cover' }, { t: 'Recipient Preview', go: 'demo' }, { t: 'How It Works', href: '#how' }, { t: 'FAQ', href: '#faq' } ] },
               { h: 'Guides', links: [ { t: 'Interactive 3D Christmas Card', href: '/3d-christmas-card' }, { t: 'Online Photo Christmas Tree', href: '/online-christmas-tree' }, { t: '3D 圣诞电子贺卡定制 (中文)', href: '/zh/3d-christmas-card' }, { t: '3D 圣诞树照片相册 (中文)', href: '/zh/christmas-tree-album' } ] },
@@ -12757,7 +12805,11 @@
         $('headerThemePicker').hidden = inRecipient;
         $('musicMode').hidden = inRecipient;
 
-        // 2. 底部主控栏分流：制卡态主打「封存送出」，收礼态主打「制作同款送朋友」裂变！
+        // 2. 底部主控栏分流：制卡态主打「编辑贺卡 + 封存送出」，收礼态主打「制作同款送朋友」裂变！
+        $('quickEditBtn').hidden = !activeTree || isStrictRecipientUrl;
+        $('quickEditBtn').disabled = !activeTree || !canUse();
+        $('quickEditLabel').textContent = d.quickEditBtn;
+
         $('quickSealBtn').hidden = !activeTree || inRecipient;
         $('quickSealBtn').disabled = !activeTree || !canUse();
         $('quickSealLabel').textContent = d.quickSealBtn;
@@ -12955,6 +13007,11 @@
       };
       $('roleRecipientPreviewBtn').onclick = enterRecipientPreview;
       $('previewRecipientBtn').onclick = enterRecipientPreview;
+      // 贺卡打开后底部常驻的「编辑贺卡」入口：一键回到制卡抽屉（本地预览时自动退出预览）
+      $('quickEditBtn').onclick = () => {
+        if (!canUse()) return;
+        enterSenderStudio(true, 'cover');
+      };
       $('closeStudioBtn').onclick = () => $('studioDrawer').classList.remove('open');
 
       function renderStudioChips() {
@@ -13127,7 +13184,7 @@
 
       function openViralModal() {
         const en = currentLang === 'en';
-        $('viralModalTitle').textContent = en ? '💌 Create Your Own 3D Winter Card' : '💌 我也要寄一张冬日贺卡';
+        $('viralModalTitle').textContent = en ? '💌 Create Your Own 3D Winter Letter' : '💌 我也要寄一张冬夜来信';
         $('viralModalDesc').textContent = en
           ? 'Create a glowing 3D gilt greeting card with music, Polaroids & a letter in 30 seconds:'
           : '30 秒定制一张专属 3D 烫金贺卡送给重要的人：';
@@ -13143,7 +13200,7 @@
           const senderName = (cardState.from || '').trim();
           $('viralReplySenderBtn').textContent = senderName
             ? (en ? `💌 Reply with a Card to ${senderName} (auto-filled)` : `💌 回赠一张给 ${senderName}（自动填好收件人）`)
-            : (en ? '💌 Reply with Your Own Winter Card' : '💌 回赠一张冬日贺卡给 Ta');
+            : (en ? '💌 Reply with Your Own Winter Letter' : '💌 回赠一张冬夜来信给 Ta');
         }
         $('viralModal').hidden = false;
       }
@@ -13220,6 +13277,7 @@
           },
           creditText: (n) => `你有 ${n} 次精致额度，本次使用 1 次即可解锁这张贺卡`,
           useCreditBtn: '✨ 用 1 次额度解锁并生成链接',
+          payBtn: (price) => `去支付 ${price}`,
           or: '或再买一个节日包',
           emailLabel: '收据邮箱（用于找回额度）',
           emailPlaceholder: 'you@example.com',
@@ -13233,7 +13291,7 @@
           pendingToast: '支付确认中，到账后刷新页面即可',
           studioLine: (n) => (n > 0 ? `精致版已解锁 · 剩余 ${n} 次额度` : '精致版：4 套主题 · 12 张照片 · 去角标'),
           studioBuy: '购买',
-          badge: '用 冬日贺卡 制作 · 我也做一张',
+          badge: '用 冬夜来信 制作 · 我也做一张',
         },
         en: {
           title: '✦ Unlock Premium Card',
@@ -13243,7 +13301,7 @@
           perks: [
             'All 4 themes: Ice Blue, Blush Gold & Aurora Gold',
             'Up to 12 Polaroid photos (free: 3)',
-            'No “Made with Winter Card” badge on the recipient page',
+            'No “Made with Winter Letter” badge on the recipient page',
             'Re-edit and re-publish the same card anytime',
           ],
           plans: {
@@ -13252,6 +13310,7 @@
           },
           creditText: (n) => `You have ${n} premium unlock${n > 1 ? 's' : ''}. Use 1 to unlock this card.`,
           useCreditBtn: '✨ Use 1 unlock & create link',
+          payBtn: (price) => `Pay ${price}`,
           or: 'or grab a Holiday Pack',
           emailLabel: 'Receipt email (for restoring unlocks)',
           emailPlaceholder: 'you@example.com',
@@ -13265,7 +13324,7 @@
           pendingToast: 'Confirming payment — refresh in a moment if unlocks do not appear.',
           studioLine: (n) => (n > 0 ? `Premium unlocked · ${n} unlock${n === 1 ? '' : 's'} left` : 'Premium: 4 themes · 12 photos · no badge'),
           studioBuy: 'Buy',
-          badge: 'Made with Winter Card · Make yours free',
+          badge: 'Made with Winter Letter · Make yours free',
         },
       };
       const FALLBACK_SKUS = [
@@ -13278,6 +13337,7 @@
       let pendingPublish = null;
       let activePremiumCardId = '';
       let cardIsPremium = Boolean(window.__PRELOADED_CARD__?.premium);
+      let selectedPaySku = 'pack10';
 
       function payCopy() {
         return PAY_COPY[currentLang === 'en' ? 'en' : 'zh'];
@@ -13388,6 +13448,15 @@
         $('ppPackSub').textContent = c.plans.pack10.sub;
         $('ppPackBadge').textContent = c.plans.pack10.badge;
         $('ppPackPrice').textContent = formatSkuPrice(skuById('pack10'));
+        // 套餐选中态：点选只高亮，不直接跳转；由底部「去支付」按钮统一提交
+        for (const [id, sku] of [['paywallPlanSingle', 'single'], ['paywallPlanPack', 'pack10']]) {
+          const el = $(id);
+          const on = selectedPaySku === sku;
+          el.classList.toggle('selected', on);
+          el.setAttribute('aria-checked', String(on));
+        }
+        const payBtn = $('paywallPayBtn');
+        if (payBtn && !payBtn.disabled) payBtn.textContent = c.payBtn(formatSkuPrice(skuById(selectedPaySku)));
         $('paywallEmailLabel').textContent = c.emailLabel;
         const emailInput = $('paywallEmail');
         emailInput.placeholder = c.emailPlaceholder;
@@ -13398,9 +13467,14 @@
       }
 
       function setPaywallBusy(busy, msg = '') {
-        for (const id of ['paywallPlanSingle', 'paywallPlanPack', 'paywallUseCreditBtn']) {
+        for (const id of ['paywallPlanSingle', 'paywallPlanPack', 'paywallUseCreditBtn', 'paywallPayBtn']) {
           const el = $(id);
           if (el) el.disabled = busy;
+        }
+        const payBtn = $('paywallPayBtn');
+        if (payBtn) {
+          const c = payCopy();
+          payBtn.textContent = busy ? c.paying : c.payBtn(formatSkuPrice(skuById(selectedPaySku)));
         }
         const m = $('paywallMsg');
         if (msg) {
@@ -13646,7 +13720,7 @@
         $('cloudStatusBadge').textContent = usedCloud
           ? (en ? '☁️ Synced to Cloudflare Short Link' : '☁️ 已生成云端专属短链（含真机照片与配乐）')
           : '';
-        $('shareModalTitle').textContent = en ? '✨ Your Winter Card Is Ready!' : '✨ 专属冬日贺卡已封存！';
+        $('shareModalTitle').textContent = en ? '✨ Your Winter Letter Is Ready!' : '✨ 专属冬夜来信已封存！';
         $('shareModalSub').textContent = en
           ? 'Send this link via iMessage / WhatsApp / DM, or let them scan the QR. Your recipient sees a pure, distraction-free 3D greeting card with your chosen music:'
           : '复制下方专属链接发给微信好友，或直接让对方扫左侧二维码。对方点开看到的是隐藏一切编辑按钮的纯净贺卡现场（自动响起你选的配乐）：';
@@ -13666,7 +13740,7 @@
         $('shareWhatsAppBtn').href = `https://wa.me/?text=${enc(inviteMsg)}`;
         $('shareTelegramBtn').href = `https://t.me/share/url?url=${enc(finalUrl)}&text=${enc(inviteMsg.replace(finalUrl, '').trim())}`;
         $('shareEmailBtn').textContent = en ? '✉️ Email' : '✉️ 邮件';
-        $('shareEmailBtn').href = `mailto:?subject=${enc(en ? 'A Winter Card for you' : '给你寄了一张冬日贺卡')}&body=${enc(inviteMsg)}`;
+        $('shareEmailBtn').href = `mailto:?subject=${enc(en ? 'A Winter Letter for you' : '给你寄了一张冬夜来信')}&body=${enc(inviteMsg)}`;
         $('shareSmsBtn').textContent = en ? '💬 SMS' : '💬 短信';
         $('shareSmsBtn').href = `sms:?&body=${enc(inviteMsg)}`;
         $('sharePublishModal').hidden = false;
@@ -13689,7 +13763,12 @@
         closePaywall();
         sealAndPublishCard();
       };
-      const submitPaywallPlan = (sku) => {
+      const selectPaywallPlan = (sku) => {
+        if (!['single', 'pack10'].includes(sku) || selectedPaySku === sku) return;
+        selectedPaySku = sku;
+        renderPaywall();
+      };
+      const submitPaywallPlan = () => {
         const c = payCopy();
         const email = ($('paywallEmail').value || '').trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -13697,15 +13776,16 @@
           $('paywallEmail').focus();
           return;
         }
-        startCheckout(sku, email);
+        startCheckout(selectedPaySku, email);
       };
-      $('paywallPlanSingle').onclick = () => submitPaywallPlan('single');
-      $('paywallPlanPack').onclick = () => submitPaywallPlan('pack10');
+      $('paywallPlanSingle').onclick = () => selectPaywallPlan('single');
+      $('paywallPlanPack').onclick = () => selectPaywallPlan('pack10');
+      $('paywallPayBtn').onclick = () => submitPaywallPlan();
       $('studioCreditBuyBtn').onclick = () => openPaywall();
       $('paywallEmail').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          submitPaywallPlan('single');
+          submitPaywallPlan();
         }
       });
 
@@ -13715,7 +13795,7 @@
         if (navigator.share && compactDevice) {
           try {
             await navigator.share({
-              title: currentLang === 'en' ? `Winter Card for ${cardState.to || 'You'}` : `给 ${cardState.to || '你'} 的冬日贺卡`,
+              title: currentLang === 'en' ? `Winter Letter for ${cardState.to || 'You'}` : `给 ${cardState.to || '你'} 的冬夜来信`,
               text: cardState.headline,
               url,
             });
@@ -13736,7 +13816,7 @@
         if (!navigator.share) return;
         try {
           await navigator.share({
-            title: en ? `Winter Card for ${cardState.to || 'You'}` : `给 ${cardState.to || '你'} 的冬日贺卡`,
+            title: en ? `Winter Letter for ${cardState.to || 'You'}` : `给 ${cardState.to || '你'} 的冬夜来信`,
             text: buildInviteMessage(url),
             url,
           });
@@ -13965,7 +14045,7 @@
       };
       $('saveCardBtn').onclick = async () => {
         if (!cardDataUrl) renderGreetingCard();
-        const fname = currentLang === 'en' ? 'Winter-Card-Card.png' : '冬日贺卡-专属圣诞海报.png';
+        const fname = currentLang === 'en' ? 'Winter-Letter-Card.png' : '冬夜来信-专属圣诞海报.png';
         const res = await BiliToyBridge.saveImage(cardDataUrl, fname);
         if (res === 'download') {
           notify(currentLang === 'en' ? '9:16 Story Poster downloaded!' : '高清扫码海报已开始下载，手机端也可长按图片保存。');
@@ -14438,7 +14518,7 @@
           const url = `${origin}/c/${c.id}`;
           const title = c.to
             ? (en ? `For ${c.to}` : `致 ${c.to}`) + (c.from ? ` · ${en ? 'from' : '来自'} ${c.from}` : '')
-            : (en ? 'Winter Card' : '冬日贺卡');
+            : (en ? 'Winter Letter' : '冬夜来信');
           let when = '';
           try { when = new Date(c.at || Date.now()).toLocaleDateString(en ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric' }); } catch {}
           return `<div class="my-card-item">
@@ -14551,8 +14631,8 @@
         cardState.letter = def.letter;
         cardState.photos = [];
         cardState.headline = sender
-          ? (en ? `A little winter magic right back to you, ${sender}!` : `回赠一张冬日贺卡给你，${sender}！`)
-          : (en ? 'Sending a little winter magic right back to you!' : '回赠一张冬日贺卡给你！');
+          ? (en ? `A little winter magic right back to you, ${sender}!` : `回赠一张冬夜来信给你，${sender}！`)
+          : (en ? 'Sending a little winter magic right back to you!' : '回赠一张冬夜来信给你！');
         blessingText = cardState.headline;
         remember('blessing-custom-v2', blessingText);
         syncDrawerInputsFromState();
@@ -14572,8 +14652,8 @@
         const to = (cardState.to || '').trim();
         const from = (cardState.from || '').trim();
         return en
-          ? `💌 ${from || 'Someone special'} sent you a 3D Winter Card${to ? ' for ' + to : ''}! Tap to open the gilt card, play music & watch the Polaroid tree light up: ${url}`
-          : `💌 ${from || 'TA'} 给你寄了一张会发光的 3D 冬日贺卡${to ? '（致 ' + to + '）' : ''}！点开亲手打开烫金贺卡、点亮挂满拍立得的圣诞树：${url}`;
+          ? `💌 ${from || 'Someone special'} sent you a 3D Winter Letter${to ? ' for ' + to : ''}! Tap to open the gilt card, play music & watch the Polaroid tree light up: ${url}`
+          : `💌 ${from || 'TA'} 给你寄了一张会发光的 3D 冬夜来信${to ? '（致 ' + to + '）' : ''}！点开亲手打开烫金贺卡、点亮挂满拍立得的圣诞树：${url}`;
       }
       $('copyInviteMsgBtn').onclick = async () => {
         const en = currentLang === 'en';
@@ -14581,7 +14661,7 @@
         const msg = buildInviteMessage(url);
         try { await navigator.clipboard.writeText(msg); } catch {}
         if (navigator.share && compactDevice) {
-          try { await navigator.share({ title: en ? 'Winter Card' : '冬日贺卡', text: msg }); return; } catch {}
+          try { await navigator.share({ title: en ? 'Winter Letter' : '冬夜来信', text: msg }); return; } catch {}
         }
         feedback(en ? 'Invite Copied!' : '邀约文案已复制！');
         notify(en ? 'Invite message + link copied—paste it into WhatsApp / iMessage / DM!' : '邀约文案+链接已复制！直接粘贴到微信/朋友圈/群聊即可发送～');

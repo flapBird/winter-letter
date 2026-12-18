@@ -1,4 +1,4 @@
-# 冬日贺卡 · Winter Card（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
+# 冬夜来信 · Winter Letter（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
 
 > **架构说明**：采用 Cloudflare 官方最新 **Workers + Static Assets (`run_worker_first`)** 单体架构——**只需部署这一个 Worker，无需再额外部署 Cloudflare Pages**。全站静态页、云端 API、短链预注入与全套双语 SEO 落地页全部在一个 Worker 内完成。
 
@@ -10,7 +10,7 @@
 | :--- | :--- | :--- |
 | `/` | 自动识别 | 按 `Accept-Language` 自动输出纯净英文或中文 TDK（Googlebot 默认抓纯英文 TDK） |
 | `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card with Music & Photos` |
-| `/zh` | 中文 | 中文独立首页：`冬日贺卡 · 3D 圣诞树互动电子贺卡` |
+| `/zh` | 中文 | 中文独立首页：`冬夜来信 · 3D 圣诞树互动电子贺卡` |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
 | `/online-christmas-tree` | 英文 | 照片树页：`Online Photo Christmas Tree`, `Photo Christmas Tree` |
 | `/zh/3d-christmas-card` | 中文 | 中文贺卡页：`3D 圣诞电子贺卡在线定制`、`3D 圣诞节电子贺卡` |
@@ -73,7 +73,7 @@ npx wrangler deploy
 | :--- | :--- | :--- |
 | 主题 | 经典红绿金 | 全部 4 套（冰雪蓝银 / 粉金梦幻 / 极光流金） |
 | 照片 | 最多发布 3 张 | 最多 12 张 |
-| 收礼页角标 | 底部显示「用 冬日贺卡 制作 · 我也做一张」 | 自动去掉 |
+| 收礼页角标 | 底部显示「用 冬夜来信 制作 · 我也做一张」 | 自动去掉 |
 | 同一张卡改文案重发 | — | 素材（主题 + 照片）不变时不重复扣额度 |
 
 **实现要点**

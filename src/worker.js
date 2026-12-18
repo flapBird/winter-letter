@@ -1,5 +1,5 @@
 /**
- * 《冬日贺卡 · Winter Card》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
+ * 《冬夜来信 · Winter Letter》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
  * - 首页（/、/en、/zh）：按语言自动输出纯净中/英文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD
  * - 4 个 SEO 专题内页：直接 SSR 吐出完整语义 HTML + FAQPage JSON-LD，点击按钮直达 3D 制卡台
  * - 自动生成 /sitemap.xml 与 /robots.txt（自动匹配你绑定的任何域名）
@@ -164,7 +164,7 @@ function mockCheckoutHtml(order) {
   const price = formatMoney(order.amount, order.currency);
   const esc = (s) =>
     String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const title = en ? 'Mock Checkout · Winter Card' : '模拟收银台 · 冬日贺卡';
+  const title = en ? 'Mock Checkout · Winter Letter' : '模拟收银台 · 冬夜来信';
   const cancelHref = `/?lang=${order.lang}`;
   return `<!DOCTYPE html>
 <html lang="${en ? 'en' : 'zh-CN'}">
@@ -209,7 +209,7 @@ function mockCheckoutHtml(order) {
       <button type="submit" class="pay">${en ? 'Pay ' + price + ' (mock)' : '模拟支付 ' + price}</button>
       <a class="btn" href="${cancelHref}">${en ? 'Cancel' : '取消支付'}</a>
     </form>
-    <p class="fine">${en ? 'Order ' + esc(order.id) + ' · After payment you will return to Winter Card automatically.' : '订单 ' + esc(order.id) + ' · 支付完成后自动跳回冬日贺卡。'}</p>
+    <p class="fine">${en ? 'Order ' + esc(order.id) + ' · After payment you will return to Winter Letter automatically.' : '订单 ' + esc(order.id) + ' · 支付完成后自动跳回冬夜来信。'}</p>
   </main>
 </body>
 </html>`;
