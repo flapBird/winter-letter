@@ -83,16 +83,28 @@ npx wrangler deploy
 - **匿名身份**：`GET /api/wallet` 首次访问时下发 `wl_did` Cookie（`HttpOnly; SameSite=Lax; Secure; Max-Age=1 年`），额度记在服务端 D1 账本里，不在 localStorage。
 - **账本**：`credit_grants`（订单幂等发放）+ `card_unlocks`（每张精致卡消耗 1 次，以 `card_id` 为主键）；余额 = 已发放 − 已消耗，扣减用单条 `INSERT … SELECT … WHERE 余额 > 已用` 原子完成。
 - **发布校验**：`POST /api/cards` 服务端强制判断 `th > 0 || ph.length > 3`，额度不足返回 `402 { error: 'premium_required' }`，前端弹付费墙；同一张卡带 `reuse` 且主题与照片未变时免扣。
-- **支付**：`POST /api/orders` 创建订单并返回收银台地址；**未配置密钥时自动走内置模拟收银台 `/pay/mock`（测试用，不真实扣款）**；配置 `STRIPE_SECRET_KEY` 后自动走 Stripe Checkout，`POST /api/webhooks/stripe` 验签后幂等入账。
+- **支付**：`POST /api/orders` 创建订单并返回收银台地址。通道优先级：`PAY_PROVIDER` 指定 > **Waffo Pancake**（配置了 `WAFFO_MERCHANT_ID` + `WAFFO_PRIVATE_KEY`）> Stripe（配置了 `STRIPE_SECRET_KEY`）> 内置模拟收银台 `/pay/mock`（测试用，不真实扣款）。
+  - **Waffo Pancake**：Worker 内用 Web Crypto 实现 RSA-SHA256 请求签名（`METHOD\nPATH\nTIMESTAMP\nBASE64(SHA256(BODY))`），调用 `POST /v1/actions/checkout/create-session` 创建收银台（金额用 `priceSnapshot` 由服务端锁定，币种 zh→CNY / en→USD，`metadata.orderId` 透传）；`POST /api/webhooks/waffo` 用 Dashboard 的 Webhook Public Key 校验 `X-Waffo-Signature`（`t=<ms>,v1=<b64>`，签名原文 `${t}.${rawBody}`，容忍 45 分钟重试），`order.completed` 幂等入账。
+  - **Stripe**：配置 `STRIPE_SECRET_KEY` 后自动走 Stripe Checkout，`POST /api/webhooks/stripe` 验签后幂等入账。
 - **回跳闭环**：支付前前端把待发布贺卡（含已上传照片 URL）存进 `localStorage`，回跳 `/?paid=1&order=...` 后轮询订单 → 刷新额度 → 自动完成封存并弹出分享弹窗。
 - **跨设备找回**：下单必填收据邮箱（存在 `orders.email`），钱包接口回传最近一次邮箱，为后续「邮箱魔法链接找回额度」预留了凭证。
 
-**上线收款（Stripe 示例）**
+**上线收款（Waffo Pancake，推荐）**
+
+1. 在 Waffo Dashboard → **API & Development** 创建 API Key，拿到 `Merchant ID`（`MER_...`）和 RSA 私钥（PEM）。
+2. 在 **Products** 建两个一次性（One-time）产品：`单张精致版解锁`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥9.9 / $1.99、¥59 / $12.99）。
+3. 在 **Settings → Webhooks** 添加 HTTP Webhook：`https://yayble.com/api/webhooks/waffo`，勾选 `order.completed`，复制页面上的 **Webhook Public Key**（测试 / 生产各一把）。
+4. 配置密钥并部署：
 
 ```bash
-npx wrangler secret put STRIPE_SECRET_KEY      # sk_live_... / sk_test_...
-npx wrangler secret put STRIPE_WEBHOOK_SECRET  # whsec_...
-# Stripe 后台 Webhook 填 https://你的域名/api/webhooks/stripe，监听 checkout.session.completed
+npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
+npx wrangler secret put WAFFO_PRIVATE_KEY          # -----BEGIN PRIVATE KEY----- 整段
+npx wrangler secret put WAFFO_PRODUCT_SINGLE       # PROD_... 单张解锁（或只配通用 WAFFO_PRODUCT_ID）
+npx wrangler secret put WAFFO_PRODUCT_PACK10       # PROD_... 节日包
+npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Public Key
+npx wrangler deploy
 ```
 
-> 注意：不配置任何支付密钥时，任何人访问 `/pay/mock` 都能免费「模拟支付成功」，**正式上线前务必配置真实支付通道**（或在 Cloudflare 后台用 `PAY_PROVIDER` 变量显式指定）。本地 `npm run dev` 下订单与额度保存在 `.local-db/db.json`。
+> 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
+>
+> 注意：不配置任何支付密钥时，任何人访问 `/pay/mock` 都能免费「模拟支付成功」，**正式上线前务必配置 Waffo Pancake（或 Stripe）**。Waffo 收银台没有 `cancelUrl`，买家关闭收银台不会自动跳回，需要自己返回站点；付款成功后在收银台成功页点 **Done** 才会跳到 `successUrl`（`/?paid=1&order=...`），前端会轮询订单状态约 30 秒等待 Webhook 入账。本地 `npm run dev` 下订单与额度保存在 `.local-db/db.json`。

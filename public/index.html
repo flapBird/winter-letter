@@ -3483,6 +3483,24 @@
           padding: 3px 9px;
         }
       }
+      /* 支付回跳时的确认提示（落地页可见，不受 landing-mode 隐藏 notice 影响） */
+      .pay-return-toast {
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 70;
+        max-width: min(92vw, 460px);
+        padding: 10px 16px;
+        border-radius: 14px;
+        background: rgba(13, 29, 40, 0.96);
+        border: 1px solid rgba(231, 202, 134, 0.45);
+        color: #eceddf;
+        font-size: 12.5px;
+        line-height: 1.55;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      }
     </style>
     <script type="importmap">
       {
@@ -3968,6 +3986,7 @@
       </form>
       <div id="feedback" class="feedback" aria-live="polite"></div>
       <div id="notice" class="notice" role="status"></div>
+      <div id="payReturnToast" class="pay-return-toast" role="status" hidden></div>
       <div id="dropMask" hidden>松开手指或鼠标，添加照片</div>
       <input type="file" id="picker" multiple accept="image/*" hidden />
       <div id="cardModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
@@ -12959,6 +12978,36 @@
         };
       });
 
+      // 语言切换时同步 <title>/描述/OG/Canonical 与地址栏语言路径，避免「UI 已切英文、head 还是中文」
+      function syncHomeSeoHead(updateUrl = false) {
+        if (isStrictRecipientUrl) return;
+        const rawPath = location.pathname.replace(/\/+$/, '') || '/';
+        if (!['/', '/en', '/zh'].includes(rawPath)) return;
+        const seo = window.__INITIAL_ROUTE__?.seo?.[currentLang === 'en' ? 'en' : 'zh'];
+        if (seo) {
+          document.title = seo.title;
+          const setMeta = (selector, value) => {
+            const el = document.head.querySelector(selector);
+            if (el && value) el.setAttribute('content', value);
+          };
+          setMeta('meta[name="description"]', seo.description);
+          setMeta('meta[property="og:title"]', seo.ogTitle);
+          setMeta('meta[property="og:description"]', seo.ogDesc);
+          setMeta('meta[name="twitter:title"]', seo.ogTitle);
+          setMeta('meta[name="twitter:description"]', seo.ogDesc);
+        }
+        if (updateUrl) {
+          const targetPath = currentLang === 'en' ? '/en' : '/zh';
+          const canonical = `${location.origin}${targetPath}`;
+          const can = document.head.querySelector('link[rel="canonical"]');
+          if (can) can.setAttribute('href', canonical);
+          const ogUrl = document.head.querySelector('meta[property="og:url"]');
+          if (ogUrl) ogUrl.setAttribute('content', canonical);
+          if (location.pathname !== targetPath) {
+            try { history.replaceState(null, '', targetPath + location.search + location.hash); } catch {}
+          }
+        }
+      }
       $('langBtn').onclick = () => {
         const prevLang = currentLang;
         const prevDef = defaultCardConfig(prevLang);
@@ -12970,6 +13019,7 @@
         if (cardState.letter === prevDef.letter) cardState.letter = nextDef.letter;
         $('cardPresets').innerHTML = '';
         applyLanguageAndState(true);
+        syncHomeSeoHead(true);
         feedback(currentLang === 'en' ? 'English Edition' : '已切换为中文版');
       };
 
@@ -13300,6 +13350,7 @@
           uploadFail: '照片上传失败，请重试',
           paidToast: (n) => `支付成功，已到账！当前剩余 ${n} 次精致额度`,
           paidPublishedToast: '支付成功，精致版贺卡已生成！',
+          confirmingToast: '正在确认支付结果，请稍候…',
           pendingToast: '支付确认中，到账后刷新页面即可',
           studioLine: (n) => (n > 0 ? `精致版已解锁 · 剩余 ${n} 次额度` : '精致版：4 套主题 · 12 张照片 · 去角标'),
           studioBuy: '购买',
@@ -13333,6 +13384,7 @@
           uploadFail: 'Photo upload failed, please retry.',
           paidToast: (n) => `Payment confirmed! ${n} premium unlock${n === 1 ? '' : 's'} available.`,
           paidPublishedToast: 'Payment confirmed — your Premium card is ready!',
+          confirmingToast: 'Confirming your payment…',
           pendingToast: 'Confirming payment — refresh in a moment if unlocks do not appear.',
           studioLine: (n) => (n > 0 ? `Premium unlocked · ${n} unlock${n === 1 ? '' : 's'} left` : 'Premium: 4 themes · 12 photos · no badge'),
           studioBuy: 'Buy',
@@ -13596,8 +13648,17 @@
           history.replaceState(null, '', clean.pathname + (clean.search || '') + clean.hash);
         } catch {}
 
+        const toast = $('payReturnToast');
+        const showToast = (text) => {
+          if (!toast) return;
+          toast.textContent = text;
+          toast.hidden = false;
+        };
+        showToast(payCopy().confirmingToast);
+
         let status = '';
-        for (let i = 0; i < 10; i++) {
+        // 支付商 Webhook 可能晚于回跳 1~10 秒到达，最多轮询约 30 秒
+        for (let i = 0; i < 20; i++) {
           try {
             const r = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, { credentials: 'same-origin' });
             if (r.ok) {
@@ -13608,9 +13669,10 @@
               break;
             }
           } catch {}
-          await new Promise((res) => setTimeout(res, 1200));
+          await new Promise((res) => setTimeout(res, 1500));
         }
         await refreshWallet(true);
+        if (toast) toast.hidden = true;
         if (status === 'paid') {
           const pending = readPendingPublish();
           if (pending) {
@@ -13623,6 +13685,8 @@
             notify(payCopy().paidToast(wallet.credits), 5200);
           }
         } else if (status === 'pending') {
+          showToast(payCopy().pendingToast);
+          setTimeout(() => { if (toast) toast.hidden = true; }, 6000);
           notify(payCopy().pendingToast, 5200);
         }
       }
@@ -14698,6 +14762,7 @@
             const tab = ['cover', 'photos', 'music', 'letter'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'cover';
             enterSenderStudio(true, tab);
           }
+          syncHomeSeoHead(false);
           refreshWallet();
           if (!isStrictRecipientUrl && urlParams.get('paid') === '1' && urlParams.get('order')) {
             await handlePaymentReturn();

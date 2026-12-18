@@ -25,11 +25,25 @@ database_id = "3d539dd4-0637-4d9e-8bf0-4dabc88ccd75"
 # bucket_name = "winter-letter-media"
 
 # ── 精致版付费（单张解锁 / 节日包 10 张）──
-# 不配置任何密钥时自动使用内置模拟收银台（/pay/mock，仅用于本地测试，不会真实扣款）。
-# 正式收款：接入 Stripe Checkout（或用 Cloudflare 控制台 Variables / Secrets 配置以下变量）
-#   npx wrangler secret put STRIPE_SECRET_KEY        # Stripe 密钥（sk_live_... / sk_test_...）
-#   npx wrangler secret put STRIPE_WEBHOOK_SECRET    # Stripe Webhook 签名密钥（whsec_...）
-#   Webhook 地址填：https://你的域名/api/webhooks/stripe ，监听事件 checkout.session.completed
-# 也可以用 [vars] 强制指定 PAY_PROVIDER = "mock" / "stripe"（默认按是否配置了 STRIPE_SECRET_KEY 自动判断）
+# 支付通道优先级：PAY_PROVIDER 指定 > 配置了 Waffo 密钥走 waffo > 配置了 Stripe 密钥走 stripe > 内置模拟收银台 mock
+# （mock 仅用于本地测试，不产生真实扣款；正式上线务必配置 Waffo Pancake 或 Stripe）
+#
+# ── Waffo Pancake（推荐，MoR 支付，支持卡 / Apple Pay / Google Pay / 微信 / 支付宝等）──
+# 在 Waffo Dashboard → API & Development 创建 API Key，拿到 Merchant ID 与 RSA 私钥；
+# 在 Products 建两个一次性产品（单张解锁、节日包 10 张，币种可只填 USD，实际扣款金额由服务端 priceSnapshot 锁定），
+# 在 Settings → Webhooks 添加 HTTP Webhook：https://yayble.com/api/webhooks/waffo ，勾选 order.completed，
+# 并复制 Dashboard 上的 Webhook Public Key（测试 / 生产各一把）。
+#   npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
+#   npx wrangler secret put WAFFO_PRIVATE_KEY          # PEM 私钥（-----BEGIN PRIVATE KEY----- 整段）
+#   npx wrangler secret put WAFFO_PRODUCT_SINGLE       # 单张解锁产品 PROD_...（也可只配通用 WAFFO_PRODUCT_ID）
+#   npx wrangler secret put WAFFO_PRODUCT_PACK10       # 节日包产品 PROD_...
+#   npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Public Key（PEM）
+# 可选：[vars] WAFFO_STORE_ID = "STO_..."（校验事件归属店铺）、WAFFO_ENV = "prod"（校验事件 mode，测试用 "test"）
+#
+# ── Stripe（可选备选通道）──
+#   npx wrangler secret put STRIPE_SECRET_KEY          # sk_live_... / sk_test_...
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET      # whsec_...
+#   Webhook 地址：https://你的域名/api/webhooks/stripe ，监听 checkout.session.completed
+#
 # [vars]
-# PAY_PROVIDER = "stripe"
+# PAY_PROVIDER = "waffo"   # 可选：waffo | stripe | mock，不写则按已配置密钥自动判断

@@ -210,6 +210,23 @@ const localAssets = {
 };
 
 const env = { DB: localDB, ASSETS: localAssets };
+// 本地联调时透传可选的支付环境变量（如 Waffo Pancake 测试模式密钥）
+for (const k of [
+  'PAY_PROVIDER',
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'WAFFO_MERCHANT_ID',
+  'WAFFO_PRIVATE_KEY',
+  'WAFFO_PRODUCT_ID',
+  'WAFFO_PRODUCT_SINGLE',
+  'WAFFO_PRODUCT_PACK10',
+  'WAFFO_WEBHOOK_PUBLIC_KEY',
+  'WAFFO_STORE_ID',
+  'WAFFO_ENV',
+  'WAFFO_BASE_URL',
+]) {
+  if (process.env[k]) env[k] = process.env[k];
+}
 const ctx = { waitUntil(p) { Promise.resolve(p).catch(() => {}); } };
 
 function startServer(port) {

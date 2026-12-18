@@ -8,6 +8,7 @@
 
 import {
   SEO_PAGES,
+  HOME_SEO,
   buildHomeSeoHead,
   buildRecipientSeoHead,
   renderSeoLandingPage,
@@ -64,9 +65,131 @@ function deviceCookie(did, url) {
 }
 
 function payProvider(env) {
-  if (env.PAY_PROVIDER === 'stripe') return 'stripe';
-  if (env.PAY_PROVIDER === 'mock') return 'mock';
-  return env.STRIPE_SECRET_KEY ? 'stripe' : 'mock';
+  if (['waffo', 'stripe', 'mock'].includes(env.PAY_PROVIDER)) return env.PAY_PROVIDER;
+  if (env.WAFFO_MERCHANT_ID && env.WAFFO_PRIVATE_KEY) return 'waffo';
+  if (env.STRIPE_SECRET_KEY) return 'stripe';
+  return 'mock';
+}
+
+// ── Waffo Pancake（MoR 支付）──
+// 请求签名：RSA-SHA256(METHOD\nPATH\nTIMESTAMP\nBASE64(SHA256(BODY)))，Web Crypto 直接实现，无需 Node SDK
+function pemToArrayBuffer(pem) {
+  const clean = String(pem || '')
+    .replace(/\\n/g, '\n')
+    .replace(/-----BEGIN [^-]+-----/g, '')
+    .replace(/-----END [^-]+-----/g, '')
+    .replace(/\s+/g, '');
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
+function bytesToBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function waffoRequest(env, method, path, body) {
+  const bodyStr = body === undefined ? '' : JSON.stringify(body);
+  const ts = String(Math.floor(Date.now() / 1000));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(bodyStr));
+  const canonical = `${method}\n${path}\n${ts}\n${bytesToBase64(new Uint8Array(digest))}`;
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    pemToArrayBuffer(env.WAFFO_PRIVATE_KEY),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(canonical));
+  const baseUrl = (env.WAFFO_BASE_URL || 'https://api.waffo.ai').replace(/\/+$/, '');
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Merchant-Id': env.WAFFO_MERCHANT_ID,
+      'X-Timestamp': ts,
+      'X-Signature': bytesToBase64(new Uint8Array(sig)),
+    },
+    body: bodyStr || undefined,
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {}
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function createWaffoCheckout(env, order) {
+  const productId =
+    (order.sku === 'pack10' ? env.WAFFO_PRODUCT_PACK10 : env.WAFFO_PRODUCT_SINGLE) || env.WAFFO_PRODUCT_ID || '';
+  if (!productId) return null;
+  const payload = {
+    productId,
+    currency: String(order.currency || 'usd').toUpperCase(), // USD / CNY
+    successUrl: `${order.origin}/?lang=${order.lang}&paid=1&order=${order.orderId}`,
+    metadata: { orderId: order.orderId, sku: order.sku },
+    orderMerchantExternalId: order.orderId,
+    language: order.lang === 'en' ? 'en' : 'zh-Hans',
+    darkMode: true,
+    expiresInSeconds: 3600,
+    // 金额由服务端价目表锁定，避免依赖 Dashboard 里的产品定价
+    priceSnapshot: { amount: (order.amount / 100).toFixed(2), taxIncluded: false, taxCategory: 'digital_goods' },
+  };
+  const email = String(order.email || '').trim().toLowerCase();
+  if (email && email.length <= 64) payload.buyerEmail = email;
+  try {
+    const res = await waffoRequest(env, 'POST', '/v1/actions/checkout/create-session', payload);
+    if (!res.ok) return null;
+    const s = res.data?.checkoutUrl ? res.data : res.data?.data || res.data?.session || {};
+    const checkoutUrl = s.checkoutUrl || s.checkout_url || s.url || '';
+    const sessionId = s.sessionId || s.session_id || s.id || '';
+    if (!checkoutUrl) return null;
+    return { checkoutUrl, sessionId };
+  } catch {
+    return null;
+  }
+}
+
+async function verifyWaffoWebhook(env, rawBody, signatureHeader) {
+  if (!signatureHeader || !env.WAFFO_WEBHOOK_PUBLIC_KEY) return false;
+  let t = '';
+  const v1s = [];
+  for (const part of signatureHeader.split(',')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k === 't') t = v;
+    else if (k === 'v1') v1s.push(v);
+  }
+  if (!t || !v1s.length) return false;
+  const ts = Number(t);
+  // 文档建议容忍 45 分钟：重试会复用原始签名与时间戳
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 45 * 60 * 1000) return false;
+  const key = await crypto.subtle.importKey(
+    'spki',
+    pemToArrayBuffer(env.WAFFO_WEBHOOK_PUBLIC_KEY),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['verify'],
+  );
+  const data = new TextEncoder().encode(`${t}.${rawBody}`);
+  for (const v1 of v1s) {
+    try {
+      if (await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, base64ToBytes(v1), data)) return true;
+    } catch {}
+  }
+  return false;
 }
 
 async function walletCredits(env, did) {
@@ -394,7 +517,15 @@ export default {
       const lang = detectRequestLang(request, url, forcedLang);
       const canonicalPath = forcedLang ? `/${forcedLang}` : '/';
       const seoHead = buildHomeSeoHead(url.origin, lang, canonicalPath);
-      const initRoute = { lang, mode: url.searchParams.get('mode') || '' };
+      const initRoute = {
+        lang,
+        mode: url.searchParams.get('mode') || '',
+        // 供前端语言切换时同步 <title>/描述/OG，避免「UI 英文但 head 仍是中文」
+        seo: {
+          zh: { title: HOME_SEO.zh.title, description: HOME_SEO.zh.description, ogTitle: HOME_SEO.zh.ogTitle, ogDesc: HOME_SEO.zh.ogDesc },
+          en: { title: HOME_SEO.en.title, description: HOME_SEO.en.description, ogTitle: HOME_SEO.en.ogTitle, ogDesc: HOME_SEO.en.ogDesc },
+        },
+      };
       const preload = `<script>window.__INITIAL_ROUTE__=${safeJsonForScript(initRoute)};</script>`;
 
       const rawHtml = await assetRes.text();
@@ -542,6 +673,21 @@ export default {
         await env.DB.prepare('UPDATE orders SET provider_order_id = ?2 WHERE id = ?1')
           .bind(orderId, session.id || '')
           .run();
+      } else if (provider === 'waffo') {
+        const session = await createWaffoCheckout(env, {
+          orderId,
+          sku: body.sku,
+          amount,
+          currency,
+          email,
+          lang,
+          origin: url.origin,
+        });
+        if (!session?.checkoutUrl) return jsonResp({ error: 'checkout_failed' }, 502);
+        checkoutUrl = session.checkoutUrl;
+        await env.DB.prepare('UPDATE orders SET provider_order_id = ?2 WHERE id = ?1')
+          .bind(orderId, session.sessionId || '')
+          .run();
       } else {
         checkoutUrl = `${url.origin}/pay/mock?order=${orderId}`;
       }
@@ -624,6 +770,33 @@ export default {
       if (evt?.type === 'checkout.session.completed' || evt?.type === 'checkout.session.async_payment_succeeded') {
         const orderId = session?.metadata?.order_id || session?.client_reference_id || '';
         if (orderId) await markOrderPaid(env, orderId, session?.id || '');
+      }
+      return jsonResp({ received: true });
+    }
+
+    // Waffo Pancake Webhook：RSA-SHA256 验签 + 幂等入账（事件 order.completed）
+    if (pathname === '/api/webhooks/waffo' && request.method === 'POST') {
+      if (!env.DB || !env.WAFFO_WEBHOOK_PUBLIC_KEY) return jsonResp({ error: 'webhook_not_configured' }, 500);
+      await ensureSchema(env);
+      const raw = await request.text();
+      const ok = await verifyWaffoWebhook(env, raw, request.headers.get('X-Waffo-Signature') || '');
+      if (!ok) return jsonResp({ error: 'invalid_signature' }, 401);
+      let evt;
+      try {
+        evt = JSON.parse(raw);
+      } catch {
+        return jsonResp({ error: 'bad_json' }, 400);
+      }
+      if (env.WAFFO_STORE_ID && evt?.storeId && evt.storeId !== env.WAFFO_STORE_ID) {
+        return jsonResp({ error: 'store_mismatch' }, 403);
+      }
+      if (env.WAFFO_ENV && evt?.mode && evt.mode !== env.WAFFO_ENV) {
+        return jsonResp({ error: 'mode_mismatch' }, 403);
+      }
+      if (evt?.eventType === 'order.completed') {
+        const d = evt.data || {};
+        const orderId = d.orderMetadata?.orderId || d.orderMerchantExternalId || '';
+        if (orderId) await markOrderPaid(env, orderId, d.orderId || evt.eventId || '');
       }
       return jsonResp({ received: true });
     }
