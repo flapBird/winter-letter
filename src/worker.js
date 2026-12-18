@@ -25,6 +25,196 @@ function randomId(len = 8) {
   return out;
 }
 
+// ── 收费点（只保留两个 SKU）：单张精致版解锁 / 节日包 10 张 ──
+const SKUS = {
+  single: {
+    credits: 1,
+    price: { cny: 990, usd: 199 },
+    name: { zh: '精致版贺卡 · 单张解锁', en: 'Premium Card · Single Unlock' },
+  },
+  pack10: {
+    credits: 10,
+    price: { cny: 5900, usd: 1299 },
+    name: { zh: '节日包 · 10 张精致版', en: 'Holiday Pack · 10 Premium Cards' },
+  },
+};
+const FREE_PHOTO_LIMIT = 3;
+const PREMIUM_PHOTO_LIMIT = 12;
+const DEVICE_COOKIE = 'wl_did';
+const DEVICE_MAX_AGE = 31536000; // 1 年
+
+function publicSkus() {
+  return Object.entries(SKUS).map(([id, s]) => ({ id, credits: s.credits, price: s.price }));
+}
+
+function formatMoney(amount, currency) {
+  if (currency === 'usd') return '$' + (amount / 100).toFixed(2);
+  return '¥' + (amount % 100 === 0 ? String(amount / 100) : (amount / 100).toFixed(1));
+}
+
+function getDevice(request) {
+  const raw = request.headers.get('Cookie') || '';
+  const m = raw.match(new RegExp('(?:^|;\\s*)' + DEVICE_COOKIE + '=([a-zA-Z0-9-]{16,64})'));
+  return m ? m[1] : '';
+}
+
+function deviceCookie(did, url) {
+  const secure = url.protocol === 'https:' ? '; Secure' : '';
+  return `${DEVICE_COOKIE}=${did}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DEVICE_MAX_AGE}${secure}`;
+}
+
+function payProvider(env) {
+  if (env.PAY_PROVIDER === 'stripe') return 'stripe';
+  if (env.PAY_PROVIDER === 'mock') return 'mock';
+  return env.STRIPE_SECRET_KEY ? 'stripe' : 'mock';
+}
+
+async function walletCredits(env, did) {
+  if (!did) return 0;
+  const row = await env.DB.prepare(
+    `SELECT (SELECT COALESCE(SUM(credits), 0) FROM credit_grants WHERE device_id = ?1)
+          - (SELECT COUNT(*) FROM card_unlocks WHERE device_id = ?1) AS credits`,
+  )
+    .bind(did)
+    .first();
+  return Math.max(0, Number(row?.credits) || 0);
+}
+
+// 幂等入账：订单从 pending → paid 只生效一次；额度发放以 order_id 为主键去重
+async function markOrderPaid(env, orderId, providerOrderId = '') {
+  if (!orderId) return false;
+  const now = Date.now();
+  const upd = await env.DB.prepare(
+    "UPDATE orders SET status = 'paid', paid_at = ?2, provider_order_id = CASE WHEN ?3 != '' THEN ?3 ELSE provider_order_id END WHERE id = ?1 AND status = 'pending'",
+  )
+    .bind(orderId, now, String(providerOrderId || ''))
+    .run();
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO credit_grants (order_id, device_id, credits, created_at) SELECT id, device_id, credits, ?2 FROM orders WHERE id = ?1 AND status = 'paid'",
+  )
+    .bind(orderId, now)
+    .run();
+  return (upd?.meta?.changes || 0) > 0;
+}
+
+async function createStripeCheckout(env, order) {
+  const params = new URLSearchParams();
+  params.set('mode', 'payment');
+  params.set('success_url', `${order.origin}/?lang=${order.lang}&paid=1&order=${order.orderId}`);
+  params.set('cancel_url', `${order.origin}/?lang=${order.lang}`);
+  params.set('customer_email', order.email);
+  params.set('client_reference_id', order.orderId);
+  params.set('metadata[order_id]', order.orderId);
+  params.set('line_items[0][quantity]', '1');
+  params.set('line_items[0][price_data][currency]', order.currency);
+  params.set('line_items[0][price_data][unit_amount]', String(order.amount));
+  params.set('line_items[0][price_data][product_data][name]', SKUS[order.sku].name[order.lang] || SKUS[order.sku].name.en);
+  try {
+    const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: params.toString(),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function verifyStripeSignature(payload, header, secret) {
+  if (!header || !secret) return false;
+  let timestamp = '';
+  const signatures = [];
+  for (const part of header.split(',')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k === 't') timestamp = v;
+    else if (k === 'v1') signatures.push(v);
+  }
+  if (!timestamp || !signatures.length) return false;
+  // 容忍 5 分钟时钟偏差，防重放
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${timestamp}.${payload}`));
+  const hex = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return signatures.some((v1) => {
+    if (v1.length !== hex.length) return false;
+    let diff = 0;
+    for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+    return diff === 0;
+  });
+}
+
+function mockCheckoutHtml(order) {
+  const en = order.lang === 'en';
+  const sku = SKUS[order.sku] || SKUS.single;
+  const price = formatMoney(order.amount, order.currency);
+  const esc = (s) =>
+    String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const title = en ? 'Mock Checkout · Winter Card' : '模拟收银台 · 冬日贺卡';
+  const cancelHref = `/?lang=${order.lang}`;
+  return `<!DOCTYPE html>
+<html lang="${en ? 'en' : 'zh-CN'}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>${title}</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; box-sizing: border-box;
+    background: radial-gradient(circle at 50% 20%, #173042, #071018 70%); color: #eef1eb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .pay-card { width: min(100%, 420px); background: rgba(16, 30, 42, 0.96); border: 1px solid rgba(230, 199, 140, 0.36);
+    border-radius: 22px; padding: 22px; box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55); }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; letter-spacing: 0.08em;
+    color: #f5d9a8; background: rgba(230, 199, 140, 0.14); border: 1px solid rgba(230, 199, 140, 0.4); margin-bottom: 12px; }
+  h1 { margin: 0 0 4px; font-size: 19px; color: #e6c78c; letter-spacing: 0.04em; }
+  p.sub { margin: 0 0 16px; font-size: 12.5px; color: #9fb0b4; line-height: 1.6; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; }
+  .row span:first-child { color: #9fb0b4; }
+  .row.total { font-size: 15px; font-weight: 700; color: #e6c78c; }
+  .actions { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+  button, a.btn { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; border: 0; }
+  button.pay { background: linear-gradient(135deg, #f0d6a2, #c99a55); color: #23150c; }
+  a.btn { border: 1px solid rgba(230, 199, 140, 0.4); color: #d9e2e2; background: transparent; }
+  .fine { margin: 14px 0 0; font-size: 11px; color: #7f9196; line-height: 1.6; text-align: center; }
+</style>
+</head>
+<body>
+  <main class="pay-card">
+    <span class="tag">${en ? 'TEST MODE · NO REAL CHARGE' : '测试模式 · 不会真实扣款'}</span>
+    <h1>${en ? 'Confirm your order' : '确认支付订单'}</h1>
+    <p class="sub">${en ? 'This is the built-in mock checkout used when no payment provider is configured.' : '当前未配置真实支付通道，使用内置模拟收银台完成流程测试。'}</p>
+    <div class="row"><span>${en ? 'Item' : '商品'}</span><strong>${esc(sku.name[order.lang] || sku.name.zh)}</strong></div>
+    <div class="row"><span>${en ? 'Premium unlocks' : '精致额度'}</span><strong>× ${sku.credits}</strong></div>
+    <div class="row"><span>${en ? 'Receipt email' : '收据邮箱'}</span><strong>${esc(order.email)}</strong></div>
+    <div class="row total"><span>${en ? 'Total' : '合计'}</span><span>${price}</span></div>
+    <form class="actions" method="POST" action="/api/pay/mock/confirm">
+      <input type="hidden" name="order" value="${esc(order.id)}" />
+      <button type="submit" class="pay">${en ? 'Pay ' + price + ' (mock)' : '模拟支付 ' + price}</button>
+      <a class="btn" href="${cancelHref}">${en ? 'Cancel' : '取消支付'}</a>
+    </form>
+    <p class="fine">${en ? 'Order ' + esc(order.id) + ' · After payment you will return to Winter Card automatically.' : '订单 ' + esc(order.id) + ' · 支付完成后自动跳回冬日贺卡。'}</p>
+  </main>
+</body>
+</html>`;
+}
+
 async function ensureSchema(env) {
   if (schemaInitialized || !env.DB) return;
   await env.DB.batch([
@@ -37,6 +227,8 @@ async function ensureSchema(env) {
         recipient TEXT NOT NULL DEFAULT '',
         payload_json TEXT NOT NULL,
         views INTEGER NOT NULL DEFAULT 0,
+        premium INTEGER NOT NULL DEFAULT 0,
+        owner_did TEXT NOT NULL DEFAULT '',
         created_at INTEGER NOT NULL
       )`,
     ),
@@ -48,7 +240,51 @@ async function ensureSchema(env) {
         created_at INTEGER NOT NULL
       )`,
     ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS orders (
+        id TEXT PRIMARY KEY,
+        provider TEXT NOT NULL DEFAULT 'mock',
+        provider_order_id TEXT NOT NULL DEFAULT '',
+        device_id TEXT NOT NULL,
+        email TEXT NOT NULL DEFAULT '',
+        sku TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'usd',
+        credits INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        lang TEXT NOT NULL DEFAULT 'zh',
+        created_at INTEGER NOT NULL,
+        paid_at INTEGER
+      )`,
+    ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS credit_grants (
+        order_id TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        credits INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+    ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS card_unlocks (
+        card_id TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      )`,
+    ),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_credit_grants_did ON credit_grants (device_id)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_card_unlocks_did ON card_unlocks (device_id)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_orders_did ON orders (device_id, created_at)'),
   ]);
+  // 兼容已存在的旧库：补列（列已存在时 D1 会抛错，直接忽略）
+  for (const sql of [
+    'ALTER TABLE cards ADD COLUMN premium INTEGER NOT NULL DEFAULT 0',
+    "ALTER TABLE cards ADD COLUMN owner_did TEXT NOT NULL DEFAULT ''",
+  ]) {
+    try {
+      await env.DB.prepare(sql).run();
+    } catch {}
+  }
   schemaInitialized = true;
 }
 
@@ -88,7 +324,7 @@ function detectRequestLang(request, url, forcedLang = '') {
 async function loadCard(env, cardId, incrementView = false) {
   if (!env.DB) return null;
   await ensureSchema(env);
-  const row = await env.DB.prepare('SELECT id, payload_json, views FROM cards WHERE id = ?1')
+  const row = await env.DB.prepare('SELECT id, payload_json, views, premium FROM cards WHERE id = ?1')
     .bind(cardId)
     .first();
   if (!row) return null;
@@ -103,7 +339,7 @@ async function loadCard(env, cardId, incrementView = false) {
   } catch {
     return null;
   }
-  return { id: row.id, views: (row.views || 0) + (incrementView ? 1 : 0), data };
+  return { id: row.id, views: (row.views || 0) + (incrementView ? 1 : 0), premium: !!row.premium, data };
 }
 
 export default {
@@ -241,6 +477,157 @@ export default {
       return resp;
     }
 
+    // ── 4.5 精致版付费：钱包 / 订单 / 模拟收银台 / Stripe Webhook ──
+
+    // 读取当前匿名设备的精致额度（首次访问下发 HttpOnly 设备 Cookie）
+    if (pathname === '/api/wallet' && request.method === 'GET') {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      await ensureSchema(env);
+      let did = getDevice(request);
+      const freshDid = did ? '' : crypto.randomUUID();
+      if (!did) did = freshDid;
+      const credits = await walletCredits(env, did);
+      const emailRow = await env.DB.prepare(
+        'SELECT email FROM orders WHERE device_id = ?1 ORDER BY created_at DESC LIMIT 1',
+      )
+        .bind(did)
+        .first();
+      const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
+      return jsonResp({ credits, email: emailRow?.email || '', skus: publicSkus() }, 200, headers);
+    }
+
+    // 创建订单：返回收银台地址（mock 走内置测试页；配置 STRIPE_SECRET_KEY 后走 Stripe Checkout）
+    if (pathname === '/api/orders' && request.method === 'POST') {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      await ensureSchema(env);
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResp({ error: 'Invalid JSON' }, 400);
+      }
+      const sku = SKUS[body.sku];
+      if (!sku) return jsonResp({ error: 'unknown_sku' }, 400);
+      const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonResp({ error: 'invalid_email' }, 400);
+      const lang = body.lang === 'en' ? 'en' : 'zh';
+      const currency = lang === 'en' ? 'usd' : 'cny';
+      const amount = sku.price[currency];
+      let did = getDevice(request);
+      const freshDid = did ? '' : crypto.randomUUID();
+      if (!did) did = freshDid;
+
+      const orderId = 'ord_' + randomId(12);
+      const now = Date.now();
+      const provider = payProvider(env);
+      await env.DB.prepare(
+        'INSERT INTO orders (id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)',
+      )
+        .bind(orderId, provider, '', did, email, body.sku, amount, currency, sku.credits, 'pending', lang, now)
+        .run();
+
+      let checkoutUrl = '';
+      if (provider === 'stripe') {
+        const session = await createStripeCheckout(env, {
+          orderId,
+          sku: body.sku,
+          amount,
+          currency,
+          email,
+          lang,
+          origin: url.origin,
+        });
+        if (!session?.url) return jsonResp({ error: 'checkout_failed' }, 502);
+        checkoutUrl = session.url;
+        await env.DB.prepare('UPDATE orders SET provider_order_id = ?2 WHERE id = ?1')
+          .bind(orderId, session.id || '')
+          .run();
+      } else {
+        checkoutUrl = `${url.origin}/pay/mock?order=${orderId}`;
+      }
+
+      const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
+      return jsonResp({ orderId, checkoutUrl, credits: sku.credits, amount, currency }, 201, headers);
+    }
+
+    // 查询订单状态（仅限下单设备）
+    const orderMatch = pathname.match(/^\/api\/orders\/([a-z0-9_]{6,40})$/i);
+    if (orderMatch && request.method === 'GET') {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      await ensureSchema(env);
+      const did = getDevice(request);
+      const row = await env.DB.prepare(
+        'SELECT id, device_id, sku, amount, currency, credits, status, email, lang FROM orders WHERE id = ?1',
+      )
+        .bind(orderMatch[1])
+        .first();
+      if (!row || !did || row.device_id !== did) return jsonResp({ error: 'order_not_found' }, 404);
+      return jsonResp({
+        id: row.id,
+        sku: row.sku,
+        credits: row.credits,
+        amount: row.amount,
+        currency: row.currency,
+        status: row.status,
+      });
+    }
+
+    // 内置模拟收银台（未配置真实支付商时用于本地/测试闭环，不产生真实扣款）
+    if (pathname === '/pay/mock' && request.method === 'GET') {
+      if (!env.DB) return new Response('D1 database binding DB is missing', { status: 500 });
+      await ensureSchema(env);
+      const orderId = url.searchParams.get('order') || '';
+      const row = await env.DB.prepare(
+        'SELECT id, provider, device_id, email, sku, amount, currency, credits, status, lang FROM orders WHERE id = ?1',
+      )
+        .bind(orderId)
+        .first();
+      if (!row || row.provider !== 'mock') return new Response('Order not found', { status: 404 });
+      if (row.status === 'paid') {
+        return Response.redirect(`${url.origin}/?lang=${row.lang}&paid=1&order=${encodeURIComponent(row.id)}`, 303);
+      }
+      return new Response(mockCheckoutHtml(row), {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+
+    // 模拟支付成功（仅 mock 订单可用；幂等入账）
+    if (pathname === '/api/pay/mock/confirm' && request.method === 'POST') {
+      if (!env.DB) return new Response('D1 database binding DB is missing', { status: 500 });
+      await ensureSchema(env);
+      const params = new URLSearchParams(await request.text());
+      const orderId = params.get('order') || '';
+      const row = await env.DB.prepare('SELECT id, provider, lang FROM orders WHERE id = ?1').bind(orderId).first();
+      if (!row || row.provider !== 'mock') return new Response('Order not found', { status: 404 });
+      await markOrderPaid(env, orderId);
+      return Response.redirect(
+        `${url.origin}/?lang=${row.lang === 'en' ? 'en' : 'zh'}&paid=1&order=${encodeURIComponent(orderId)}`,
+        303,
+      );
+    }
+
+    // Stripe Webhook：验签后幂等入账（需配置 STRIPE_WEBHOOK_SECRET）
+    if (pathname === '/api/webhooks/stripe' && request.method === 'POST') {
+      if (!env.DB || !env.STRIPE_WEBHOOK_SECRET) return jsonResp({ error: 'webhook_not_configured' }, 500);
+      await ensureSchema(env);
+      const raw = await request.text();
+      const ok = await verifyStripeSignature(raw, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET);
+      if (!ok) return jsonResp({ error: 'invalid_signature' }, 400);
+      let evt;
+      try {
+        evt = JSON.parse(raw);
+      } catch {
+        return jsonResp({ error: 'bad_json' }, 400);
+      }
+      const session = evt?.data?.object || {};
+      if (evt?.type === 'checkout.session.completed' || evt?.type === 'checkout.session.async_payment_succeeded') {
+        const orderId = session?.metadata?.order_id || session?.client_reference_id || '';
+        if (orderId) await markOrderPaid(env, orderId, session?.id || '');
+      }
+      return jsonResp({ received: true });
+    }
+
     // ── 5. 创建并封存一张专属贺卡 (POST /api/cards) ──
     if (pathname === '/api/cards' && request.method === 'POST') {
       if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
@@ -262,21 +649,71 @@ export default {
         lt: String(body.lt || '').slice(0, 1200),
         ph: Array.isArray(body.ph)
           ? body.ph
-              .slice(0, 20)
+              .slice(0, PREMIUM_PHOTO_LIMIT)
               .filter((p) => p && typeof p.url === 'string' && p.url.startsWith('/media/'))
               .map((p) => ({ url: p.url.slice(0, 96), caption: String(p.caption || '').slice(0, 60) }))
           : [],
       };
 
+      // 精致版素材判定（服务端强制校验，不信任前端）：非经典主题 或 照片超过 3 张
+      const needsPremium = clean.th > 0 || clean.ph.length > FREE_PHOTO_LIMIT;
+      let did = getDevice(request);
+      const freshDid = did ? '' : crypto.randomUUID();
+      if (!did) did = freshDid;
       const id = randomId(8);
       const now = Date.now();
-      await env.DB.prepare(
-        'INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7)',
-      )
-        .bind(id, 'gift', clean.l, clean.f, clean.t, JSON.stringify(clean), now)
-        .run();
+      let premium = false;
+      let cardInserted = false;
 
-      return jsonResp({ id, shareUrl: `${url.origin}/c/${id}` }, 201);
+      if (needsPremium) {
+        // 同一张已付费贺卡在本次会话内反复修改文案重发，不重复扣额度（仅当主题与照片等精致素材未变时才复用）
+        const reuseId = typeof body.reuse === 'string' && /^[a-z0-9]{4,24}$/i.test(body.reuse) ? body.reuse : '';
+        if (reuseId) {
+          const prev = await env.DB.prepare('SELECT id, owner_did, premium, payload_json FROM cards WHERE id = ?1')
+            .bind(reuseId)
+            .first();
+          if (prev && prev.premium && prev.owner_did && prev.owner_did === did) {
+            try {
+              const prevPayload = JSON.parse(prev.payload_json || '{}');
+              const prevPhotos = JSON.stringify((prevPayload.ph || []).map((p) => p && p.url));
+              const nextPhotos = JSON.stringify(clean.ph.map((p) => p.url));
+              if (prevPayload.th === clean.th && prevPhotos === nextPhotos) premium = true;
+            } catch {}
+          }
+        }
+        if (!premium) {
+          // 先落卡再原子扣额度；额度不足则回滚并返回 402 让前端弹付费墙
+          await env.DB.prepare(
+            'INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, premium, owner_did, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8, ?9)',
+          )
+            .bind(id, 'gift', clean.l, clean.f, clean.t, JSON.stringify(clean), 1, did, now)
+            .run();
+          cardInserted = true;
+          const unlock = await env.DB.prepare(
+            'INSERT OR IGNORE INTO card_unlocks (card_id, device_id, created_at) SELECT ?1, ?2, ?3 WHERE (SELECT COALESCE(SUM(credits), 0) FROM credit_grants WHERE device_id = ?2) > (SELECT COUNT(*) FROM card_unlocks WHERE device_id = ?2)',
+          )
+            .bind(id, did, now)
+            .run();
+          if (!(unlock?.meta?.changes > 0)) {
+            await env.DB.prepare('DELETE FROM cards WHERE id = ?1').bind(id).run().catch(() => {});
+            const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
+            return jsonResp({ error: 'premium_required', code: 'no_credits' }, 402, headers);
+          }
+          premium = true;
+        }
+      }
+
+      if (!cardInserted) {
+        await env.DB.prepare(
+          'INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, premium, owner_did, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8, ?9)',
+        )
+          .bind(id, 'gift', clean.l, clean.f, clean.t, JSON.stringify(clean), premium ? 1 : 0, did, now)
+          .run();
+      }
+
+      const credits = await walletCredits(env, did);
+      const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
+      return jsonResp({ id, shareUrl: `${url.origin}/c/${id}`, premium, credits }, 201, headers);
     }
 
     // ── 6. 查询贺卡详情 (GET /api/cards/:id) ──

@@ -9,7 +9,7 @@ binding = "ASSETS"
 # 关闭静态资源层的自动尾斜杠/index 重定向（默认 auto-trailing-slash 会把 /index.html 307 跳回 /，
 # 而 run_worker_first 让 Worker 对 / 又去取 /index.html，形成无限重定向 ERR_TOO_MANY_REDIRECTS）
 html_handling = "none"
-run_worker_first = ["/", "/en", "/zh", "/zh/*", "/c/*", "/api/*", "/media/*", "/sitemap.xml", "/robots.txt", "/3d-christmas-card", "/deco-my-tree-alternative", "/digital-gift-card-wrapper", "/online-christmas-tree"]
+run_worker_first = ["/", "/en", "/zh", "/zh/*", "/c/*", "/api/*", "/media/*", "/pay/*", "/sitemap.xml", "/robots.txt", "/3d-christmas-card", "/deco-my-tree-alternative", "/digital-gift-card-wrapper", "/online-christmas-tree"]
 
 # Cloudflare D1 数据库绑定：
 # - 本地开发时保留下方全 0 占位 UUID 即可直接运行 `npx wrangler dev`（无需先建远程库！）
@@ -23,3 +23,13 @@ database_id = "3d539dd4-0637-4d9e-8bf0-4dabc88ccd75"
 # [[r2_buckets]]
 # binding = "BUCKET"
 # bucket_name = "winter-letter-media"
+
+# ── 精致版付费（单张解锁 / 节日包 10 张）──
+# 不配置任何密钥时自动使用内置模拟收银台（/pay/mock，仅用于本地测试，不会真实扣款）。
+# 正式收款：接入 Stripe Checkout（或用 Cloudflare 控制台 Variables / Secrets 配置以下变量）
+#   npx wrangler secret put STRIPE_SECRET_KEY        # Stripe 密钥（sk_live_... / sk_test_...）
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET    # Stripe Webhook 签名密钥（whsec_...）
+#   Webhook 地址填：https://你的域名/api/webhooks/stripe ，监听事件 checkout.session.completed
+# 也可以用 [vars] 强制指定 PAY_PROVIDER = "mock" / "stripe"（默认按是否配置了 STRIPE_SECRET_KEY 自动判断）
+# [vars]
+# PAY_PROVIDER = "stripe"

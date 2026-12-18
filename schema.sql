@@ -1,4 +1,4 @@
--- Cloudflare D1 初始化建表脚本
+-- Cloudflare D1 初始化建表脚本（全新库可直接执行；旧库首次访问时 Worker 会自动 CREATE + ALTER 补列）
 -- 本地测试：npx wrangler d1 execute winter-letter-db --local --file=./schema.sql
 -- 线上正式：npx wrangler d1 execute winter-letter-db --remote --file=./schema.sql
 
@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS cards (
   recipient TEXT NOT NULL DEFAULT '',
   payload_json TEXT NOT NULL,
   views INTEGER NOT NULL DEFAULT 0,
+  premium INTEGER NOT NULL DEFAULT 0,      -- 1 = 精致版贺卡（收礼页去角标）
+  owner_did TEXT NOT NULL DEFAULT '',      -- 发卡设备的匿名 ID（用于同一张卡重发不重复扣额度）
   created_at INTEGER NOT NULL
 );
 
@@ -20,3 +22,39 @@ CREATE TABLE IF NOT EXISTS media (
   data BLOB NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+-- 精致版订单（single = 单张解锁，pack10 = 节日包 10 张）
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL DEFAULT 'mock',        -- mock | stripe
+  provider_order_id TEXT NOT NULL DEFAULT '',   -- Stripe Checkout Session ID
+  device_id TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',               -- 收据 / 找回凭证
+  sku TEXT NOT NULL,
+  amount INTEGER NOT NULL,                      -- 最小货币单位：usd 分 / cny 分
+  currency TEXT NOT NULL DEFAULT 'usd',
+  credits INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',       -- pending | paid
+  lang TEXT NOT NULL DEFAULT 'zh',
+  created_at INTEGER NOT NULL,
+  paid_at INTEGER
+);
+
+-- 已到账的精致额度（以 order_id 为主键幂等发放）
+CREATE TABLE IF NOT EXISTS credit_grants (
+  order_id TEXT PRIMARY KEY,
+  device_id TEXT NOT NULL,
+  credits INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+-- 已消耗的精致额度（每张精致版贺卡消耗 1 次，以 card_id 为主键）
+CREATE TABLE IF NOT EXISTS card_unlocks (
+  card_id TEXT PRIMARY KEY,
+  device_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_credit_grants_did ON credit_grants (device_id);
+CREATE INDEX IF NOT EXISTS idx_card_unlocks_did ON card_unlocks (device_id);
+CREATE INDEX IF NOT EXISTS idx_orders_did ON orders (device_id, created_at);

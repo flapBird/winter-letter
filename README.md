@@ -55,3 +55,42 @@ npx wrangler deploy
 - **可滚动首页（制卡人视角）**：首屏保留可点击的 3D 烫金贺卡，下滑依次为「三步玩法」「玩法亮点」「双向互寄闭环」「适用场景」「专题指南」「我制作的贺卡」「常见问题」「底部 CTA + 页脚」；真实收礼短链 `/c/:id`、开卡后、打开抽屉/弹窗时自动让位，保持纯净收礼页。
 - **移动端**：单列步骤/FAQ、两列亮点/场景、吸顶窄导航（滚过首屏后隐藏视角切换）、无横向溢出；`375×667` 等矮屏自动收起首屏描述。
 - **增长细节**：分享弹窗新增「系统分享 / WhatsApp / Telegram / 邮件 / 短信」快捷分享；封存成功的贺卡会记入浏览器本地「我制作的贺卡」，丢链接可找回；收礼人一键回赠自动预填收件人与署名；首页 FAQ 同步输出 `FAQPage` JSON-LD。
+
+---
+
+## 五、精致版付费（单张解锁 + 节日包 10 张）
+
+只保留两个收费点，全部围绕「精致版素材」：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。
+
+| SKU | 内容 | 中文价 | 英文价 |
+| :--- | :--- | :--- | :--- |
+| `single` | 1 次精致版解锁（解锁当前这 1 张贺卡） | ¥9.9 | $1.99 |
+| `pack10` | 10 次精致版解锁（节日包） | ¥59 | $12.99 |
+
+**免费 vs 精致版**
+
+| 能力 | 免费版 | 精致版（消耗 1 次额度） |
+| :--- | :--- | :--- |
+| 主题 | 经典红绿金 | 全部 4 套（冰雪蓝银 / 粉金梦幻 / 极光流金） |
+| 照片 | 最多发布 3 张 | 最多 12 张 |
+| 收礼页角标 | 底部显示「用 冬日贺卡 制作 · 我也做一张」 | 自动去掉 |
+| 同一张卡改文案重发 | — | 素材（主题 + 照片）不变时不重复扣额度 |
+
+**实现要点**
+
+- **匿名身份**：`GET /api/wallet` 首次访问时下发 `wl_did` Cookie（`HttpOnly; SameSite=Lax; Secure; Max-Age=1 年`），额度记在服务端 D1 账本里，不在 localStorage。
+- **账本**：`credit_grants`（订单幂等发放）+ `card_unlocks`（每张精致卡消耗 1 次，以 `card_id` 为主键）；余额 = 已发放 − 已消耗，扣减用单条 `INSERT … SELECT … WHERE 余额 > 已用` 原子完成。
+- **发布校验**：`POST /api/cards` 服务端强制判断 `th > 0 || ph.length > 3`，额度不足返回 `402 { error: 'premium_required' }`，前端弹付费墙；同一张卡带 `reuse` 且主题与照片未变时免扣。
+- **支付**：`POST /api/orders` 创建订单并返回收银台地址；**未配置密钥时自动走内置模拟收银台 `/pay/mock`（测试用，不真实扣款）**；配置 `STRIPE_SECRET_KEY` 后自动走 Stripe Checkout，`POST /api/webhooks/stripe` 验签后幂等入账。
+- **回跳闭环**：支付前前端把待发布贺卡（含已上传照片 URL）存进 `localStorage`，回跳 `/?paid=1&order=...` 后轮询订单 → 刷新额度 → 自动完成封存并弹出分享弹窗。
+- **跨设备找回**：下单必填收据邮箱（存在 `orders.email`），钱包接口回传最近一次邮箱，为后续「邮箱魔法链接找回额度」预留了凭证。
+
+**上线收款（Stripe 示例）**
+
+```bash
+npx wrangler secret put STRIPE_SECRET_KEY      # sk_live_... / sk_test_...
+npx wrangler secret put STRIPE_WEBHOOK_SECRET  # whsec_...
+# Stripe 后台 Webhook 填 https://你的域名/api/webhooks/stripe，监听 checkout.session.completed
+```
+
+> 注意：不配置任何支付密钥时，任何人访问 `/pay/mock` 都能免费「模拟支付成功」，**正式上线前务必配置真实支付通道**（或在 Cloudflare 后台用 `PAY_PROVIDER` 变量显式指定）。本地 `npm run dev` 下订单与额度保存在 `.local-db/db.json`。

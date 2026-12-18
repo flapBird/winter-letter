@@ -3231,6 +3231,210 @@
           font-size: 10.5px;
         }
       }
+
+      /* ── 精致版付费：付费墙、主题精致标记、抽屉额度条、收礼页品牌角标 ── */
+      .swatch.premium::before {
+        content: '✦';
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        font-size: 8px;
+        line-height: 1;
+        color: var(--gold);
+        text-shadow: 0 0 6px rgba(230, 199, 140, 0.8);
+        pointer-events: none;
+      }
+      .studio-theme-btn .theme-star {
+        color: var(--gold);
+        font-size: 9px;
+        font-style: normal;
+        margin-left: 2px;
+      }
+      .studio-credit-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 2px 0 0;
+        padding: 8px 11px;
+        border-radius: 12px;
+        border: 1px dashed rgba(230, 199, 140, 0.36);
+        background: rgba(230, 199, 140, 0.07);
+        font-size: 11px;
+        line-height: 1.45;
+        color: #d9c7a3;
+        text-align: left;
+      }
+      .studio-credit-line button {
+        flex: none;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(230, 199, 140, 0.5);
+        color: var(--gold);
+        font-size: 11px;
+        font-weight: 600;
+        background: transparent;
+        cursor: pointer;
+      }
+      .paywall-card {
+        text-align: left;
+      }
+      .paywall-reason {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: #e7ece8;
+      }
+      .paywall-perks {
+        margin: 0 0 12px;
+        padding: 10px 12px 10px 26px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 11.5px;
+        line-height: 1.75;
+        color: #c9d4d3;
+      }
+      .paywall-perks li::marker {
+        color: var(--gold);
+      }
+      .paywall-credit-box {
+        margin-bottom: 4px;
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: rgba(110, 231, 183, 0.08);
+        border: 1px solid rgba(110, 231, 183, 0.35);
+        text-align: center;
+      }
+      .paywall-credit-box p {
+        margin: 0 0 8px;
+        font-size: 12.5px;
+        color: #a7f3d0;
+        line-height: 1.5;
+      }
+      .paywall-credit-box button {
+        width: 100%;
+      }
+      .paywall-or {
+        margin: 12px 0 8px;
+        font-size: 11px;
+        color: var(--muted);
+        text-align: center;
+        letter-spacing: 0.04em;
+      }
+      .paywall-plans {
+        display: grid;
+        gap: 9px;
+      }
+      .paywall-plan {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 10px;
+        align-items: center;
+        padding: 11px 13px;
+        border-radius: 14px;
+        border: 1px solid rgba(230, 199, 140, 0.28);
+        background: rgba(255, 255, 255, 0.03);
+        color: #eef1eb;
+        text-align: left;
+        cursor: pointer;
+      }
+      .paywall-plan:hover {
+        border-color: var(--gold);
+        background: rgba(230, 199, 140, 0.08);
+      }
+      .paywall-plan.featured {
+        border-color: rgba(230, 199, 140, 0.62);
+        background: linear-gradient(135deg, rgba(230, 199, 140, 0.14), rgba(255, 255, 255, 0.02));
+      }
+      .paywall-plan[disabled] {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .paywall-plan .pp-name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .paywall-plan .pp-price {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--gold);
+        justify-self: end;
+      }
+      .paywall-plan .pp-sub {
+        grid-column: 1 / -1;
+        font-size: 11px;
+        color: #9fb0b4;
+        line-height: 1.45;
+      }
+      .paywall-plan .pp-badge {
+        position: absolute;
+        top: -8px;
+        right: 12px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #2a1a0d;
+        background: linear-gradient(135deg, #f0d6a2, #c99a55);
+      }
+      .paywall-email-label {
+        display: block;
+        margin: 12px 0 5px;
+        font-size: 11.5px;
+        color: #c9d4d3;
+      }
+      .paywall-fine {
+        margin: 7px 0 0;
+        font-size: 10.5px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .paywall-msg {
+        margin: 8px 0 0;
+        font-size: 11.5px;
+        color: #fca5a5;
+        text-align: center;
+      }
+      .card-brand-badge {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 2px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: rgba(9, 20, 30, 0.62);
+        border: 1px solid rgba(230, 199, 140, 0.3);
+        color: #e8d5ae;
+        font-size: 10.5px;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition: border-color 0.2s ease, color 0.2s ease;
+      }
+      .card-brand-badge .icon {
+        width: 11px;
+        height: 11px;
+        color: var(--gold);
+      }
+      .card-brand-badge:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      @media (max-width: 900px) {
+        .card-brand-badge {
+          grid-row: 3;
+          font-size: 10px;
+          padding: 3px 9px;
+        }
+      }
     </style>
     <script type="importmap">
       {
@@ -3558,10 +3762,10 @@
               <p id="homeFaqSub">关于定制、收礼和隐私，你可能想知道的都在这里。</p>
             </div>
             <div class="faq-list" id="homeFaqList">
-              <details class="faq-item"><summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；手机和电脑浏览器都能直接打开。</p></details>
+              <details class="faq-item"><summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁或买节日包。</p></details>
               <details class="faq-item"><summary>收礼人需要登录才能看吗？</summary><p>不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。</p></details>
               <details class="faq-item"><summary>照片和祝福语会公开吗？</summary><p>不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。</p></details>
-              <details class="faq-item"><summary>可以放几张照片？不放照片可以吗？</summary><p>最多 12 张，上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。</p></details>
+              <details class="faq-item"><summary>可以放几张照片？不放照片可以吗？</summary><p>免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。</p></details>
               <details class="faq-item"><summary>对方打不开链接怎么办？</summary><p>先把贺卡封存生成短链；如果对方在微信里打不开，复制链接到浏览器打开即可。也可以保存 9:16 扫码海报，让对方扫码直达。</p></details>
               <details class="faq-item"><summary>收礼人可以回赠吗？</summary><p>可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。</p></details>
             </div>
@@ -3655,6 +3859,11 @@
         <nav class="dock" id="effectDock" aria-label="圣诞树特效" hidden>
           <div class="effects" id="effects"></div>
         </nav>
+        <!-- 免费版收礼页底部的品牌角标（精致版自动隐藏） -->
+        <a class="card-brand-badge" id="cardBrandBadge" href="/" target="_blank" rel="noopener" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
+          <span id="cardBrandBadgeText">用 冬日贺卡 制作 · 我也做一张</span>
+        </a>
       </div>
       <aside class="guide" id="guide" aria-labelledby="guideTitle" hidden>
         <div class="guide-title" id="guideTitle">
@@ -3772,7 +3981,7 @@
                 </button>
               </div>
               <p class="modal-tip" id="studioPhotoTip" style="text-align:left;margin-top:6px">
-                可选：一次多选 3～12 张照片，封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。
+                可选：一次多选 3～12 张照片（免费版最多发布 3 张，精致版 12 张），封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。
               </p>
             </div>
             <details class="studio-details" id="photoCaptionDetails">
@@ -3804,6 +4013,10 @@
               <p class="modal-tip" id="lblLetterTplHint" style="text-align:left;margin-top:5px">不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。</p>
             </div>
           </details>
+          <div class="studio-credit-line" id="studioCreditLine">
+            <span id="studioCreditText">精致版：4 套主题 · 12 张照片 · 去角标</span>
+            <button type="button" id="studioCreditBuyBtn">购买</button>
+          </div>
         </div>
         <div class="drawer-foot">
           <button type="button" class="secondary" id="previewRecipientBtn">👁️ 看收礼效果</button>
@@ -3915,6 +4128,40 @@
           <div class="modal-actions" style="margin-top:14px">
             <button type="button" class="primary" id="guidesStartStudioBtn" style="width:100%">✨ 立即免费定制我的 3D 贺卡</button>
           </div>
+        </div>
+      </div>
+
+      <!-- 6. 精致版付费墙：单张解锁 / 节日包 10 张（免登录，额度按本机匿名身份记录，邮箱用于收据与找回） -->
+      <div id="paywallModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
+        <div class="modal-card paywall-card">
+          <div class="modal-head">
+            <h2 id="paywallTitle">✦ 解锁精致版贺卡</h2>
+            <button type="button" class="modal-close" id="closePaywallModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+          </div>
+          <p class="paywall-reason" id="paywallReason"></p>
+          <ul class="paywall-perks" id="paywallPerks"></ul>
+          <div class="paywall-credit-box" id="paywallCreditBox" hidden>
+            <p id="paywallCreditText"></p>
+            <button type="button" class="primary" id="paywallUseCreditBtn"></button>
+          </div>
+          <div class="paywall-or" id="paywallOr" hidden></div>
+          <div class="paywall-plans" id="paywallPlans">
+            <button type="button" class="paywall-plan" id="paywallPlanSingle" data-sku="single">
+              <span class="pp-name" id="ppSingleName"></span>
+              <span class="pp-price" id="ppSinglePrice"></span>
+              <span class="pp-sub" id="ppSingleSub"></span>
+            </button>
+            <button type="button" class="paywall-plan featured" id="paywallPlanPack" data-sku="pack10">
+              <span class="pp-badge" id="ppPackBadge"></span>
+              <span class="pp-name" id="ppPackName"></span>
+              <span class="pp-price" id="ppPackPrice"></span>
+              <span class="pp-sub" id="ppPackSub"></span>
+            </button>
+          </div>
+          <label class="paywall-email-label" for="paywallEmail" id="paywallEmailLabel"></label>
+          <input type="email" class="pro-input" id="paywallEmail" inputmode="email" autocomplete="email" maxlength="120" />
+          <p class="paywall-fine" id="paywallFine"></p>
+          <p class="paywall-msg" id="paywallMsg" hidden></p>
         </div>
       </div>
     </div>
@@ -10706,6 +10953,10 @@
       }
       const fxButtons = [...document.querySelectorAll('[data-effect]')],
         swatches = [...document.querySelectorAll('[data-theme]')];
+      // 主题 1–3 属于精致版素材：仅作角标提示，编辑时可自由预览，封存生成链接时再校验
+      swatches.forEach((b, i) => {
+        if (i > 0) b.classList.add('premium');
+      });
       let noteTimer = 0,
         feedbackTimer = 0;
       function notify(s, ms = 3800) {
@@ -11185,12 +11436,15 @@
           } else {
             notify('正在本机处理照片…', 60000);
             const receivingAlbum = world.album;
-            const { added, skipped, failed } = await receivingAlbum.addFiles(files);
+            const room = Math.max(0, 12 - (receivingAlbum.customCount || 0));
+            const picked = files.slice(0, room);
+            const overLimit = files.length - picked.length;
+            const { added, skipped, failed } = await receivingAlbum.addFiles(picked);
             if (receivingAlbum !== world.album && world.album.importLocal)
               world.album.importLocal(receivingAlbum.exportLocal());
             if (added) correctedSamples.clear();
             const parts = [added ? '已添加 ' + added + ' 张照片' : '没有添加新照片'];
-            if (skipped) parts.push('最多容纳 60 张，已略过 ' + skipped + ' 张');
+            if (skipped + overLimit) parts.push('最多 12 张照片，已略过 ' + (skipped + overLimit) + ' 张');
             if (failed) parts.push(failed + ' 个文件无法读取');
             notify(parts.join('。') + '。');
           }
@@ -12048,7 +12302,7 @@
             pickTheme: '🎨 选择圣诞树与封面配色',
             uploadBtn: '从相册选照片挂上树',
             resetBtn: '恢复默认插画',
-            photoTip: '可选：一次多选 3～12 张照片，封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。',
+            photoTip: '可选：一次多选 3～12 张照片（免费版最多发布 3 张，精致版 12 张），封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。',
             captionList: '给每张照片写一句手写配文（可选）',
             letter: '💌 附一封火漆长信（可选）',
             letterHint: '不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。',
@@ -12125,10 +12379,10 @@
             faqTitle: '常见问题',
             faqSub: '关于定制、收礼和隐私，你可能想知道的都在这里。',
             faqs: [
-              { q: '真的免费吗？需要注册登录吗？', a: '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；手机和电脑浏览器都能直接打开。' },
+              { q: '真的免费吗？需要注册登录吗？', a: '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁或买节日包。' },
               { q: '收礼人需要登录才能看吗？', a: '不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。' },
               { q: '照片和祝福语会公开吗？', a: '不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。' },
-              { q: '可以放几张照片？不放照片可以吗？', a: '最多 12 张，上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。' },
+              { q: '可以放几张照片？不放照片可以吗？', a: '免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。' },
               { q: '对方打不开链接怎么办？', a: '先把贺卡封存生成短链；如果对方在微信里打不开，复制链接到浏览器打开即可。也可以保存 9:16 扫码海报，让对方扫码直达。' },
               { q: '收礼人可以回赠吗？', a: '可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。' },
             ],
@@ -12228,7 +12482,7 @@
             pickTheme: '🎨 Choose Tree & Card Palette',
             uploadBtn: 'Select Photos for Tree',
             resetBtn: 'Restore Illustrations',
-            photoTip: 'Optional: select 3–12 photos; auto-compressed to crisp WebP & synced to cloud. Without photos, 12 winter illustrations are used.',
+            photoTip: 'Optional: select 3–12 photos (free cards publish up to 3; Premium up to 12); auto-compressed to crisp WebP & synced to cloud. Without photos, 12 winter illustrations are used.',
             captionList: 'Handwritten Polaroid Captions (Optional)',
             letter: '💌 Add a Wax-Seal Letter (Optional)',
             letterHint: 'Optional—templates for partner / friend / family are ready by default.',
@@ -12305,10 +12559,10 @@
             faqTitle: 'Frequently Asked Questions',
             faqSub: 'Everything you might want to know about creating, opening and privacy.',
             faqs: [
-              { q: 'Is it really free? Do I need an account?', a: 'Creating a card and generating a gift link are free. No sign-up, no login and no app — it works in any phone or desktop browser.' },
+              { q: 'Is it really free? Do I need an account?', a: 'Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red & Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos can be unlocked per card or with a Holiday Pack.' },
               { q: 'Does the recipient need to log in?', a: 'No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.' },
               { q: 'Are my photos and words public?', a: 'No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.' },
-              { q: 'How many photos can I add? What if I add none?', a: 'Up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.' },
+              { q: 'How many photos can I add? What if I add none?', a: 'Free cards can publish up to 3 photos; Premium unlocks up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.' },
               { q: 'What if the link won’t open in their app?', a: 'Seal the card first to get the short link. If an in-app browser blocks it, copy the link into a browser. You can also save the 9:16 QR poster and let them scan it.' },
               { q: 'Can the recipient send a card back?', a: 'Yes. After opening, they can tap “Create Yours Free” or “Reply with a Card” in the letter — your name is pre-filled and their reply is ready in 30 seconds.' },
             ],
@@ -12427,7 +12681,7 @@
       let letterRead = false;
       let savingToCloud = false;
 
-      const ALL_MODALS = ['cardModal', 'letterModal', 'sharePublishModal', 'viralModal', 'guidesModal'];
+      const ALL_MODALS = ['cardModal', 'letterModal', 'sharePublishModal', 'viralModal', 'guidesModal', 'paywallModal'];
       function closeAnyModal() {
         let closed = false;
         for (const id of ALL_MODALS) {
@@ -12519,6 +12773,7 @@
         const copyInfo = window.__proStateCopy[effective] || window.__proStateCopy.BOOK;
         if (copyInfo.action) $('primary').querySelector('span').textContent = copyInfo.action;
         $('hint').textContent = copyInfo.hint;
+        updateCardBrandBadge();
       };
 
       function renderStudioMusicAndThemePickers() {
@@ -12548,7 +12803,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'studio-theme-btn' + (themeIndex === idx ? ' active' : '');
-            btn.innerHTML = `<span class="studio-theme-dot" style="background:${THEME_DOTS[idx]}"></span><span>${name.slice(0, 6)}</span>`;
+            btn.innerHTML = `<span class="studio-theme-dot" style="background:${THEME_DOTS[idx]}"></span><span>${name.slice(0, 6)}${idx > 0 ? '<i class="theme-star" aria-hidden="true">✦</i>' : ''}</span>`;
             btn.onclick = () => {
               cardState.theme = idx;
               chooseTheme(idx);
@@ -12628,6 +12883,7 @@
         renderStudioMusicAndThemePickers();
         renderStudioChips();
         syncDrawerInputsFromState();
+        syncPayUI();
         refresh();
       }
 
@@ -12847,8 +13103,12 @@
         closeAnyModal();
         activeCloudCardId = '';
         lastGeneratedShareUrl = '';
+        activePremiumCardId = '';
         isStrictRecipientUrl = false;
         isLocalPreviewingRecipient = false;
+        // 回赠 / 新建默认从免费版素材（经典红绿金）开始，避免收礼人一上手就被精致版门槛拦住
+        cardState.theme = 0;
+        if (themeIndex !== 0) chooseTheme(0);
         if (history.replaceState && ['http:', 'https:'].includes(location.protocol)) {
           try { history.replaceState(null, '', currentLang === 'en' ? '/en' : '/zh'); } catch {}
         }
@@ -12941,6 +13201,346 @@
         }
       }
 
+      // ── 精致版付费：额度钱包、付费墙与支付回跳解锁（单张解锁 / 节日包 10 张） ──
+      const PAY_COPY = {
+        zh: {
+          title: '✦ 解锁精致版贺卡',
+          reasonTheme: (name) => `你选了精致版主题「${name}」。免费版可用经典红绿金，精致版解锁全部 4 套主题。`,
+          reasonPhotos: (n) => `这张贺卡有 ${n} 张照片，免费版最多发布 3 张，精致版最多 12 张。`,
+          reasonBoth: (name, n) => `这张贺卡用到了精致版素材：主题「${name}」+ ${n} 张照片（免费版最多 3 张）。`,
+          perks: [
+            '全部 4 套主题：冰雪蓝银 / 粉金梦幻 / 极光流金',
+            '最多 12 张拍立得照片（免费版 3 张）',
+            '收礼页去掉底部「Made with」品牌角标',
+            '同一张贺卡可反复修改、重新生成链接',
+          ],
+          plans: {
+            single: { name: '单张解锁', sub: '解锁这 1 张贺卡 · 生成收礼链接' },
+            pack10: { name: '节日包 · 10 张', badge: '最超值', sub: '10 次精致版解锁，送完整个节日季' },
+          },
+          creditText: (n) => `你有 ${n} 次精致额度，本次使用 1 次即可解锁这张贺卡`,
+          useCreditBtn: '✨ 用 1 次额度解锁并生成链接',
+          or: '或再买一个节日包',
+          emailLabel: '收据邮箱（用于找回额度）',
+          emailPlaceholder: 'you@example.com',
+          fine: '免登录支付 · 邮箱仅用于发送收据与跨设备找回额度',
+          paying: '正在创建订单，马上跳转支付…',
+          invalidEmail: '请填写正确的邮箱地址',
+          createFail: '创建订单失败，请稍后重试',
+          uploadFail: '照片上传失败，请重试',
+          paidToast: (n) => `支付成功，已到账！当前剩余 ${n} 次精致额度`,
+          paidPublishedToast: '支付成功，精致版贺卡已生成！',
+          pendingToast: '支付确认中，到账后刷新页面即可',
+          studioLine: (n) => (n > 0 ? `精致版已解锁 · 剩余 ${n} 次额度` : '精致版：4 套主题 · 12 张照片 · 去角标'),
+          studioBuy: '购买',
+          badge: '用 冬日贺卡 制作 · 我也做一张',
+        },
+        en: {
+          title: '✦ Unlock Premium Card',
+          reasonTheme: (name) => `You picked the premium theme “${name}”. Free cards use Classic Red & Gold; Premium unlocks all 4 themes.`,
+          reasonPhotos: (n) => `This card has ${n} photos. Free cards can publish up to 3; Premium allows up to 12.`,
+          reasonBoth: (name, n) => `This card uses premium assets: theme “${name}” + ${n} photos (free limit is 3).`,
+          perks: [
+            'All 4 themes: Ice Blue, Blush Gold & Aurora Gold',
+            'Up to 12 Polaroid photos (free: 3)',
+            'No “Made with Winter Card” badge on the recipient page',
+            'Re-edit and re-publish the same card anytime',
+          ],
+          plans: {
+            single: { name: 'Single Card', sub: 'Unlock this card · generate the gift link' },
+            pack10: { name: 'Holiday Pack · 10', badge: 'Best value', sub: '10 premium unlocks for the whole season' },
+          },
+          creditText: (n) => `You have ${n} premium unlock${n > 1 ? 's' : ''}. Use 1 to unlock this card.`,
+          useCreditBtn: '✨ Use 1 unlock & create link',
+          or: 'or grab a Holiday Pack',
+          emailLabel: 'Receipt email (for restoring unlocks)',
+          emailPlaceholder: 'you@example.com',
+          fine: 'No sign-up · Email is only used for your receipt and cross-device restore',
+          paying: 'Creating order, redirecting to checkout…',
+          invalidEmail: 'Please enter a valid email address',
+          createFail: 'Could not create order. Please try again.',
+          uploadFail: 'Photo upload failed, please retry.',
+          paidToast: (n) => `Payment confirmed! ${n} premium unlock${n === 1 ? '' : 's'} available.`,
+          paidPublishedToast: 'Payment confirmed — your Premium card is ready!',
+          pendingToast: 'Confirming payment — refresh in a moment if unlocks do not appear.',
+          studioLine: (n) => (n > 0 ? `Premium unlocked · ${n} unlock${n === 1 ? '' : 's'} left` : 'Premium: 4 themes · 12 photos · no badge'),
+          studioBuy: 'Buy',
+          badge: 'Made with Winter Card · Make yours free',
+        },
+      };
+      const FALLBACK_SKUS = [
+        { id: 'single', credits: 1, price: { cny: 990, usd: 199 } },
+        { id: 'pack10', credits: 10, price: { cny: 5900, usd: 1299 } },
+      ];
+      let wallet = { credits: 0, email: '', skus: FALLBACK_SKUS, loaded: false };
+      let walletPromise = null;
+      let paywallApproved = false;
+      let pendingPublish = null;
+      let activePremiumCardId = '';
+      let cardIsPremium = Boolean(window.__PRELOADED_CARD__?.premium);
+
+      function payCopy() {
+        return PAY_COPY[currentLang === 'en' ? 'en' : 'zh'];
+      }
+
+      function formatSkuPrice(sku) {
+        const cur = currentLang === 'en' ? 'usd' : 'cny';
+        const amt = sku?.price?.[cur];
+        if (typeof amt !== 'number') return '';
+        if (cur === 'usd') return '$' + (amt / 100).toFixed(2);
+        return '¥' + (amt % 100 === 0 ? String(amt / 100) : (amt / 100).toFixed(1));
+      }
+
+      function skuById(id) {
+        return (wallet.skus || FALLBACK_SKUS).find((s) => s.id === id) || FALLBACK_SKUS.find((s) => s.id === id);
+      }
+
+      async function refreshWallet(force = false) {
+        if (!['http:', 'https:'].includes(location.protocol)) return wallet;
+        if (walletPromise && !force) return walletPromise;
+        walletPromise = (async () => {
+          try {
+            const r = await fetch('/api/wallet', { credentials: 'same-origin' });
+            if (r.ok) {
+              const j = await r.json();
+              wallet = {
+                credits: Math.max(0, Number(j.credits) || 0),
+                email: j.email || wallet.email || '',
+                skus: Array.isArray(j.skus) && j.skus.length ? j.skus : FALLBACK_SKUS,
+                loaded: true,
+              };
+            }
+          } catch {}
+          walletPromise = null;
+          syncPayUI();
+          return wallet;
+        })();
+        return walletPromise;
+      }
+
+      function currentPhotoCount() {
+        try {
+          if (world?.album?.customCount > 0) {
+            const items = world.album.exportLocal().items || [];
+            return items.length;
+          }
+        } catch {}
+        return 0;
+      }
+
+      function currentThemeName() {
+        const names = tDict().themes || [];
+        return names[themeIndex] || '';
+      }
+
+      function needsPremiumForCurrentCard() {
+        if (!['http:', 'https:'].includes(location.protocol)) return false;
+        return themeIndex > 0 || currentPhotoCount() > 3;
+      }
+
+      // 收礼人视角下当前这张卡是否为精致版（本地预览则按当前选中的素材实时判断）
+      function currentCardIsPremium() {
+        if (isStrictRecipientUrl) return cardIsPremium;
+        return themeIndex > 0 || currentPhotoCount() > 3;
+      }
+
+      function updateCardBrandBadge() {
+        const badge = $('cardBrandBadge');
+        if (!badge) return;
+        const show = !!window.__isRecipientView && !currentCardIsPremium();
+        badge.hidden = !show;
+        if (show) $('cardBrandBadgeText').textContent = payCopy().badge;
+      }
+
+      function syncPayUI() {
+        const c = payCopy();
+        if ($('studioCreditLine')) {
+          $('studioCreditText').textContent = c.studioLine(wallet.credits);
+          $('studioCreditBuyBtn').textContent = c.studioBuy;
+        }
+        if ($('paywallModal') && !$('paywallModal').hidden) renderPaywall();
+        updateCardBrandBadge();
+      }
+
+      function renderPaywall() {
+        const c = payCopy();
+        const photos = currentPhotoCount();
+        $('paywallTitle').textContent = c.title;
+        $('paywallReason').textContent =
+          themeIndex > 0 && photos > 3
+            ? c.reasonBoth(currentThemeName(), photos)
+            : themeIndex > 0
+              ? c.reasonTheme(currentThemeName())
+              : c.reasonPhotos(photos);
+        $('paywallPerks').innerHTML = c.perks.map((p) => `<li>${p}</li>`).join('');
+        const hasCredit = wallet.credits > 0;
+        $('paywallCreditBox').hidden = !hasCredit;
+        $('paywallOr').hidden = !hasCredit;
+        if (hasCredit) {
+          $('paywallCreditText').textContent = c.creditText(wallet.credits);
+          $('paywallUseCreditBtn').textContent = c.useCreditBtn;
+        }
+        $('paywallOr').textContent = c.or;
+        $('ppSingleName').textContent = c.plans.single.name;
+        $('ppSingleSub').textContent = c.plans.single.sub;
+        $('ppSinglePrice').textContent = formatSkuPrice(skuById('single'));
+        $('ppPackName').textContent = c.plans.pack10.name;
+        $('ppPackSub').textContent = c.plans.pack10.sub;
+        $('ppPackBadge').textContent = c.plans.pack10.badge;
+        $('ppPackPrice').textContent = formatSkuPrice(skuById('pack10'));
+        $('paywallEmailLabel').textContent = c.emailLabel;
+        const emailInput = $('paywallEmail');
+        emailInput.placeholder = c.emailPlaceholder;
+        const typed = (emailInput.value || '').trim();
+        emailInput.value = typed || wallet.email || '';
+        $('paywallFine').textContent = c.fine;
+        $('paywallMsg').hidden = true;
+      }
+
+      function setPaywallBusy(busy, msg = '') {
+        for (const id of ['paywallPlanSingle', 'paywallPlanPack', 'paywallUseCreditBtn']) {
+          const el = $(id);
+          if (el) el.disabled = busy;
+        }
+        const m = $('paywallMsg');
+        if (msg) {
+          m.textContent = msg;
+          m.hidden = false;
+        } else {
+          m.hidden = true;
+        }
+      }
+
+      function openPaywall() {
+        $('feedback')?.classList.remove('show');
+        setPaywallBusy(false);
+        renderPaywall();
+        $('paywallModal').hidden = false;
+        refreshWallet(true);
+      }
+
+      function closePaywall() {
+        $('paywallModal').hidden = true;
+        setPaywallBusy(false);
+      }
+
+      function readPendingPublish() {
+        try {
+          const raw = localStorage.getItem('winter-letter-pending-publish');
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.payload || Date.now() - (parsed.at || 0) > 2 * 3600 * 1000) return null;
+          return parsed.payload;
+        } catch {
+          return null;
+        }
+      }
+      function savePendingPublish(payload) {
+        try {
+          localStorage.setItem('winter-letter-pending-publish', JSON.stringify({ at: Date.now(), payload }));
+        } catch {}
+      }
+      function clearPendingPublish() {
+        try {
+          localStorage.removeItem('winter-letter-pending-publish');
+        } catch {}
+      }
+
+      async function uploadCurrentPhotos() {
+        const uploadedPhotos = [];
+        if (world?.album?.customCount > 0) {
+          const exported = world.album.exportLocal();
+          const items = exported.items.slice(0, 12);
+          for (let i = 0; i < items.length; i += 4) {
+            const chunk = items.slice(i, i + 4);
+            const urls = await Promise.all(
+              chunk.map(async (it) => {
+                if (it.source?._uploadedUrl) return { url: it.source._uploadedUrl, caption: it.caption || '' };
+                const blob = await canvasToCompressedBlob(it.source);
+                const upRes = await fetch('/api/upload', {
+                  method: 'POST',
+                  headers: { 'Content-Type': blob.type || 'image/webp' },
+                  body: blob,
+                });
+                if (!upRes.ok) throw new Error('upload_unavailable');
+                const upJson = await upRes.json();
+                if (it.source) it.source._uploadedUrl = upJson.url;
+                return { url: upJson.url, caption: it.caption || '' };
+              }),
+            );
+            uploadedPhotos.push(...urls);
+          }
+        }
+        return uploadedPhotos;
+      }
+
+      // 点击套餐：先上传照片并把待发布贺卡存入本地，再跳转收银台；支付回跳后自动完成封存
+      async function startCheckout(sku, email) {
+        const c = payCopy();
+        setPaywallBusy(true, c.paying);
+        try {
+          const uploaded = await uploadCurrentPhotos();
+          const payload = buildCompactPayload(uploaded);
+          savePendingPublish(payload);
+          const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ sku, email, lang: currentLang }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json.checkoutUrl) throw new Error(json.error || 'order_failed');
+          wallet.email = email;
+          location.href = json.checkoutUrl;
+        } catch (err) {
+          clearPendingPublish();
+          setPaywallBusy(false, err?.message === 'upload_unavailable' ? c.uploadFail : c.createFail);
+        }
+      }
+
+      // 支付回跳（/?paid=1&order=...）：轮询订单 → 刷新额度 → 自动完成刚才那张卡的封存
+      async function handlePaymentReturn() {
+        if (!['http:', 'https:'].includes(location.protocol)) return;
+        const orderId = urlParams.get('order') || '';
+        if (urlParams.get('paid') !== '1' || !orderId) return;
+        try {
+          const clean = new URL(location.href);
+          clean.searchParams.delete('paid');
+          clean.searchParams.delete('order');
+          history.replaceState(null, '', clean.pathname + (clean.search || '') + clean.hash);
+        } catch {}
+
+        let status = '';
+        for (let i = 0; i < 10; i++) {
+          try {
+            const r = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, { credentials: 'same-origin' });
+            if (r.ok) {
+              const j = await r.json();
+              status = j.status || '';
+              if (status === 'paid') break;
+            } else if (r.status === 404) {
+              break;
+            }
+          } catch {}
+          await new Promise((res) => setTimeout(res, 1200));
+        }
+        await refreshWallet(true);
+        if (status === 'paid') {
+          const pending = readPendingPublish();
+          if (pending) {
+            pendingPublish = pending;
+            paywallApproved = true;
+            await sealAndPublishCard();
+            const published = !$('sharePublishModal').hidden;
+            notify(published ? payCopy().paidPublishedToast : payCopy().paidToast(wallet.credits), 5200);
+          } else {
+            notify(payCopy().paidToast(wallet.credits), 5200);
+          }
+        } else if (status === 'pending') {
+          notify(payCopy().pendingToast, 5200);
+        }
+      }
+
       function buildCompactPayload(uploadedPhotos = []) {
         return {
           l: currentLang,
@@ -12962,8 +13562,19 @@
 
       async function sealAndPublishCard() {
         if (savingToCloud) return;
-        savingToCloud = true;
         const en = currentLang === 'en';
+
+        // 精致版素材门槛：非经典主题 / 照片超过 3 张，需要解锁（额度不足或未确认时弹付费墙）
+        if (!pendingPublish && needsPremiumForCurrentCard()) {
+          if (!wallet.loaded) await refreshWallet();
+          if (wallet.credits <= 0 || !paywallApproved) {
+            openPaywall();
+            return;
+          }
+        }
+
+        savingToCloud = true;
+        paywallApproved = false;
         const btn = $('sealShareBtn');
         const oldText = btn.textContent;
         btn.disabled = true;
@@ -12971,44 +13582,40 @@
 
         let finalUrl = '';
         let usedCloud = false;
+        let payRequired = false;
 
         try {
           if (['http:', 'https:'].includes(location.protocol)) {
-            let uploadedPhotos = [];
-            if (world?.album?.customCount > 0) {
-              const exported = world.album.exportLocal();
-              const items = exported.items.slice(0, 16);
-              // 并发分批上传真机 WebP 照片（每批 4 张）
-              for (let i = 0; i < items.length; i += 4) {
-                const chunk = items.slice(i, i + 4);
-                const urls = await Promise.all(
-                  chunk.map(async (it) => {
-                    if (it.source?._uploadedUrl) return { url: it.source._uploadedUrl, caption: it.caption || '' };
-                    const blob = await canvasToCompressedBlob(it.source);
-                    const upRes = await fetch('/api/upload', {
-                      method: 'POST',
-                      headers: { 'Content-Type': blob.type || 'image/webp' },
-                      body: blob,
-                    });
-                    if (!upRes.ok) throw new Error('upload_unavailable');
-                    const upJson = await upRes.json();
-                    if (it.source) it.source._uploadedUrl = upJson.url;
-                    return { url: upJson.url, caption: it.caption || '' };
-                  }),
-                );
-                uploadedPhotos.push(...urls);
-              }
+            let payload;
+            if (pendingPublish) {
+              payload = pendingPublish;
+            } else {
+              const uploadedPhotos = await uploadCurrentPhotos();
+              payload = buildCompactPayload(uploadedPhotos);
             }
-            const payload = buildCompactPayload(uploadedPhotos);
+            // 同一张已付费贺卡在本次会话内反复修改重发，不重复扣额度
+            if (activePremiumCardId && (payload.th > 0 || (payload.ph && payload.ph.length > 3))) {
+              payload.reuse = activePremiumCardId;
+            }
             const saveRes = await fetch('/api/cards', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload),
             });
-            if (saveRes.ok) {
+            if (saveRes.status === 402) {
+              payRequired = true;
+            } else if (saveRes.ok) {
               const saveJson = await saveRes.json();
               if (saveJson?.id) {
                 activeCloudCardId = saveJson.id;
+                if (saveJson.premium) activePremiumCardId = saveJson.id;
+                if (typeof saveJson.credits === 'number') {
+                  wallet.credits = Math.max(0, saveJson.credits);
+                  wallet.loaded = true;
+                  syncPayUI();
+                }
+                pendingPublish = null;
+                clearPendingPublish();
                 finalUrl = saveJson.shareUrl || `${location.origin}/c/${saveJson.id}`;
                 usedCloud = true;
                 saveMyCard({ id: saveJson.id, to: cardState.to || '', from: cardState.from || '', at: Date.now() });
@@ -13021,6 +13628,14 @@
           savingToCloud = false;
           btn.disabled = false;
           btn.textContent = oldText;
+        }
+
+        if (payRequired) {
+          // 额度不足：保留本地待发布状态，重新拉取钱包并弹付费墙
+          pendingPublish = null;
+          await refreshWallet(true);
+          openPaywall();
+          return;
         }
 
         if (!finalUrl) finalUrl = buildOfflineFallbackUrl();
@@ -13062,6 +13677,37 @@
       $('sealShareBtn').onclick = sealAndPublishCard;
       $('quickSealBtn').onclick = sealAndPublishCard;
       $('closeShareModal').onclick = () => { $('sharePublishModal').hidden = true; };
+
+      // 精致版付费墙交互
+      $('closePaywallModal').onclick = closePaywall;
+      $('paywallUseCreditBtn').onclick = () => {
+        if (wallet.credits <= 0) {
+          renderPaywall();
+          return;
+        }
+        paywallApproved = true;
+        closePaywall();
+        sealAndPublishCard();
+      };
+      const submitPaywallPlan = (sku) => {
+        const c = payCopy();
+        const email = ($('paywallEmail').value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setPaywallBusy(false, c.invalidEmail);
+          $('paywallEmail').focus();
+          return;
+        }
+        startCheckout(sku, email);
+      };
+      $('paywallPlanSingle').onclick = () => submitPaywallPlan('single');
+      $('paywallPlanPack').onclick = () => submitPaywallPlan('pack10');
+      $('studioCreditBuyBtn').onclick = () => openPaywall();
+      $('paywallEmail').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitPaywallPlan('single');
+        }
+      });
 
       $('copyShareLinkBtn').onclick = async () => {
         const url = lastGeneratedShareUrl || (activeCloudCardId ? `${location.origin}/c/${activeCloudCardId}` : buildOfflineFallbackUrl());
@@ -13341,6 +13987,10 @@
             const json = await res.json();
             if (json?.data) hydrateCardData(json.data);
             if (typeof json?.views === 'number') cardViewCount = json.views;
+            if (json?.premium) {
+              cardIsPremium = true;
+              updateCardBrandBadge();
+            }
             updateRecipientStats();
           }
         } catch {}
@@ -13953,6 +14603,10 @@
           if (!isStrictRecipientUrl && urlParams.get('openStudio') === '1') {
             const tab = ['cover', 'photos', 'music', 'letter'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'cover';
             enterSenderStudio(true, tab);
+          }
+          refreshWallet();
+          if (!isStrictRecipientUrl && urlParams.get('paid') === '1' && urlParams.get('order')) {
+            await handlePaymentReturn();
           }
         })
         .catch((err) => {

@@ -23,12 +23,17 @@ const DB_JSON = path.join(DATA_DIR, 'db.json');
 
 fs.mkdirSync(MEDIA_DIR, { recursive: true });
 
-let store = { cards: {}, wishes: [], mediaMeta: {} };
+let store = { cards: {}, wishes: [], mediaMeta: {}, orders: {}, creditGrants: [], cardUnlocks: [] };
 if (fs.existsSync(DB_JSON)) {
   try {
-    store = JSON.parse(fs.readFileSync(DB_JSON, 'utf8'));
+    store = { ...store, ...JSON.parse(fs.readFileSync(DB_JSON, 'utf8')) };
   } catch {}
 }
+store.cards ||= {};
+store.orders ||= {};
+store.creditGrants ||= [];
+store.cardUnlocks ||= [];
+store.mediaMeta ||= {};
 function persistStore() {
   fs.writeFileSync(DB_JSON, JSON.stringify(store, null, 2), 'utf8');
 }
@@ -45,29 +50,85 @@ const localDB = {
       },
       async run() {
         const a = this._args;
-        if (/^CREATE /i.test(norm)) return { success: true };
+        const ok = (changes = 0) => ({ success: true, meta: { changes } });
+        if (/^CREATE /i.test(norm) || /^ALTER /i.test(norm)) return ok();
         if (/^INSERT INTO media/i.test(norm)) {
           const [key, mime, buf, createdAt] = a;
           const bytes = buf instanceof ArrayBuffer ? Buffer.from(buf) : Buffer.from(buf);
           fs.writeFileSync(path.join(MEDIA_DIR, key), bytes);
           store.mediaMeta[key] = { mime, createdAt };
           persistStore();
+          return ok(1);
         } else if (/^INSERT INTO cards/i.test(norm)) {
-          const [id, mode, lang, sender, recipient, payload_json, created_at] = a;
-          store.cards[id] = { id, mode, lang, sender, recipient, payload_json, views: 0, created_at };
+          const [id, mode, lang, sender, recipient, payload_json, premium, owner_did, created_at] = a;
+          store.cards[id] = {
+            id, mode, lang, sender, recipient, payload_json, views: 0,
+            premium: premium ? 1 : 0, owner_did: owner_did || '', created_at,
+          };
           persistStore();
+          return ok(1);
+        } else if (/^DELETE FROM cards/i.test(norm)) {
+          delete store.cards[a[0]];
+          persistStore();
+          return ok(1);
         } else if (/^UPDATE cards SET views/i.test(norm)) {
           const c = store.cards[a[0]];
           if (c) {
             c.views = (c.views || 0) + 1;
             persistStore();
+            return ok(1);
           }
+          return ok(0);
         } else if (/^INSERT INTO wishes/i.test(norm)) {
           const [card_id, icon, author, content, created_at] = a;
           store.wishes.push({ id: store.wishes.length + 1, card_id, icon, author, content, created_at });
           persistStore();
+          return ok(1);
+        } else if (/^INSERT INTO orders/i.test(norm)) {
+          const [id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at] = a;
+          store.orders[id] = {
+            id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at, paid_at: null,
+          };
+          persistStore();
+          return ok(1);
+        } else if (/^UPDATE orders SET provider_order_id/i.test(norm)) {
+          const o = store.orders[a[0]];
+          if (!o) return ok(0);
+          o.provider_order_id = a[1] || '';
+          persistStore();
+          return ok(1);
+        } else if (/^UPDATE orders SET status = 'paid'/i.test(norm)) {
+          const [id, paidAt, providerOrderId] = a;
+          const o = store.orders[id];
+          if (!o || o.status !== 'pending') return ok(0);
+          o.status = 'paid';
+          o.paid_at = paidAt;
+          if (providerOrderId) o.provider_order_id = providerOrderId;
+          persistStore();
+          return ok(1);
+        } else if (/^INSERT OR IGNORE INTO credit_grants/i.test(norm)) {
+          const [orderId, createdAt] = a;
+          const o = store.orders[orderId];
+          if (!o || o.status !== 'paid') return ok(0);
+          if (store.creditGrants.some((g) => g.order_id === orderId)) return ok(0);
+          store.creditGrants.push({ order_id: orderId, device_id: o.device_id, credits: o.credits, created_at: createdAt });
+          persistStore();
+          return ok(1);
+        } else if (/^INSERT OR IGNORE INTO card_unlocks/i.test(norm)) {
+          const [cardId, did, createdAt] = a;
+          if (store.cardUnlocks.some((u) => u.card_id === cardId)) return ok(0);
+          const granted = store.creditGrants.filter((g) => g.device_id === did).reduce((s, g) => s + g.credits, 0);
+          const used = store.cardUnlocks.filter((u) => u.device_id === did).length;
+          if (granted <= used) return ok(0);
+          store.cardUnlocks.push({ card_id: cardId, device_id: did, created_at: createdAt });
+          persistStore();
+          return ok(1);
+        } else if (/^DELETE FROM card_unlocks/i.test(norm)) {
+          store.cardUnlocks = store.cardUnlocks.filter((u) => u.card_id !== a[0]);
+          persistStore();
+          return ok(1);
         }
-        return { success: true };
+        return ok();
       },
       async first() {
         const a = this._args;
@@ -77,6 +138,22 @@ const localDB = {
           const filePath = path.join(MEDIA_DIR, key);
           if (!meta || !fs.existsSync(filePath)) return null;
           return { mime: meta.mime, data: fs.readFileSync(filePath) };
+        }
+        if (/SUM\(credits\)/i.test(norm) && /FROM credit_grants/i.test(norm)) {
+          const did = a[0];
+          const granted = store.creditGrants.filter((g) => g.device_id === did).reduce((s, g) => s + g.credits, 0);
+          const used = store.cardUnlocks.filter((u) => u.device_id === did).length;
+          return { credits: granted - used };
+        }
+        if (/^SELECT email FROM orders/i.test(norm)) {
+          const did = a[0];
+          const list = Object.values(store.orders)
+            .filter((o) => o.device_id === did)
+            .sort((x, y) => y.created_at - x.created_at);
+          return list[0] ? { email: list[0].email } : null;
+        }
+        if (/FROM orders WHERE id/i.test(norm)) {
+          return store.orders[a[0]] || null;
         }
         if (/FROM cards/i.test(norm)) {
           return store.cards[a[0]] || null;
