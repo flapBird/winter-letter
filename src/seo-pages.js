@@ -333,6 +333,30 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
     description: meta.description,
   };
 
+  const faqItems = lang === 'zh'
+    ? [
+        ['真的免费吗？需要注册登录吗？', '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；手机和电脑浏览器都能直接打开。'],
+        ['收礼人需要登录才能看吗？', '不需要。点开你发的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。'],
+        ['照片和祝福语会公开吗？', '不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。'],
+        ['可以放几张照片？不放照片可以吗？', '最多 12 张，上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。'],
+        ['收礼人可以回赠吗？', '可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。'],
+      ]
+    : [
+        ['Is it really free? Do I need an account?', 'Creating a card and generating a gift link are free. No sign-up, no login and no app — it works in any phone or desktop browser.'],
+        ['Does the recipient need to log in?', 'No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.'],
+        ['Are my photos and words public?', 'No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.'],
+        ['Can the recipient send a card back?', 'Yes. After opening, they can tap “Create Yours Free” or “Reply with a Card” in the letter — your name is pre-filled and their reply is ready in 30 seconds.'],
+      ];
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+
   return `<!-- __CF_SEO_HEAD_START__ -->
     <title>${esc(meta.title)}</title>
     <meta name="description" content="${esc(meta.description)}" />
@@ -348,6 +372,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
     <meta name="twitter:title" content="${esc(meta.ogTitle)}" />
     <meta name="twitter:description" content="${esc(meta.ogDesc)}" />
     <script type="application/ld+json">${safeLdJson(webAppLd)}</script>
+    <script type="application/ld+json">${safeLdJson(faqLd)}</script>
     <!-- __CF_SEO_HEAD_END__ -->`;
 }
 
