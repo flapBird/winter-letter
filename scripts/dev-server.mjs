@@ -275,7 +275,7 @@ function startServer(port) {
   });
 
   server.listen(port, () => {
-    console.log('\n🎄 《冬夜来信 · Winter Letter》本地全栈服务已启动！');
+    console.log('\n🎄 《悦笺 · Yayble》本地全栈服务已启动！');
     console.log(`👉 制卡首页（中文）：    http://127.0.0.1:${port}/zh`);
     console.log(`👉 制卡首页（英文）：    http://127.0.0.1:${port}/en`);
     console.log(`👉 英文 SEO 专题示例：   http://127.0.0.1:${port}/3d-christmas-card`);

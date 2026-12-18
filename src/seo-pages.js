@@ -1,5 +1,5 @@
 /**
- * 《冬夜来信 · Winter Letter》全站 SEO 引擎
+ * 《悦笺 · Yayble》全站 SEO 引擎
  * - 首页（/、/en、/zh）按语言动态输出纯英文或纯中文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD
  * - 4 个高转化中英文 SEO 专题内页（SSR 秒开 + FAQPage / BreadcrumbList 结构化数据 + 一键直达 3D 制卡抽屉）
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
@@ -21,7 +21,7 @@ export const SEO_PAGES = {
   '/3d-christmas-card': {
     lang: 'en',
     altPath: '/zh/3d-christmas-card',
-    title: 'Interactive 3D Christmas Card Online with Music & Photos | Winter Letter',
+    title: 'Interactive 3D Christmas Card Online with Music & Photos | Yayble',
     description:
       'Create and send an interactive 3D Christmas card as a shareable link. Recipients open a gilt greeting card to grow a 3D tree with Polaroid photos, soothing carols & your personal letter.',
     badge: '3D DIGITAL GREETING CARD · NO APP REQUIRED',
@@ -58,7 +58,7 @@ export const SEO_PAGES = {
       { n: '03', title: 'Send One Private Short Link', desc: 'Generate a clean /c/ short link for iMessage, WhatsApp, SMS, or save a 9:16 QR Story poster. Recipients open a pure, edit-free card view.' },
     ],
     compareTitle: 'Digital 3D Greeting Card vs. Paper Pop-Up & Static E-Cards',
-    compareHeaders: ['Feature', 'Winter Letter (3D Web)', 'Physical Pop-Up Card', 'Static Image E-Card'],
+    compareHeaders: ['Feature', 'Yayble (3D Web)', 'Physical Pop-Up Card', 'Static Image E-Card'],
     compareRows: [
       ['Instant Delivery (Last-Minute Ready)', 'Instant link via iMessage / WhatsApp', '3–7 days mail + cutoff dates', 'Instant'],
       ['Interactive 360° 3D Tree & Snow', 'Full WebGL 3D + 2D smooth fallback', 'Paper fold only', 'No'],
@@ -69,7 +69,7 @@ export const SEO_PAGES = {
     faqs: [
       {
         q: 'Do my friends or family need to download an app to open my 3D Christmas card?',
-        a: 'No. Every Winter Letter runs directly inside Safari, Chrome, Edge, WeChat, and WhatsApp in-app browsers with zero app install or account sign-up.',
+        a: 'No. Every Yayble runs directly inside Safari, Chrome, Edge, WeChat, and WhatsApp in-app browsers with zero app install or account sign-up.',
       },
       {
         q: 'Will the recipient see editing buttons or change my chosen music?',
@@ -89,7 +89,7 @@ export const SEO_PAGES = {
   '/online-christmas-tree': {
     lang: 'en',
     altPath: '/zh/christmas-tree-album',
-    title: 'Online Photo Christmas Tree — Hang Polaroids on a 3D Tree Free | Winter Letter',
+    title: 'Online Photo Christmas Tree — Hang Polaroids on a 3D Tree Free | Yayble',
     description:
       'Turn your couple, family or friend photos into a glowing online Christmas tree. Upload 3–12 pictures, add a melody and send one link—no app, no sign-up.',
     badge: 'PHOTO MEMORY TREE · 360° VIEW',
@@ -125,8 +125,8 @@ export const SEO_PAGES = {
       { n: '02', title: 'Upload Your Photos', desc: 'Pick 3–12 pictures from your phone or computer. They are compressed automatically for fast loading on any device.' },
       { n: '03', title: 'Pick Music & Share', desc: 'Choose a holiday melody, seal the card and share the link or QR poster. Your tree lights up with fireworks on open.' },
     ],
-    compareTitle: 'Winter Letter Photo Tree vs. Photo Collage Apps & Printed Albums',
-    compareHeaders: ['Capability', 'Winter Letter (Online 3D Tree)', 'Photo Collage Apps', 'Printed Photo Album'],
+    compareTitle: 'Yayble Photo Tree vs. Photo Collage Apps & Printed Albums',
+    compareHeaders: ['Capability', 'Yayble (Online 3D Tree)', 'Photo Collage Apps', 'Printed Photo Album'],
     compareRows: [
       ['Add Photos in Seconds', 'Upload 3–12 photos in browser', 'Export & re-import', 'Days to print'],
       ['3D Rotation & Fireworks', '360° WebGL tree + celebration FX', 'Flat 2D grid', 'Static pages'],
@@ -157,7 +157,7 @@ export const SEO_PAGES = {
   '/zh/3d-christmas-card': {
     lang: 'zh',
     altPath: '/3d-christmas-card',
-    title: '3D 圣诞电子贺卡在线定制｜烫金贺卡开箱 + 配乐照片长信 | 冬夜来信',
+    title: '3D 圣诞电子贺卡在线定制｜烫金贺卡开箱 + 配乐照片长信 | 悦笺',
     description:
       '在线定制 3D 圣诞电子贺卡：打开烫金贺卡长出挂满拍立得合照的 3D 圣诞树，内置 3 首圣诞配乐、火漆长信与专属收礼短链，免注册免下载。',
     badge: '3D 电子贺卡 · 免注册免下载',
@@ -194,7 +194,7 @@ export const SEO_PAGES = {
       { n: '03', title: '生成专属收礼短链', desc: '点「生成收礼链接」封存云端，得到 /c/ 短链与 9:16 扫码海报，发给微信好友即可。' },
     ],
     compareTitle: '3D 互动电子贺卡 vs 纸质立体卡 & 静态图片贺卡',
-    compareHeaders: ['对比项', '冬夜来信（3D 网页）', '纸质立体卡', '静态图片贺卡'],
+    compareHeaders: ['对比项', '悦笺（3D 网页）', '纸质立体卡', '静态图片贺卡'],
     compareRows: [
       ['送达速度', '生成短链即刻发送', '需 3～7 天邮寄', '即时'],
       ['360° 可旋转 3D 圣诞树', 'WebGL 3D + 2D 平滑降级', '仅纸质翻折', '不支持'],
@@ -225,7 +225,7 @@ export const SEO_PAGES = {
   '/zh/christmas-tree-album': {
     lang: 'zh',
     altPath: '/online-christmas-tree',
-    title: '3D 圣诞树照片相册｜把合照挂上圣诞树，360° 旋转欣赏 | 冬夜来信',
+    title: '3D 圣诞树照片相册｜把合照挂上圣诞树，360° 旋转欣赏 | 悦笺',
     description:
       '把情侣、家人、朋友的合照变成挂满松枝的 3D 拍立得圣诞树：上传 3～12 张照片、写手写配文、配一首圣诞名曲，生成一条可旋转的专属收礼链接。',
     badge: '照片记忆树 · 360° 可旋转',
@@ -261,8 +261,8 @@ export const SEO_PAGES = {
       { n: '02', title: '上传照片并写配文', desc: '在「挂上照片」里一次选中 3～12 张合照，展开配文列表给每张照片写一句手写字。' },
       { n: '03', title: '选配乐并生成链接', desc: '挑一首圣诞名曲与配色，点「生成收礼链接」，对方打开就能看到长满拍立得的圣诞树。' },
     ],
-    compareTitle: '冬夜来信照片树 vs 拼图 App & 纸质相册',
-    compareHeaders: ['对比项', '冬夜来信（在线 3D 照片树）', '拼图 / 相册 App', '纸质相册'],
+    compareTitle: '悦笺照片树 vs 拼图 App & 纸质相册',
+    compareHeaders: ['对比项', '悦笺（在线 3D 照片树）', '拼图 / 相册 App', '纸质相册'],
     compareRows: [
       ['导入照片速度', '浏览器一次多选 3～12 张', '需导出再导入', '需冲印'],
       ['3D 旋转与烟花', '360° WebGL + 庆典礼花', '平面九宫格', '静态纸页'],
@@ -294,19 +294,19 @@ export const SEO_PAGES = {
 export const HOME_SEO = {
   en: {
     langAttr: 'en',
-    title: 'Interactive 3D Christmas Card with Music & Photos | Winter Letter',
+    title: 'Interactive 3D Christmas Card with Music & Photos | Yayble',
     description:
       'Create a glowing 3D Christmas card in 30 seconds: pick a holiday melody, hang Polaroid photos on a 3D tree, write a wax-seal letter and share one private link. No sign-up, no app.',
-    ogTitle: '✨ Winter Letter — Interactive 3D Gilt Greeting Card',
+    ogTitle: '✨ Yayble — Interactive 3D Gilt Greeting Card',
     ogDesc:
       'Open the gilt greeting card to grow a glowing Christmas tree with Polaroid memories, soothing carols & your personal letter.',
   },
   zh: {
     langAttr: 'zh-CN',
-    title: '冬夜来信 · 3D 圣诞树互动电子贺卡｜烫金贺卡、拍立得照片树与圣诞配乐',
+    title: '悦笺 · 圣诞季「冬夜来信」｜3D 圣诞树互动电子贺卡、烫金贺卡与拍立得照片树',
     description:
-      '在线定制《冬夜来信》3D 圣诞电子贺卡：打开烫金贺卡长出挂满拍立得合照的 3D 圣诞树，伴随《平安夜》等 3 首治愈圣诞配乐与火漆长信，30 秒生成专属收礼短链。',
-    ogTitle: '✨ 冬夜来信 · 3D 圣诞树互动贺卡',
+      '在线定制「冬夜来信」圣诞季 3D 电子贺卡：打开烫金贺卡长出挂满拍立得合照的 3D 圣诞树，伴随《平安夜》等 3 首治愈圣诞配乐与火漆长信，30 秒生成专属收礼短链。',
+    ogTitle: '✨ 悦笺 · 3D 圣诞树互动贺卡',
     ogDesc: '打开专属烫金贺卡，聆听治愈圣诞八音盒，浏览挂满枝头的拍立得回忆与手写长信。',
   },
 };
@@ -320,7 +320,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
   const webAppLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: lang === 'zh' ? '冬夜来信 · 3D 圣诞树互动贺卡' : 'Winter Letter — Interactive 3D Christmas Card',
+    name: lang === 'zh' ? '悦笺 · 3D 圣诞树互动贺卡' : 'Yayble — Interactive 3D Christmas Card',
     url: canonicalUrl,
     applicationCategory: 'LifestyleApplication',
     operatingSystem: 'Web Browser (iOS, Android, Desktop)',
@@ -390,8 +390,8 @@ export function buildRecipientSeoHead(origin, cardId, cardData) {
       : '轻点打开烫金贺卡，聆听专属治愈配乐并点亮圣诞树。');
 
   const title = isEn
-    ? `✨ ${from} sent ${to} a 3D Winter Letter`
-    : `✨ ${from} 寄给 ${to} 一封 3D《冬夜来信》`;
+    ? `✨ ${from} sent ${to} a 3D Yayble Card`
+    : `✨ ${from} 寄给 ${to} 一封 3D《悦笺》`;
   const pageUrl = `${origin}/c/${cardId}`;
 
   return `<!-- __CF_SEO_HEAD_START__ -->
@@ -435,7 +435,7 @@ export function renderSeoLandingPage(pathname, origin) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: isEn ? 'Winter Letter' : '冬夜来信首页', item: `${origin}${homeHref}` },
+      { '@type': 'ListItem', position: 1, name: isEn ? 'Yayble' : '悦笺首页', item: `${origin}${homeHref}` },
       { '@type': 'ListItem', position: 2, name: page.h1, item: canonicalUrl },
     ],
   };
@@ -756,7 +756,7 @@ export function renderSeoLandingPage(pathname, origin) {
     <div class="topbar-inner">
       <a class="brand" href="${homeHref}">
         <span class="brand-seal">❄️</span>
-        <span>${isEn ? 'Winter Letter' : '冬夜来信'}</span>
+        <span>${isEn ? 'Yayble' : '悦笺'}</span>
       </a>
       <nav class="nav-actions" aria-label="Primary">
         <a class="btn btn-secondary btn-sm" href="${page.altPath}">${isEn ? '中文版' : 'English'}</a>
@@ -821,7 +821,7 @@ export function renderSeoLandingPage(pathname, origin) {
       <a href="/zh/3d-christmas-card">3D 圣诞电子贺卡</a>
       <a href="/zh/christmas-tree-album">圣诞树照片相册</a>
     </div>
-    <div>© 2026 ${isEn ? 'Winter Letter · Interactive 3D Holiday Keepsakes' : '冬夜来信 · 3D 互动圣诞贺卡'}</div>
+    <div>© 2026 ${isEn ? 'Yayble · Interactive 3D Holiday Keepsakes' : '悦笺 · 3D 互动圣诞贺卡'}</div>
   </footer>
 </body>
 </html>`;
