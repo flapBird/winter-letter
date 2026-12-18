@@ -4485,13 +4485,15 @@
             map: art.leather,
             roughness: 0.86,
             metalness: 0.02,
+            transparent: true,
           }),
-          liner = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.93, side: T.DoubleSide }),
+          liner = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.93, side: T.DoubleSide, transparent: true }),
           gilt = new T.MeshStandardMaterial({
             color: 0xf2c27b,
             metalness: 0.52,
             roughness: 0.3,
             emissiveIntensity: 0.15,
+            transparent: true,
           }),
           stamp = new T.MeshStandardMaterial({
             map: art.foil,
@@ -4501,20 +4503,13 @@
             metalness: 0.29,
             emissiveIntensity: 0.24,
           }),
-          paper = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.89, side: T.DoubleSide });
+          paper = new T.MeshStandardMaterial({ map: art.paper, roughness: 0.89, side: T.DoubleSide, transparent: true });
         function box(parent, w, h, d, x, y, z, mat) {
           const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
           m.position.set(x, y, z);
           parent.add(m);
           return m;
         }
-        const seamMat = new T.MeshBasicMaterial({
-          color: 0xffcf6b,
-          transparent: true,
-          depthWrite: false,
-          opacity: 0.3,
-          blending: T.AdditiveBlending,
-        });
         // 对折卡纸贺卡：底卡 + 米色内衬 + 圆润折痕 + 可翻开的封面卡纸
         box(root, W, H, 0.034, 0, 0, -0.058, card);
         box(root, W - 0.1, H - 0.1, 0.008, 0, 0, -0.038, liner);
@@ -4527,7 +4522,7 @@
         const cover = box(hinge, W, H, 0.034, W / 2, 0, 0.017, card);
         // 封面烫金面（随卡纸同步翻开）
         const face = new T.Mesh(new T.PlaneGeometry(W - 0.06, H - 0.06), stamp);
-        face.position.set(W / 2, 0, 0.036);
+        face.position.set(W / 2, 0, 0.039);
         hinge.add(face);
         // 封面卡纸上下两道细金边
         for (const y of [-H / 2 + 0.012, H / 2 - 0.012]) {
@@ -4535,75 +4530,12 @@
         }
         const endpaper = new T.Mesh(new T.PlaneGeometry(W - 0.1, H - 0.1), liner);
         endpaper.rotation.y = Math.PI;
-        endpaper.position.set(W / 2, 0, -0.002);
+        endpaper.position.set(W / 2, 0, -0.006);
         hinge.add(endpaper);
-        // 折缝金光：打开时从折痕处溢出
-        const seam = box(root, 0.014, H - 0.16, 0.016, W / 2 - 0.03, 0, 0.004, seamMat);
-        const pageW = W - 0.12,
-          pageH = H - 0.14;
-        // 浅金印纹和书脊处的阴影，让每张转过来的纸都能辨认出来。
-        function printedPaper(variant) {
-          const c = albumCanvas(320, 400);
-          const ink = c.getContext('2d');
-          ink.drawImage(art.paper.image, 0, 0, c.width, c.height);
-          const fold = ink.createLinearGradient(0, 0, 80, 0);
-          fold.addColorStop(0, '#78553057');
-          fold.addColorStop(0.24, '#a58a5940');
-          fold.addColorStop(1, '#e9d9aa00');
-          ink.fillStyle = fold;
-          ink.fillRect(0, 0, 80, c.height);
-          ink.strokeStyle = '#a5864a9c';
-          ink.lineWidth = 1.3;
-          ink.strokeRect(20, 20, 281, 359);
-          ink.strokeStyle = '#a5864a61';
-          ink.strokeRect(24, 24, 273, 351);
-          ink.save();
-          ink.translate(162, 196);
-          ink.rotate(variant * Math.PI / 12);
-          ink.beginPath();
-          ink.ellipse(0, 0, 59, 68, 0, 0, Math.PI * 2);
-          ink.stroke();
-          ink.strokeStyle = '#9b7b42ce';
-          ink.lineWidth = 2.3;
-          albumFlake(ink, 0, 0, variant ? 38 : 46);
-          ink.restore();
-          return new T.MeshStandardMaterial({
-            map: albumTexture(T, c),
-            roughness: 0.88,
-            side: T.DoubleSide,
-          });
-        }
-        const leafPapers = [printedPaper(0), printedPaper(1)];
-        // 封面、纸页在同一屏幕像素一起消隐，内页不会一层层透过封面发白。
-        const bookCoverage = { value: 1 };
-        for (const material of [card, liner, gilt, stamp, paper, ...leafPapers]) {
-          material.onBeforeCompile = shader => {
-            shader.uniforms.uBookCoverage = bookCoverage;
-            shader.fragmentShader = 'uniform float uBookCoverage;\n' + shader.fragmentShader.replace(
-              '#include <alphatest_fragment>',
-              `#include <alphatest_fragment>
-               if (uBookCoverage < 1.) {
-                 float grain = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056,.00583715))));
-                 if (grain >= uBookCoverage) discard;
-               }`
-            );
-          };
-        }
-        const segments = 24;
-        const leafCount = 4;
-        const leaves = Array.from({ length: leafCount }, (_, i) => {
-          const g = new T.PlaneGeometry(pageW, pageH, segments, 6);
-          const attr = g.attributes.position,
-            original = Float32Array.from(attr.array);
-          const m = new T.Mesh(g, leafPapers[i % 2]);
-          m.frustumCulled = false;
-          m.position.set(-W / 2 + 0.052, 0, -0.022 + i * 0.0016);
-          root.add(m);
-          return { m, attr, original };
-        });
         const gutterX = -W / 2 + 0.052;
         const emitter = new T.Object3D();
         const emissionOrigin = new T.Vector3();
+        emitter.position.set(gutterX + 0.05, 0, 0.12);
         root.add(emitter);
         const glowCanvas = albumCanvas(96, 96);
         const glowCtx = glowCanvas.getContext('2d');
@@ -4621,47 +4553,6 @@
           depthWrite: false,
         }));
         emitter.add(pageGlow);
-        // 对纸张切线积分，保留从书脊到书口的弧长。上书角略微先行，纸页依次落定。
-        let lastPages = -1;
-        function bendPages(value) {
-          if (Math.abs(value - lastPages) < 0.0001) return;
-          lastPages = value;
-          let sourceX = 0.48, sourceY = 0, sourceZ = 0.192, sourceWeight = 1;
-          leaves.forEach(({ m, attr, original }, i) => {
-            const startTime = (leafCount - 1 - i) * 0.14;
-            const travel = Math.min(1, Math.max(0, (value - startTime) / 0.34));
-            m.visible = (travel > 0 && travel < 1)
-              || (travel === 0 && (i === leafCount - 1 || value > startTime - 0.14))
-              || (travel === 1 && (i === 0 || value < startTime + 0.44));
-            const lift = Math.sin(Math.PI * travel);
-            if (m.userData.travel !== travel) {
-              m.userData.travel = travel;
-              for (let j = 0; j < attr.count; j++) {
-                const u = (original[j * 3] + pageW / 2) / pageW;
-                const y = original[j * 3 + 1];
-                const progress = travel + 0.088 * lift * y / pageH;
-                const middle = progress * progress * (3 - 2 * progress) * (2.67 + i * 0.008);
-                const curvature = -1.55 * Math.sin(Math.PI * progress);
-                const start = middle - curvature * 0.48;
-                const end = start + curvature * u;
-                const flat = Math.abs(curvature) < 0.0001;
-                const x = flat ? u * Math.cos(start) : (Math.sin(end) - Math.sin(start)) / curvature;
-                const z = flat ? u * Math.sin(start) : (Math.cos(start) - Math.cos(end)) / curvature;
-                attr.setXYZ(j, pageW * x, y + 0.036 * lift * Math.sin(Math.PI * u), pageW * z);
-              }
-              attr.needsUpdate = true;
-              m.geometry.computeVertexNormals();
-            }
-            // 取正在抬起的纸页内侧一处真实网格顶点，作为金尘的发射位置。
-            const centerVertex = (segments + 1) * 3 + 5;
-            const weight = 2.8 * lift * lift;
-            sourceX += attr.getX(centerVertex) * weight;
-            sourceY += attr.getY(centerVertex) * weight;
-            sourceZ += (m.position.z + attr.getZ(centerVertex) + 0.035) * weight;
-            sourceWeight += weight;
-          });
-          emitter.position.set(gutterX + sourceX / sourceWeight, sourceY / sourceWeight, sourceZ / sourceWeight);
-        }
         const seed = albumSeed(347),
           dustN = mobile ? 23 : 40,
           dustG = new T.BufferGeometry(),
@@ -4709,10 +4600,9 @@
             root.scale.setScalar(scale);
             const stowed = shrink === 1;
             hinge.rotation.y = stowed ? 0 : -2.8 * open;
-            bendPages(stowed ? 0 : pages);
-            // 即使书已隐去，金尘仍从原来的书脊流向树冠。
+            // 即使贺卡已隐去，金尘仍从折痕处流向树冠。
             emitter.getWorldPosition(emissionOrigin);
-            bookCoverage.value = bookOpacity;
+            card.opacity = liner.opacity = gilt.opacity = paper.opacity = stamp.opacity = bookOpacity;
             root.visible = bookOpacity > 0;
             if (stowed) {
               root.position.set(restingBook.x, restingBook.y, restingBook.z);
@@ -4730,9 +4620,6 @@
             stamp.emissive.copy(palette.gold);
             stamp.emissiveIntensity = 0.14 + 0.22 * hover;
             gilt.emissive.copy(palette.gold);
-            seam.visible = open < 0.9;
-            seamMat.color.copy(palette.bulb);
-            seamMat.opacity = bookOpacity * (0.27 + 0.4 * hover + 0.1 * Math.sin(t * 2)) * (1 - open);
             dm.uniforms.shade.value.copy(palette.gold);
             dm.uniforms.alpha.value = bookOpacity * (0.63 + 0.32 * hover) * held;
             dust.visible = shrink < 0.98;
@@ -7928,7 +7815,7 @@
       }
 
       // ── 音频：八音盒、混响和动作音色均由 Web Audio 现场生成 ──
-      function createAudio(onChange) {
+      function createAudio(onChange, initialMode = 'box') {
         let ctx,
           master,
           bus,
@@ -8020,7 +7907,7 @@
           for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
           return true;
         }
-        let musicMode = 'box'; // 'box' | 'silent' | 'wish'
+        let musicMode = SONGS[initialMode] ? initialMode : 'box'; // 'box' | 'silent' | 'wish'
         function tone(freq, at, length, amp = 0.1, harmonic = 1, wave = 'sine', attack = 0.01) {
           const osc = ctx.createOscillator(),
             ampEnv = ctx.createGain();
@@ -8487,27 +8374,28 @@
           c.fillRect(-0.488, -0.478, 1.03, 1.022);
           c.globalAlpha = 1;
           // 对折卡纸贺卡：底卡 + 圆润折痕 + 米色内衬
+          // 对折卡纸：底卡与封面等宽，闭合时不会露出书页边
           c.fillStyle = p.leather;
           c.beginPath();
-          c.roundRect ? c.roundRect(-0.509, -0.514, 1.048, 1.024, 0.014) : c.rect(-0.509, -0.514, 1.048, 1.024);
+          c.roundRect ? c.roundRect(-0.505, -0.512, 1.012, 1.004, 0.014) : c.rect(-0.505, -0.512, 1.012, 1.004);
           c.fill();
-          const stockEdge = c.createLinearGradient(-0.509, 0, 0.539, 0);
-          stockEdge.addColorStop(0, 'rgba(255,245,230,0.18)');
-          stockEdge.addColorStop(0.045, 'rgba(0,0,0,0.18)');
-          stockEdge.addColorStop(0.068, 'rgba(255,245,230,0.12)');
-          stockEdge.addColorStop(0.5, 'rgba(255,255,255,0)');
-          stockEdge.addColorStop(1, 'rgba(0,0,0,0.14)');
+          const stockEdge = c.createLinearGradient(-0.505, 0, 0.507, 0);
+          stockEdge.addColorStop(0, 'rgba(255,245,230,0.14)');
+          stockEdge.addColorStop(0.035, 'rgba(0,0,0,0.12)');
+          stockEdge.addColorStop(0.07, 'rgba(255,255,255,0)');
+          stockEdge.addColorStop(0.93, 'rgba(255,255,255,0)');
+          stockEdge.addColorStop(1, 'rgba(0,0,0,0.13)');
           c.fillStyle = stockEdge;
-          c.fillRect(-0.509, -0.514, 1.048, 1.024);
+          c.fillRect(-0.505, -0.512, 1.012, 1.004);
           c.fillStyle = '#f6ecd4';
-          c.fillRect(-0.487, -0.492, 1.004, 0.98);
+          c.fillRect(-0.487, -0.492, 0.978, 0.98);
           c.save();
           c.globalAlpha = 0.55;
-          c.drawImage(art.paper, -0.487, -0.492, 1.004, 0.98);
+          c.drawImage(art.paper, -0.487, -0.492, 0.978, 0.98);
           c.restore();
           c.lineWidth = 0.004;
           c.strokeStyle = p.gold + 'aa';
-          c.strokeRect(-0.452, -0.458, 0.934, 0.91);
+          c.strokeRect(-0.452, -0.458, 0.908, 0.91);
           function drawCover(angle) {
             const co = Math.cos(angle),
               si = Math.sin(angle);
@@ -8519,14 +8407,7 @@
               return;
             }
             if (co >= 0) {
-              const stock = c.createLinearGradient(0, 0, 1, 0.9);
-              stock.addColorStop(0, p.leather);
-              stock.addColorStop(0.04, p.leather);
-              stock.addColorStop(0.058, 'rgba(255,244,228,0.3)');
-              stock.addColorStop(0.082, p.leather);
-              stock.addColorStop(0.5, p.leather);
-              stock.addColorStop(1, p.leather);
-              c.fillStyle = stock;
+              c.fillStyle = p.leather;
               c.beginPath();
               c.roundRect ? c.roundRect(0, 0, 1.007, 1.0, 0.014) : c.rect(0, 0, 1.007, 1.0);
               c.fill();
@@ -8543,13 +8424,6 @@
               gloss.addColorStop(1, 'rgba(0,0,0,.21)');
               c.fillStyle = gloss;
               c.fillRect(0, 0, 1, 1);
-              c.save();
-              c.globalAlpha = 0.5 + 0.35 * v.hover;
-              c.shadowColor = p.bulb;
-              c.shadowBlur = 4 + 7 * v.hover;
-              c.fillStyle = p.gold;
-              c.fillRect(0.996, 0.052, 0.006, 0.904);
-              c.restore();
             } else {
               c.fillStyle = co < 0 ? '#f2e5c8' : '#f8eeda';
               c.beginPath();
@@ -8572,56 +8446,8 @@
             }
             c.restore();
           }
-          // 纸张分条卷过书脊，近端先弯，纸尖稍后跟上。左侧持续保留翻过的书页。
-          function turnedPage(progress, index) {
-            const turned = ease(progress), curl = Math.sin(turned * Math.PI);
-            const top = [[-0.5, -0.504 - 0.001 * index]];
-            let x = top[0][0], y = top[0][1];
-            for (let k = 0; k < 12; k++) {
-              const u = (k + 0.5) / 12;
-              const bend = 2.78 * turned + curl * (0.80 - 1.68 * u);
-              x += 0.986 * Math.cos(bend) / 12;
-              y -= (0.18 + 0.07 * open) * Math.sin(bend) / 12;
-              top.push([x, y]);
-            }
-            const side = 0.987 - 0.01 * curl;
-            c.beginPath();
-            c.moveTo(...top[0]);
-            for (const pt of top.slice(1)) c.lineTo(...pt);
-            for (let k = top.length - 1; k >= 0; k--) c.lineTo(top[k][0], top[k][1] + side);
-            c.closePath();
-            const gradient = c.createLinearGradient(-0.5, 0, x + 0.001, 0);
-            gradient.addColorStop(0, '#b7a17d');
-            gradient.addColorStop(0.28, '#eee2c5');
-            gradient.addColorStop(0.68, '#f9f0da');
-            gradient.addColorStop(1, '#e1cdaa');
-            c.fillStyle = gradient;
-            c.fill();
-            c.strokeStyle = '#c5aa7a';
-            c.lineWidth = 0.0032;
-            c.stroke();
-            c.strokeStyle = 'rgba(132,102,58,.44)';
-            c.lineWidth = 0.003;
-            for (const row of [0.08, 0.33, 0.39, 0.45, 0.51, 0.57, 0.91]) {
-              const border = row < 0.1 || row > 0.9;
-              const start = border ? 1 : 3, end = border ? 11 : 9 - (index % 2);
-              c.beginPath();
-              c.moveTo(top[start][0], top[start][1] + row * side);
-              for (let k = start + 1; k <= end; k++) c.lineTo(top[k][0], top[k][1] + row * side);
-              c.stroke();
-            }
-          }
           const coverAngle = 2.80 * open;
-          if (coverAngle >= Math.PI / 2) drawCover(coverAngle);
-          const leafCount = 4;
-          const pageTime = pages * 1.85, turnTime = 0.44, stagger = (1.85 - turnTime) / (leafCount - 1);
-          const settled = Math.min(leafCount - 1, Math.floor((pageTime - turnTime) / stagger));
-          if (settled >= 0) turnedPage(1, settled);
-          for (let i = leafCount - 1; i >= 0; i--) {
-            const progress = (pageTime - i * stagger) / turnTime;
-            if (progress > 0 && progress < 1) turnedPage(progress, i);
-          }
-          if (coverAngle < Math.PI / 2) drawCover(coverAngle);
+          drawCover(coverAngle);
           if(v.assemblyGlow>.003&&open>.74){
             // 在两页相交的位置接住粒子发出的光，纸页背面的阴影仍清晰可见。
             const fold=c.createLinearGradient(-.77,0,-.09,0);
@@ -10778,10 +10604,10 @@
         return {
           t,
           dt,
-          open: range(chapter, .006, .114),
-          pages: clamp((chapter-.061)/.126),
-          // 大书随翻页隐去。树脚空出后，小书才在礼物旁显现；合书时沿原曲线返回。
-          bookOpacity: 1 - range(chapter, .006, .179) + range(chapter, .856, .95),
+          open: range(chapter, .006, .12),
+          pages: 1,
+          // 贺卡完全打开、露出内页后再随金尘隐去；树脚空出后小卡在树旁显现，合卡时沿原曲线返回。
+          bookOpacity: 1 - range(chapter, .165, .24) + range(chapter, .856, .95),
           gathering,orbit,assemblyGlow,
           shrink: growthClock(chapter,.125,.422),
           pan: growthClock(chapter,.134,.747),
@@ -10954,9 +10780,19 @@
           (error) => ({ error }),
         );
         assets = makeWinterSkies(compactDevice);
-        audioSystem = createAudio(updateMusicButton);
+        audioSystem = createAudio(updateMusicButton, cardState.music || 'silent');
         resize();
         activateFlat('');
+        // 三维组件就绪前先隐藏 2D 兼容画面，避免首屏闪一下兼容封面再切换；超时或失败时才淡入兼容画面。
+        stage.style.opacity = '0';
+        let stageRevealed = false;
+        const revealStage = () => {
+          if (stageRevealed) return;
+          stageRevealed = true;
+          stage.style.transition = 'opacity .42s ease';
+          stage.style.opacity = '1';
+        };
+        const flatRevealTimer = setTimeout(revealStage, 1600);
         lastView = snapshot(0);
         world.update(lastView);
         refresh();
@@ -10966,6 +10802,8 @@
           const { value, error } = await result;
           clearTimeout(deadline);
           if (error) {
+            clearTimeout(flatRevealTimer);
+            revealStage();
             notify('三维组件未能加载，已使用兼容画面。仍可上传照片、转动树和施放特效。', 6200);
             return;
           }
@@ -10998,14 +10836,18 @@
             const previous = world;
             world = next;
             flatMode = false;
+            clearTimeout(flatRevealTimer);
             requestAnimationFrame(() => {
               next.element.style.opacity = 1;
+              revealStage();
             });
             setTimeout(() => previous.dispose(), 500);
             resetBackendQuality();
             refresh();
           } catch (err) {
             next?.dispose();
+            clearTimeout(flatRevealTimer);
+            revealStage();
             console.warn('已启用兼容画面', err);
             let reason = '三维场景启动失败';
             if (err instanceof MaterialCompileError) reason = '三维材质编译失败';
@@ -11924,7 +11766,7 @@
         const d = tDict();
         const headBox = $('studioHeadlineChips');
         headBox.innerHTML = '';
-        d.presets.slice(0, 5).forEach((txt) => {
+        d.presets.slice(0, 2).forEach((txt) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'mini-chip';
