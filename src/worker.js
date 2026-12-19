@@ -12,9 +12,26 @@ import {
   buildHomeSeoHead,
   buildRecipientSeoHead,
   renderSeoLandingPage,
+  renderPricingPage,
+  renderLegalPage,
   buildSitemapXml,
   buildRobotsTxt,
 } from './seo-pages.js';
+
+// 公开信息页（定价 / 服务条款 / 隐私政策）：免登录可访问，Waffo 店铺审核要求
+const INFO_ROUTES = {
+  '/pricing': { kind: 'pricing', lang: 'en' },
+  '/zh/pricing': { kind: 'pricing', lang: 'zh' },
+  '/terms': { kind: 'terms', lang: 'en' },
+  '/zh/terms': { kind: 'terms', lang: 'zh' },
+  '/privacy': { kind: 'privacy', lang: 'en' },
+  '/zh/privacy': { kind: 'privacy', lang: 'zh' },
+};
+const INFO_ALIASES = {
+  '/en/pricing': '/pricing',
+  '/en/terms': '/terms',
+  '/en/privacy': '/privacy',
+};
 
 const ID_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
 let schemaInitialized = false;
@@ -395,9 +412,23 @@ async function ensureSchema(env) {
         created_at INTEGER NOT NULL
       )`,
     ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS feedback (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL DEFAULT '',
+        message TEXT NOT NULL,
+        contact TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'idea',
+        lang TEXT NOT NULL DEFAULT 'zh',
+        status TEXT NOT NULL DEFAULT 'visible',
+        device_id TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL
+      )`,
+    ),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_credit_grants_did ON credit_grants (device_id)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_card_unlocks_did ON card_unlocks (device_id)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_orders_did ON orders (device_id, created_at)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at)'),
   ]);
   // 兼容已存在的旧库：补列（列已存在时 D1 会抛错，直接忽略）
   for (const sql of [
@@ -439,9 +470,8 @@ function detectRequestLang(request, url, forcedLang = '') {
   if (forcedLang === 'en' || forcedLang === 'zh') return forcedLang;
   const qp = url.searchParams.get('lang');
   if (qp === 'en' || qp === 'zh') return qp;
-  const accept = (request.headers.get('Accept-Language') || '').toLowerCase();
-  // 中文浏览器返回中文 TDK；欧美浏览器及 Googlebot 默认返回纯英文 SEO TDK
-  return accept.includes('zh') ? 'zh' : 'en';
+  // 首页默认英文（不按浏览器 Accept-Language 自动切中文；中文用户走 /zh、?lang=zh 或顶栏语言切换）
+  return 'en';
 }
 
 async function loadCard(env, cardId, incrementView = false) {
@@ -463,6 +493,172 @@ async function loadCard(env, cardId, incrementView = false) {
     return null;
   }
   return { id: row.id, views: (row.views || 0) + (incrementView ? 1 : 0), premium: !!row.premium, data };
+}
+
+// 站长留言管理页：纯静态壳，数据接口需 Worker secret FEEDBACK_ADMIN_KEY（请求头 X-Admin-Key）
+function feedbackAdminPage() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>留言管理 · 悦笺</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a1622; color: #eef2ee; font: 14px/1.6 -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  header.bar { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid rgba(232,198,139,.2); background: #08131f; position: sticky; top: 0; z-index: 5; }
+  header.bar strong { color: #e8c68b; font-size: 15px; letter-spacing: .04em; }
+  header.bar .sub { color: #7f9499; font-size: 12px; }
+  main { max-width: 920px; margin: 0 auto; padding: 22px 16px 60px; }
+  .card { background: rgba(16,34,50,.85); border: 1px solid rgba(232,198,139,.22); border-radius: 16px; padding: 20px; }
+  h1 { margin: 0 0 8px; font-size: 18px; color: #fff6e5; }
+  .hint { margin: 0 0 12px; color: #93a7ac; font-size: 12.5px; }
+  code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 5px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: #07111b; color: #f4efe4; font-size: 14px; }
+  button { cursor: pointer; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; border: 1px solid transparent; }
+  button.primary { background: linear-gradient(135deg,#963b4e,#712638); color: #fff8ea; border-color: rgba(232,198,139,.55); }
+  button.ghost { background: rgba(255,255,255,.05); color: #dbe6e2; border-color: rgba(255,255,255,.14); }
+  button.danger { background: rgba(248,113,113,.12); color: #fecaca; border-color: rgba(248,113,113,.4); }
+  .msg { margin: 10px 0 0; color: #fca5a5; font-size: 12.5px; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { background: rgba(255,255,255,.04); color: #b9c9cc; border-color: rgba(255,255,255,.12); }
+  .tab.on { background: rgba(232,198,139,.18); color: #f3d9a8; border-color: rgba(232,198,139,.5); }
+  .toolbar-right { display: flex; align-items: center; gap: 8px; }
+  .count { color: #8fa3a8; font-size: 12px; }
+  .item { background: rgba(16,34,50,.85); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .item.hidden { opacity: .55; }
+  .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+  .meta strong { color: #fff6e5; }
+  .muted { color: #8fa3a8; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; background: rgba(255,255,255,.07); color: #cfe0dc; }
+  .tag.off { background: rgba(255,255,255,.1); color: #9fb2b6; }
+  .text { margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #dbe6e2; }
+  .actions { display: flex; gap: 8px; }
+  .empty { text-align: center; color: #8fa3a8; padding: 40px 0; border: 1px dashed rgba(255,255,255,.12); border-radius: 14px; }
+  @media (max-width: 560px) { .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<header class="bar"><strong>✦ 悦笺 · 留言管理</strong><span class="sub">仅站长可见 · 不收录</span></header>
+<main>
+  <section id="auth" class="card">
+    <h1>首页留言管理</h1>
+    <p class="hint">输入 Worker secret <code>FEEDBACK_ADMIN_KEY</code> 的值（<code>npx wrangler secret put FEEDBACK_ADMIN_KEY</code>）。密钥只保存在当前标签页，关闭即失效。</p>
+    <div class="row">
+      <input id="key" type="password" autocomplete="off" placeholder="FEEDBACK_ADMIN_KEY" />
+      <button id="loginBtn" class="primary">进入</button>
+    </div>
+    <p id="authMsg" class="msg" hidden></p>
+  </section>
+  <section id="panel" hidden>
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button data-f="all" class="tab on">全部</button>
+        <button data-f="hidden" class="tab">已隐藏</button>
+      </div>
+      <div class="toolbar-right"><span id="count" class="count"></span><button id="refreshBtn" class="ghost">刷新</button><button id="logoutBtn" class="ghost">退出</button></div>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var key = sessionStorage.getItem('yayble_fb_key') || '';
+  var items = [];
+  var filter = 'all';
+  var fmt = function (ts) { try { return new Date(ts).toLocaleString('zh-CN', { hour12: false }); } catch (e) { return ''; } };
+  function setAuthMsg(t) { var el = $('authMsg'); el.textContent = t || ''; el.hidden = !t; }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ 'X-Admin-Key': key, 'Content-Type': 'application/json' }, opts.headers || {});
+    var res = await fetch(path, Object.assign({}, opts, { headers: headers }));
+    var data = await res.json().catch(function () { return {}; });
+    return { res: res, data: data };
+  }
+
+  function render() {
+    var list = items.filter(function (it) {
+      if (filter === 'hidden') return it.status === 'hidden';
+      return true;
+    });
+    $('count').textContent = '共 ' + items.length + ' 条' + (filter === 'all' ? '' : ' · 当前 ' + list.length + ' 条');
+    if (!list.length) { $('list').innerHTML = '<div class="empty">暂无留言</div>'; return; }
+    $('list').innerHTML = list.map(function (it) {
+      return '<article class="item' + (it.status === 'hidden' ? ' hidden' : '') + '" data-id="' + esc(it.id) + '">' +
+        '<div class="meta">' +
+        (it.status === 'hidden' ? '<span class="tag off">已隐藏</span>' : '') +
+        '<strong>' + esc(it.name || '匿名访客') + '</strong><span class="muted">' + (it.lang === 'en' ? 'EN' : '中文') + ' · ' + esc(fmt(it.createdAt)) + '</span></div>' +
+        '<p class="text">' + esc(it.message) + '</p>' +
+        '<div class="actions"><button class="ghost" data-act="toggle">' + (it.status === 'hidden' ? '恢复显示' : '隐藏') + '</button><button class="danger" data-act="delete">删除</button></div>' +
+        '</article>';
+    }).join('');
+  }
+
+  async function load() {
+    var r = await api('/api/feedback/admin');
+    if (r.res.status === 503) { $('panel').hidden = true; $('auth').hidden = false; setAuthMsg('尚未配置 Worker secret FEEDBACK_ADMIN_KEY：执行 npx wrangler secret put FEEDBACK_ADMIN_KEY 后重新部署。'); return; }
+    if (r.res.status === 403) { $('panel').hidden = true; $('auth').hidden = false; sessionStorage.removeItem('yayble_fb_key'); setAuthMsg('密钥不正确，请重新输入。'); return; }
+    if (!r.res.ok) { setAuthMsg('加载失败：' + (r.data.error || r.res.status)); return; }
+    items = r.data.items || [];
+    $('auth').hidden = true;
+    $('panel').hidden = false;
+    setAuthMsg('');
+    render();
+  }
+
+  $('loginBtn').onclick = function () {
+    key = $('key').value.trim();
+    if (!key) { setAuthMsg('请输入密钥'); return; }
+    sessionStorage.setItem('yayble_fb_key', key);
+    load();
+  };
+  $('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('refreshBtn').onclick = function () { load(); };
+  $('logoutBtn').onclick = function () {
+    sessionStorage.removeItem('yayble_fb_key');
+    key = '';
+    $('panel').hidden = true;
+    $('auth').hidden = false;
+    $('key').value = '';
+    setAuthMsg('');
+  };
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]');
+    if (!b) return;
+    filter = b.dataset.f;
+    Array.prototype.forEach.call($('tabs').children, function (x) { x.classList.toggle('on', x === b); });
+    render();
+  });
+  $('list').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var card = b.closest('[data-id]');
+    var id = card.dataset.id;
+    var it = items.filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    if (b.dataset.act === 'toggle') {
+      var status = it.status === 'hidden' ? 'visible' : 'hidden';
+      var r = await api('/api/feedback/' + id, { method: 'PATCH', body: JSON.stringify({ status: status }) });
+      if (r.res.ok) { it.status = status; render(); }
+    }
+    if (b.dataset.act === 'delete') {
+      if (!confirm('确定删除这条留言？删除后不可恢复。')) return;
+      var d = await api('/api/feedback/' + id, { method: 'DELETE' });
+      if (d.res.ok) { items = items.filter(function (x) { return x.id !== id; }); render(); }
+    }
+  });
+  if (key) load();
+})();
+</script>
+</body>
+</html>`;
 }
 
 export default {
@@ -493,6 +689,25 @@ export default {
     };
     if (request.method === 'GET' && LEGACY_REDIRECTS[pathname]) {
       return Response.redirect(`${url.origin}${LEGACY_REDIRECTS[pathname]}`, 301);
+    }
+
+    // ── 0.6 公开信息页：定价 / 服务条款 / 隐私政策（Waffo 审核要求免登录可见）──
+    if (request.method === 'GET' && INFO_ALIASES[pathname]) {
+      return Response.redirect(`${url.origin}${INFO_ALIASES[pathname]}`, 301);
+    }
+    const infoRoute = request.method === 'GET' ? INFO_ROUTES[pathname] : null;
+    if (infoRoute) {
+      const html =
+        infoRoute.kind === 'pricing'
+          ? renderPricingPage(infoRoute.lang, url.origin)
+          : renderLegalPage(infoRoute.kind, infoRoute.lang, url.origin);
+      return new Response(html, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=600',
+        },
+      });
     }
 
     // ── 1. SEO 专题内页（中英文共 4 个高转化落地页） ──
@@ -535,7 +750,6 @@ export default {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-cache',
-          Vary: 'Accept-Language',
         },
       });
     }
@@ -799,6 +1013,129 @@ export default {
         if (orderId) await markOrderPaid(env, orderId, d.orderId || evt.eventId || '');
       }
       return jsonResp({ received: true });
+    }
+
+    // ── 4.9 首页留言板：公开读取 + 发布反馈（蜜罐 / 链接拦截 / 设备频控）+ 站长管理 ──
+    if (pathname === '/api/feedback' && request.method === 'GET') {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      await ensureSchema(env);
+      const limit = Math.min(20, Math.max(1, parseInt(url.searchParams.get('limit') || '6', 10) || 6));
+      const before = Number(url.searchParams.get('before') || 0) || 9999999999999;
+      const rows = await env.DB.prepare(
+        "SELECT id, name, message, lang, created_at FROM feedback WHERE status = 'visible' AND created_at < ?1 ORDER BY created_at DESC LIMIT ?2",
+      )
+        .bind(before, limit + 1)
+        .all();
+      const list = rows?.results || [];
+      const items = list.slice(0, limit).map((r) => ({
+        id: r.id,
+        name: r.name || '',
+        message: r.message || '',
+        lang: r.lang || 'zh',
+        createdAt: Number(r.created_at) || 0,
+      }));
+      return jsonResp({ items, hasMore: list.length > limit }, 200, { 'Cache-Control': 'no-store' });
+    }
+
+    if (pathname === '/api/feedback' && request.method === 'POST') {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      await ensureSchema(env);
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResp({ error: 'bad_json' }, 400);
+      }
+      // 蜜罐字段被填写 → 视为机器人：返回成功但不落库
+      if (String(body.hp || '').trim()) return jsonResp({ ok: true }, 201);
+      const message = String(body.message || '')
+        .replace(/\r\n?/g, '\n')
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+        .replace(/\n{4,}/g, '\n\n\n')
+        .trim()
+        .slice(0, 320);
+      const len = [...message].length;
+      if (len < 2) return jsonResp({ error: 'too_short' }, 400);
+      if (len > 300) return jsonResp({ error: 'too_long' }, 400);
+      // 公开留言不允许夹带网址 / 域名，降低垃圾引流
+      if (/(https?:\/\/|www\.|\b[a-z0-9-]{1,30}\.(com|cn|net|org|xyz|top|vip|shop|link|cc|icu)\b)/i.test(message)) {
+        return jsonResp({ error: 'has_link' }, 400);
+      }
+      const name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      const lang = body.lang === 'en' ? 'en' : 'zh';
+      let did = getDevice(request);
+      const freshDid = did ? '' : crypto.randomUUID();
+      if (!did) did = freshDid;
+      const now = Date.now();
+      const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
+      const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM feedback WHERE device_id = ?1 AND created_at > ?2')
+        .bind(did, now - 10 * 60 * 1000)
+        .first();
+      if ((Number(recent?.n) || 0) >= 3) return jsonResp({ error: 'rate_limited' }, 429, headers);
+      const id = 'fb_' + randomId(10);
+      // contact / category 列保留以兼容既有表结构，不再接收用户输入（恒为空 / 默认值）
+      await env.DB.prepare(
+        'INSERT INTO feedback (id, name, message, contact, category, lang, status, device_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)',
+      )
+        .bind(id, name, message, '', 'idea', lang, 'visible', did, now)
+        .run();
+      return jsonResp({ item: { id, name, message, lang, createdAt: now } }, 201, headers);
+    }
+
+    // 站长留言管理（需 Worker secret FEEDBACK_ADMIN_KEY，请求头 X-Admin-Key）
+    if (pathname === '/api/feedback/admin' && request.method === 'GET') {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      if (!env.FEEDBACK_ADMIN_KEY) return jsonResp({ error: 'admin_not_configured' }, 503);
+      if ((request.headers.get('X-Admin-Key') || '') !== env.FEEDBACK_ADMIN_KEY) return jsonResp({ error: 'forbidden' }, 403);
+      await ensureSchema(env);
+      const rows = await env.DB.prepare(
+        'SELECT id, name, message, lang, status, created_at FROM feedback ORDER BY created_at DESC LIMIT ?1',
+      )
+        .bind(200)
+        .all();
+      const items = (rows?.results || []).map((r) => ({
+        id: r.id,
+        name: r.name || '',
+        message: r.message || '',
+        lang: r.lang || 'zh',
+        status: r.status || 'visible',
+        createdAt: Number(r.created_at) || 0,
+      }));
+      return jsonResp({ items }, 200, { 'Cache-Control': 'no-store' });
+    }
+
+    const fbAdminMatch = pathname.match(/^\/api\/feedback\/([a-z0-9_]{6,40})$/i);
+    if (fbAdminMatch && (request.method === 'PATCH' || request.method === 'DELETE')) {
+      if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
+      if (!env.FEEDBACK_ADMIN_KEY) return jsonResp({ error: 'admin_not_configured' }, 503);
+      if ((request.headers.get('X-Admin-Key') || '') !== env.FEEDBACK_ADMIN_KEY) return jsonResp({ error: 'forbidden' }, 403);
+      await ensureSchema(env);
+      const id = fbAdminMatch[1];
+      if (request.method === 'PATCH') {
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return jsonResp({ error: 'bad_json' }, 400);
+        }
+        const status = body.status === 'hidden' ? 'hidden' : 'visible';
+        await env.DB.prepare('UPDATE feedback SET status = ?2 WHERE id = ?1').bind(id, status).run();
+        return jsonResp({ ok: true, id, status });
+      }
+      await env.DB.prepare('DELETE FROM feedback WHERE id = ?1').bind(id).run();
+      return jsonResp({ ok: true, id });
+    }
+
+    // 站长留言管理页（纯静态壳，数据接口仍需密钥；noindex 不入搜索引擎）
+    if (pathname === '/admin/feedback' && request.method === 'GET') {
+      return new Response(feedbackAdminPage(), {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
+      });
     }
 
     // ── 5. 创建并封存一张专属贺卡 (POST /api/cards) ──

@@ -23,7 +23,7 @@ const DB_JSON = path.join(DATA_DIR, 'db.json');
 
 fs.mkdirSync(MEDIA_DIR, { recursive: true });
 
-let store = { cards: {}, wishes: [], mediaMeta: {}, orders: {}, creditGrants: [], cardUnlocks: [] };
+let store = { cards: {}, wishes: [], mediaMeta: {}, orders: {}, creditGrants: [], cardUnlocks: [], feedback: [] };
 if (fs.existsSync(DB_JSON)) {
   try {
     store = { ...store, ...JSON.parse(fs.readFileSync(DB_JSON, 'utf8')) };
@@ -34,6 +34,7 @@ store.orders ||= {};
 store.creditGrants ||= [];
 store.cardUnlocks ||= [];
 store.mediaMeta ||= {};
+store.feedback ||= [];
 function persistStore() {
   fs.writeFileSync(DB_JSON, JSON.stringify(store, null, 2), 'utf8');
 }
@@ -127,6 +128,23 @@ const localDB = {
           store.cardUnlocks = store.cardUnlocks.filter((u) => u.card_id !== a[0]);
           persistStore();
           return ok(1);
+        } else if (/^INSERT INTO feedback/i.test(norm)) {
+          const [id, name, message, contact, category, lang, status, device_id, created_at] = a;
+          store.feedback.push({ id, name, message, contact, category, lang, status, device_id, created_at });
+          persistStore();
+          return ok(1);
+        } else if (/^UPDATE feedback SET status/i.test(norm)) {
+          const [id, status] = a;
+          const f = store.feedback.find((x) => x.id === id);
+          if (!f) return ok(0);
+          f.status = status;
+          persistStore();
+          return ok(1);
+        } else if (/^DELETE FROM feedback/i.test(norm)) {
+          const before = store.feedback.length;
+          store.feedback = store.feedback.filter((x) => x.id !== a[0]);
+          persistStore();
+          return ok(before - store.feedback.length);
         }
         return ok();
       },
@@ -152,6 +170,10 @@ const localDB = {
             .sort((x, y) => y.created_at - x.created_at);
           return list[0] ? { email: list[0].email } : null;
         }
+        if (/COUNT\(\*\) AS n FROM feedback/i.test(norm)) {
+          const [did, since] = a;
+          return { n: store.feedback.filter((f) => f.device_id === did && f.created_at > since).length };
+        }
         if (/FROM orders WHERE id/i.test(norm)) {
           return store.orders[a[0]] || null;
         }
@@ -161,7 +183,24 @@ const localDB = {
         return null;
       },
       async all() {
-        const cardId = this._args[0];
+        const a = this._args;
+        if (/FROM feedback WHERE status = 'visible'/i.test(norm)) {
+          const [before, limit] = a;
+          const results = store.feedback
+            .filter((f) => f.status === 'visible' && f.created_at < before)
+            .sort((x, y) => y.created_at - x.created_at)
+            .slice(0, limit);
+          return { results };
+        }
+        if (/FROM feedback ORDER BY/i.test(norm)) {
+          const [limit] = a;
+          const results = store.feedback
+            .slice()
+            .sort((x, y) => y.created_at - x.created_at)
+            .slice(0, limit);
+          return { results };
+        }
+        const cardId = a[0];
         const results = store.wishes
           .filter((w) => w.card_id === cardId)
           .slice()
@@ -224,6 +263,7 @@ for (const k of [
   'WAFFO_STORE_ID',
   'WAFFO_ENV',
   'WAFFO_BASE_URL',
+  'FEEDBACK_ADMIN_KEY',
 ]) {
   if (process.env[k]) env[k] = process.env[k];
 }

@@ -58,3 +58,18 @@ CREATE TABLE IF NOT EXISTS card_unlocks (
 CREATE INDEX IF NOT EXISTS idx_credit_grants_did ON credit_grants (device_id);
 CREATE INDEX IF NOT EXISTS idx_card_unlocks_did ON card_unlocks (device_id);
 CREATE INDEX IF NOT EXISTS idx_orders_did ON orders (device_id, created_at);
+
+-- 首页底部留言板（公开留言；contact 仅站长后台可见）
+CREATE TABLE IF NOT EXISTS feedback (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL,
+  contact TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'idea',      -- idea | bug | praise
+  lang TEXT NOT NULL DEFAULT 'zh',
+  status TEXT NOT NULL DEFAULT 'visible',     -- visible | hidden
+  device_id TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at);

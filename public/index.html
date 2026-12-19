@@ -2397,36 +2397,26 @@
       }
       .how-step-art {
         position: relative;
-        height: 128px;
+        display: block;
         margin-bottom: 16px;
         border-radius: 14px;
         overflow: hidden;
-        display: grid;
-        place-items: center;
-        background:
-          radial-gradient(circle at 50% 42%, rgba(230, 199, 140, 0.22), transparent 66%),
-          #0d2130;
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        background: #0d2130;
+        border: 1px solid rgba(230, 199, 140, 0.22);
+        aspect-ratio: 10 / 7;
+        box-shadow: 0 12px 30px rgba(2, 8, 18, 0.42);
+        cursor: zoom-in;
       }
-      .art-emoji {
-        font-size: 46px;
-        line-height: 1;
-        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+      .how-step-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
       }
-      .art-chip {
-        position: absolute;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 10px;
-        line-height: 1.4;
-        color: #fff3da;
-        background: rgba(8, 20, 32, 0.82);
-        border: 1px solid rgba(230, 199, 140, 0.34);
-        white-space: nowrap;
+      .how-step:hover .how-step-img {
+        transform: scale(1.035);
       }
-      .art-chip.c1 { top: 12px; left: 12px; }
-      .art-chip.c2 { bottom: 12px; right: 12px; }
-      .art-chip.c3 { bottom: 12px; left: 12px; }
       .how-step-num {
         font: 700 11px/1 var(--ui-font);
         letter-spacing: 0.2em;
@@ -2776,6 +2766,182 @@
         min-width: 190px;
       }
 
+      /* 首页底部留言板 */
+      .landing-feedback {
+        position: relative;
+        padding: clamp(44px, 6vw, 76px) 0 clamp(30px, 4vw, 48px);
+        background:
+          radial-gradient(720px 320px at 18% 0%, rgba(230, 199, 140, 0.1), transparent 65%),
+          #07121d;
+        pointer-events: auto;
+        scroll-margin-top: 78px;
+      }
+      .feedback-col {
+        max-width: 760px;
+        margin: 24px auto 0;
+      }
+      .feedback-form {
+        border-radius: 20px;
+        border: 1px solid rgba(230, 199, 140, 0.24);
+        background: linear-gradient(160deg, rgba(21, 44, 62, 0.86), rgba(9, 22, 35, 0.9));
+        padding: clamp(18px, 3vw, 26px);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+      }
+      .feedback-field {
+        display: block;
+        margin-bottom: 12px;
+      }
+      .feedback-field > span:first-child {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 11.5px;
+        color: #c9d4d3;
+      }
+      .feedback-field input,
+      .feedback-field textarea {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(6, 16, 26, 0.72);
+        color: #f4efe4;
+        font: inherit;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+      .feedback-field textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+      .feedback-field input:focus,
+      .feedback-field textarea:focus {
+        outline: none;
+        border-color: rgba(230, 199, 140, 0.65);
+      }
+      .feedback-field input::placeholder,
+      .feedback-field textarea::placeholder {
+        color: #6f858b;
+      }
+      .feedback-count {
+        display: block;
+        margin-top: 4px;
+        text-align: right;
+        font-size: 10.5px;
+        color: #7f9499;
+      }
+      .feedback-hp {
+        position: absolute !important;
+        left: -9999px !important;
+        width: 1px !important;
+        height: 1px !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .feedback-submit {
+        width: auto;
+        min-width: 156px;
+        margin-top: 4px;
+        padding: 11px 26px;
+      }
+      .feedback-note {
+        margin: 10px 0 0;
+        font-size: 10.5px;
+        line-height: 1.6;
+        color: #7f9499;
+        text-align: left;
+      }
+      .feedback-status {
+        margin: 8px 0 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #fca5a5;
+        text-align: left;
+      }
+      .feedback-status.ok {
+        color: #86efac;
+      }
+      .feedback-board {
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(230, 199, 140, 0.16);
+      }
+      .feedback-board-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .feedback-board-head strong {
+        font: 600 15px/1.4 var(--serif);
+        color: #fff6e5;
+      }
+      .feedback-board-head span {
+        font-size: 12px;
+        color: #8fa3a8;
+      }
+      .feedback-list {
+        display: flex;
+        flex-direction: column;
+      }
+      .feedback-item {
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .feedback-item:last-child {
+        border-bottom: 0;
+      }
+      .feedback-meta {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .feedback-meta strong {
+        font-size: 13px;
+        color: #fff6e5;
+        overflow-wrap: anywhere;
+      }
+      .feedback-time {
+        font-size: 11px;
+        color: #7f9499;
+        white-space: nowrap;
+      }
+      .feedback-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #d3ddda;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .feedback-empty {
+        padding: 18px 0;
+        font-size: 12.5px;
+        color: #8fa3a8;
+      }
+      .feedback-more {
+        display: block;
+        width: auto;
+        margin: 14px auto 0;
+        padding: 9px 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(230, 199, 140, 0.3);
+        background: rgba(255, 255, 255, 0.04);
+        color: #e8c68b;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .feedback-more:hover {
+        background: rgba(230, 199, 140, 0.12);
+      }
+      .feedback-more[hidden] {
+        display: none;
+      }
+
       /* 页脚 */
       .landing-footer {
         position: relative;
@@ -2815,7 +2981,7 @@
       .footer-cols {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
+        gap: 16px;
       }
       .footer-col h5 {
         margin: 0 0 10px;
@@ -2834,6 +3000,7 @@
         color: #b9c9cc;
         text-align: left;
         text-decoration: none;
+        overflow-wrap: anywhere;
       }
       .footer-col a:hover,
       .footer-col button:hover {
@@ -2862,11 +3029,50 @@
       .footer-lang a:hover {
         color: var(--gold);
       }
+      .footer-mail {
+        color: #b9c9cc;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      .footer-mail:hover {
+        color: var(--gold);
+      }
+      .final-pricing {
+        margin: 14px 0 0;
+        font-size: 12.5px;
+        line-height: 1.7;
+        color: #9fb2b6;
+        text-align: center;
+      }
+      .final-pricing a {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .final-pricing a:hover {
+        color: #f3d9a8;
+      }
 
-      /* 落地页显示时隐藏舞台悬浮层；滚过首屏后顶部栏收成吸顶条 */
+      /* 落地页显示时隐藏舞台悬浮层；滚过首屏后只淡入 header 的 ::before 背景条（不改 header 位置/内边距，避免滚动时标题抖动） */
       .header {
         z-index: 12;
-        transition: background-color 0.25s ease, border-color 0.25s ease, padding 0.25s ease;
+      }
+      body.landing-mode .header::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        top: calc(-1 * var(--top));
+        left: calc(-1 * max(var(--pad), env(safe-area-inset-left)));
+        right: calc(-1 * max(var(--pad), env(safe-area-inset-right)));
+        bottom: -10px;
+        background: rgba(7, 17, 27, 0.97);
+        border-bottom: 1px solid rgba(230, 199, 140, 0.14);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
+      }
+      body.landing-mode.landing-scrolled .header::before {
+        opacity: 1;
       }
       body.landing-mode .hint,
       body.landing-mode .dedication-bar,
@@ -2879,16 +3085,6 @@
       }
       body.landing-mode .notice {
         display: none !important;
-      }
-      body.landing-scrolled .header {
-        top: 0;
-        left: 0;
-        right: 0;
-        padding: max(10px, env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) 10px max(var(--pad), env(safe-area-inset-left));
-        background: rgba(7, 17, 27, 0.97);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-bottom: 1px solid rgba(230, 199, 140, 0.14);
       }
       body.is-strict-recipient .home-landing {
         display: none !important;
@@ -2911,12 +3107,13 @@
           line-height: 1.25;
           padding: 4px 8px;
         }
-        body.landing-scrolled .role-switch {
-          display: none;
+        body.landing-mode .role-switch {
+          transition: opacity 0.18s ease, visibility 0.18s ease;
         }
-        body.landing-scrolled .header {
-          padding-top: max(8px, env(safe-area-inset-top));
-          padding-bottom: 8px;
+        body.landing-scrolled .role-switch {
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
         }
         .landing-hero {
           align-items: flex-end;
@@ -2981,11 +3178,8 @@
           padding: 15px 15px 17px;
         }
         .how-step-art {
-          height: 104px;
+          height: auto;
           margin-bottom: 13px;
-        }
-        .art-emoji {
-          font-size: 38px;
         }
         .feature-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3440,6 +3634,18 @@
         color: var(--muted);
         line-height: 1.5;
       }
+      .paywall-legal {
+        margin: 5px 0 0;
+        font-size: 10.5px;
+        color: #93a7ac;
+        line-height: 1.6;
+        text-align: center;
+      }
+      .paywall-legal a {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
       .paywall-msg {
         margin: 8px 0 0;
         font-size: 11.5px;
@@ -3674,36 +3880,27 @@
             </div>
             <ol class="how-steps" id="homeHowSteps">
               <li class="how-step">
-                <div class="how-step-art" aria-hidden="true">
-                  <span class="art-emoji">🎴</span>
-                  <span class="art-chip c1">To · 林小满</span>
-                  <span class="art-chip c2">🎵 平安夜</span>
-                  <span class="art-chip c3">📷 3 张合照</span>
-                </div>
+                <a class="how-step-art" href="/img/how-step1-zh.webp" target="_blank" rel="noopener" aria-label="查看定制界面大图">
+                  <img class="how-step-img" src="/img/how-step1-zh.webp" alt="真实定制界面：填写收件人昵称、祝福语并挂上照片" width="900" height="630" loading="lazy" decoding="async" />
+                </a>
                 <span class="how-step-num">01</span>
                 <h4>写下祝福，挂上照片</h4>
                 <p>填收件人昵称和主祝福语，上传 3–12 张合照，再挑一首圣诞名曲与配色；想更郑重，可以附一封火漆长信。</p>
                 <span class="how-step-meta">约 30 秒</span>
               </li>
               <li class="how-step">
-                <div class="how-step-art" aria-hidden="true">
-                  <span class="art-emoji">🔗</span>
-                  <span class="art-chip c1">/c/x7k2m9</span>
-                  <span class="art-chip c2">🖼️ 9:16 海报</span>
-                  <span class="art-chip c3">☁️ 云端同步</span>
-                </div>
+                <a class="how-step-art" href="/img/how-step2-zh.webp" target="_blank" rel="noopener" aria-label="查看封存分享弹窗大图">
+                  <img class="how-step-img" src="/img/how-step2-zh.webp" alt="真实封存结果：专属收礼短链、二维码与分享按钮" width="900" height="630" loading="lazy" decoding="async" />
+                </a>
                 <span class="how-step-num">02</span>
                 <h4>一键封存，生成收礼短链</h4>
                 <p>照片自动压缩并同步云端，生成专属 /c/ 收礼短链和带二维码的 9:16 纪念海报；发微信、朋友圈、小红书都方便。</p>
                 <span class="how-step-meta">专属短链 + 海报</span>
               </li>
               <li class="how-step">
-                <div class="how-step-art" aria-hidden="true">
-                  <span class="art-emoji">🎄</span>
-                  <span class="art-chip c1">✨ 金尘升起</span>
-                  <span class="art-chip c2">💌 一键回赠</span>
-                  <span class="art-chip c3">📷 拍立得挂满</span>
-                </div>
+                <a class="how-step-art" href="/img/how-step3-zh.webp" target="_blank" rel="noopener" aria-label="查看收礼页大图">
+                  <img class="how-step-img" src="/img/how-step3-zh.webp" alt="真实收礼页：挂满拍立得的 3D 圣诞树被点亮" width="900" height="630" loading="lazy" decoding="async" />
+                </a>
                 <span class="how-step-num">03</span>
                 <h4>Ta 点开贺卡，点亮圣诞树</h4>
                 <p>Ta 看到的是没有编辑按钮的纯净现场：烫金贺卡翻开、金尘升起、3D 圣诞树亮起，拍立得在松枝间缓缓旋转。</p>
@@ -3829,6 +4026,7 @@
             </div>
             <div class="faq-list" id="homeFaqList">
               <details class="faq-item"><summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁或买节日包。</p></details>
+              <details class="faq-item"><summary>精致版怎么收费？</summary><p>单张解锁 ¥9.9（$1.99），节日包 10 张 ¥59（$12.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。</p></details>
               <details class="faq-item"><summary>收礼人需要登录才能看吗？</summary><p>不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。</p></details>
               <details class="faq-item"><summary>照片和祝福语会公开吗？</summary><p>不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。</p></details>
               <details class="faq-item"><summary>可以放几张照片？不放照片可以吗？</summary><p>免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。</p></details>
@@ -3847,6 +4045,45 @@
                 <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ 立即定制我的贺卡</button>
                 <button type="button" class="secondary home-cta-btn" id="homeFinalDemoBtn">👁️ 体验收礼人视角</button>
               </div>
+              <p class="final-pricing" id="homeFinalPricing">免费版永久可用 · 精致版单张 ¥9.9 起，<a href="/zh/pricing">查看定价与退款政策 →</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 首页底部留言板：访客反馈 / 问题上报（留言公开，仅需昵称与内容） -->
+        <section class="landing-feedback" id="homeFeedback" aria-labelledby="homeFeedbackTitle">
+          <div class="landing-inner">
+            <div class="section-head">
+              <span class="section-eyebrow" id="homeFeedbackEyebrow">FEEDBACK · 留言板</span>
+              <h3 id="homeFeedbackTitle">用过之后，留句话吧</h3>
+              <p id="homeFeedbackSub">遇到 bug、付款异常，或者想要什么新玩法？写下来，站长会认真看每一条。</p>
+            </div>
+            <div class="feedback-col">
+              <form class="feedback-form" id="feedbackForm" novalidate>
+                <label class="feedback-field">
+                  <span id="feedbackNameLabel">昵称（可选）</span>
+                  <input type="text" id="feedbackName" maxlength="20" autocomplete="nickname" placeholder="怎么称呼你" />
+                </label>
+                <label class="feedback-field">
+                  <span id="feedbackMsgLabel">留言内容</span>
+                  <textarea id="feedbackMsg" rows="4" maxlength="300" required placeholder="写下你的使用感受、遇到的问题或想要的功能…"></textarea>
+                  <span class="feedback-count" id="feedbackCount">0/300</span>
+                </label>
+                <input type="text" id="feedbackHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="feedback-hp" />
+                <button type="submit" class="primary feedback-submit" id="feedbackSubmit">发布留言</button>
+                <p class="feedback-note" id="feedbackNote">留言会公开展示 · 请勿填写密码、证件号、手机号等个人敏感信息</p>
+                <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite" hidden></p>
+              </form>
+              <div class="feedback-board">
+                <div class="feedback-board-head">
+                  <strong id="feedbackListTitle">最新留言</strong>
+                  <span id="feedbackListCount"></span>
+                </div>
+                <div class="feedback-list" id="feedbackList">
+                  <div class="feedback-empty">还没有留言，来做第一个留下建议的人吧。</div>
+                </div>
+                <button type="button" class="feedback-more" id="feedbackMore" hidden>加载更多留言</button>
+              </div>
             </div>
           </div>
         </section>
@@ -3861,33 +4098,29 @@
             </div>
             <div class="footer-cols" id="siteFooterCols">
               <div class="footer-col">
-                <h5>玩法</h5>
-                <button type="button" data-go="studio" data-tab="cover">立即定制贺卡</button>
-                <button type="button" data-go="demo">体验收礼人视角</button>
+                <h5>探索</h5>
                 <a href="#how">三步玩法</a>
+                <a href="#features">玩法亮点</a>
                 <a href="#faq">常见问题</a>
+                <a href="#homeFeedback">留言反馈</a>
               </div>
               <div class="footer-col">
                 <h5>专题指南</h5>
                 <a href="/zh/3d-christmas-card">3D 圣诞电子贺卡定制</a>
                 <a href="/zh/christmas-tree-album">3D 圣诞树照片相册</a>
-                <a href="/3d-christmas-card">3D Christmas Card (EN)</a>
-                <a href="/online-christmas-tree">Online Christmas Tree (EN)</a>
+                <button type="button" data-go="guides">全部专题</button>
               </div>
               <div class="footer-col">
-                <h5>关于</h5>
-                <button type="button" data-go="guides">玩法专题总览</button>
-                <a href="/en">Switch to English</a>
-                <a href="/zh">切换到中文</a>
+                <h5>法务与定价</h5>
+                <a href="/zh/pricing">定价与套餐</a>
+                <a href="/zh/terms">服务条款</a>
+                <a href="/zh/privacy">隐私政策</a>
               </div>
             </div>
           </div>
           <div class="landing-inner footer-bottom">
             <span id="siteFooterCopy">© 2026 悦笺 Yayble · 免登录 · 免下载</span>
-            <div class="footer-lang">
-              <a href="/zh">中文</a>
-              <a href="/en">English</a>
-            </div>
+            <a class="footer-mail" id="siteFooterMail" href="mailto:support@yayble.com">✉ support@yayble.com</a>
           </div>
         </footer>
       </div>
@@ -4234,6 +4467,7 @@
           <input type="email" class="pro-input" id="paywallEmail" inputmode="email" autocomplete="email" maxlength="120" />
           <button type="button" class="primary paywall-submit" id="paywallPayBtn"></button>
           <p class="paywall-fine" id="paywallFine"></p>
+          <p class="paywall-legal" id="paywallLegal"></p>
           <p class="paywall-msg" id="paywallMsg" hidden></p>
         </div>
       </div>
@@ -11494,6 +11728,7 @@
       }
       async function changePhotos(files, clear = false) {
         if (!canUse()) return;
+        const en = currentLang === 'en';
         closeWelcome();
         albumBusy = true;
         refresh();
@@ -11505,9 +11740,9 @@
           if (clear) {
             world.album.clear();
             correctedSamples.clear();
-            notify('已清空本机照片，恢复 12 张示例图。');
+            notify(en ? 'Local photos cleared — restored the 12 sample prints.' : '已清空本机照片，恢复 12 张示例图。');
           } else {
-            notify('正在本机处理照片…', 60000);
+            notify(en ? 'Processing photos on this device…' : '正在本机处理照片…', 60000);
             const receivingAlbum = world.album;
             const room = Math.max(0, 12 - (receivingAlbum.customCount || 0));
             const picked = files.slice(0, room);
@@ -11516,14 +11751,20 @@
             if (receivingAlbum !== world.album && world.album.importLocal)
               world.album.importLocal(receivingAlbum.exportLocal());
             if (added) correctedSamples.clear();
-            const parts = [added ? '已添加 ' + added + ' 张照片' : '没有添加新照片'];
-            if (skipped + overLimit) parts.push('最多 12 张照片，已略过 ' + (skipped + overLimit) + ' 张');
-            if (failed) parts.push(failed + ' 个文件无法读取');
-            notify(parts.join('。') + '。');
+            const parts = [
+              added
+                ? (en ? `Added ${added} photo${added === 1 ? '' : 's'}` : '已添加 ' + added + ' 张照片')
+                : (en ? 'No new photos added' : '没有添加新照片'),
+            ];
+            if (skipped + overLimit) {
+              parts.push(en ? `Up to 12 photos — skipped ${skipped + overLimit}` : '最多 12 张照片，已略过 ' + (skipped + overLimit) + ' 张');
+            }
+            if (failed) parts.push(en ? `${failed} file${failed === 1 ? '' : 's'} could not be read` : failed + ' 个文件无法读取');
+            notify(parts.join(en ? '. ' : '。') + (en ? '.' : '。'));
           }
           if (remount) await transitionWait((done) => photoTransition(true, done));
         } catch {
-          notify('这些图片未能读入，请选择浏览器支持的图片格式。');
+          notify(en ? 'These images could not be loaded — please choose a browser-supported image format.' : '这些图片未能读入，请选择浏览器支持的图片格式。');
         } finally {
           albumBusy = false;
           refresh();
@@ -12406,9 +12647,9 @@
             howTitle: '三步，做一张会被收藏的贺卡',
             howSub: '不用注册、不用下载 App，全程在浏览器里完成。',
             steps: [
-              { n: '01', emoji: '🎴', chips: ['To · 林小满', '🎵 平安夜', '📷 3 张合照'], t: '写下祝福，挂上照片', d: '填收件人昵称和主祝福语，上传 3–12 张合照，再挑一首圣诞名曲与配色；想更郑重，可以附一封火漆长信。', meta: '约 30 秒' },
-              { n: '02', emoji: '🔗', chips: ['/c/x7k2m9', '🖼️ 9:16 海报', '☁️ 云端同步'], t: '一键封存，生成收礼短链', d: '照片自动压缩并同步云端，生成专属 /c/ 收礼短链和带二维码的 9:16 纪念海报；发微信、朋友圈、小红书都方便。', meta: '专属短链 + 海报' },
-              { n: '03', emoji: '🎄', chips: ['✨ 金尘升起', '💌 一键回赠', '📷 拍立得挂满'], t: 'Ta 点开贺卡，点亮圣诞树', d: 'Ta 看到的是没有编辑按钮的纯净现场：烫金贺卡翻开、金尘升起、3D 圣诞树亮起，拍立得在松枝间缓缓旋转。', meta: '纯净收礼页' },
+              { n: '01', img: '/img/how-step1-zh.webp', imgAlt: '真实定制界面：填写收件人昵称、祝福语并挂上照片', t: '写下祝福，挂上照片', d: '填收件人昵称和主祝福语，上传 3–12 张合照，再挑一首圣诞名曲与配色；想更郑重，可以附一封火漆长信。', meta: '约 30 秒' },
+              { n: '02', img: '/img/how-step2-zh.webp', imgAlt: '真实封存结果：专属收礼短链、二维码与分享按钮', t: '一键封存，生成收礼短链', d: '照片自动压缩并同步云端，生成专属 /c/ 收礼短链和带二维码的 9:16 纪念海报；发微信、朋友圈、小红书都方便。', meta: '专属短链 + 海报' },
+              { n: '03', img: '/img/how-step3-zh.webp', imgAlt: '真实收礼页：挂满拍立得的 3D 圣诞树被点亮', t: 'Ta 点开贺卡，点亮圣诞树', d: 'Ta 看到的是没有编辑按钮的纯净现场：烫金贺卡翻开、金尘升起、3D 圣诞树亮起，拍立得在松枝间缓缓旋转。', meta: '纯净收礼页' },
             ],
             featuresEyebrow: 'FEATURES',
             featuresTitle: '一张贺卡里，藏着一整棵圣诞树',
@@ -12454,23 +12695,56 @@
             faqSub: '关于定制、收礼和隐私，你可能想知道的都在这里。',
             faqs: [
               { q: '真的免费吗？需要注册登录吗？', a: '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁或买节日包。' },
+              { q: '精致版怎么收费？', a: '单张解锁 ¥9.9（$1.99），节日包 10 张 ¥59（$12.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。' },
               { q: '收礼人需要登录才能看吗？', a: '不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。' },
               { q: '照片和祝福语会公开吗？', a: '不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。' },
               { q: '可以放几张照片？不放照片可以吗？', a: '免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。' },
               { q: '对方打不开链接怎么办？', a: '先把贺卡封存生成短链；如果对方在微信里打不开，复制链接到浏览器打开即可。也可以保存 9:16 扫码海报，让对方扫码直达。' },
               { q: '收礼人可以回赠吗？', a: '可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。' },
             ],
+            feedback: {
+              eyebrow: 'FEEDBACK · 留言板',
+              title: '用过之后，留句话吧',
+              sub: '遇到 bug、付款异常，或者想要什么新玩法？写下来，站长会认真看每一条。',
+              nameLabel: '昵称（可选）',
+              namePlaceholder: '怎么称呼你',
+              msgLabel: '留言内容',
+              msgPlaceholder: '写下你的使用感受、遇到的问题或想要的功能…',
+              submit: '发布留言',
+              submitting: '正在发布…',
+              note: '留言会公开展示 · 请勿填写密码、证件号、手机号等个人敏感信息',
+              listTitle: '最新留言',
+              countLabel: (n) => `${n} 条`,
+              empty: '还没有留言，来做第一个留下建议的人吧。',
+              more: '加载更多留言',
+              loading: '加载中…',
+              anonymous: '匿名访客',
+              posted: '留言已发布，谢谢你！',
+              justNow: '刚刚',
+              minutesAgo: (n) => `${n} 分钟前`,
+              hoursAgo: (n) => `${n} 小时前`,
+              daysAgo: (n) => `${n} 天前`,
+              errors: {
+                tooShort: '留言至少写 2 个字',
+                tooLong: '留言最多 300 字',
+                rateLimited: '留言太频繁了，请过几分钟再试',
+                hasLink: '公开留言里请不要包含网址或链接',
+                failed: '发布失败，请稍后再试',
+                network: '网络异常，请稍后再试',
+              },
+            },
             finalTitle: '现在，寄一封会发光的悦笺',
             finalDesc: '30 秒定制，免登录，直接把收礼短链发到 Ta 的手机里。',
+            finalPricing: '免费版永久可用 · 精致版单张 ¥9.9 起，<a href="/zh/pricing">查看定价与退款政策 →</a>',
             footerTagline: '把祝福装进一张会发光的 3D 烫金贺卡。',
             footerNote: '照片与祝福仅保存在你的贺卡链接中，不会公开展示或用于其他用途。',
             footerSeason: '圣诞季主题 · 冬夜来信',
             footerLogo: '✦ 悦笺',
             footerCopy: '© 2026 悦笺 Yayble · 免登录 · 免下载',
             footerCols: [
-              { h: '玩法', links: [ { t: '立即定制贺卡', go: 'studio', tab: 'cover' }, { t: '体验收礼人视角', go: 'demo' }, { t: '三步玩法', href: '#how' }, { t: '常见问题', href: '#faq' } ] },
-              { h: '专题指南', links: [ { t: '3D 圣诞电子贺卡定制', href: '/zh/3d-christmas-card' }, { t: '3D 圣诞树照片相册', href: '/zh/christmas-tree-album' }, { t: '3D Christmas Card (EN)', href: '/3d-christmas-card' }, { t: 'Online Christmas Tree (EN)', href: '/online-christmas-tree' } ] },
-              { h: '关于', links: [ { t: '玩法专题总览', go: 'guides' }, { t: 'Switch to English', href: '/en' }, { t: '切换到中文', href: '/zh' } ] },
+              { h: '探索', links: [ { t: '三步玩法', href: '#how' }, { t: '玩法亮点', href: '#features' }, { t: '常见问题', href: '#faq' }, { t: '留言反馈', href: '#homeFeedback' } ] },
+              { h: '专题指南', links: [ { t: '3D 圣诞电子贺卡定制', href: '/zh/3d-christmas-card' }, { t: '3D 圣诞树照片相册', href: '/zh/christmas-tree-album' }, { t: '全部专题', go: 'guides' } ] },
+              { h: '法务与定价', links: [ { t: '定价与套餐', href: '/zh/pricing' }, { t: '服务条款', href: '/zh/terms' }, { t: '隐私政策', href: '/zh/privacy' } ] },
             ],
             myCardsTitle: '我制作的贺卡',
             myCardsSub: '链接弄丢了？这里会记住你在这个浏览器里封存过的贺卡。',
@@ -12589,9 +12863,9 @@
             howTitle: 'Three steps to a card worth keeping',
             howSub: 'No account, no app download — everything happens in your browser.',
             steps: [
-              { n: '01', emoji: '🎴', chips: ['To · Sarah', '🎵 Silent Night', '📷 3 photos'], t: 'Write a wish, add photos', d: 'Enter their name and main greeting, upload 3–12 photos, then pick a melody and palette. Add a wax-seal letter if you want to say more.', meta: 'About 30 seconds' },
-              { n: '02', emoji: '🔗', chips: ['/c/x7k2m9', '🖼️ 9:16 poster', '☁️ Cloud synced'], t: 'Seal it & get a short link', d: 'Photos are compressed and synced to the cloud, and you get a /c/ gift link plus a 9:16 QR story poster — easy to share anywhere.', meta: 'Short link + poster' },
-              { n: '03', emoji: '🎄', chips: ['✨ Golden dust', '💌 Reply in one tap', '📷 Polaroids'], t: 'They open it & light the tree', d: 'They see a pure recipient page with no editing controls: the gilt card opens, golden dust rises, the 3D tree lights up and Polaroids orbit its branches.', meta: 'Pure recipient page' },
+              { n: '01', img: '/img/how-step1-en.webp', imgAlt: 'Real studio editor: recipient name, greeting and photos', t: 'Write a wish, add photos', d: 'Enter their name and main greeting, upload 3–12 photos, then pick a melody and palette. Add a wax-seal letter if you want to say more.', meta: 'About 30 seconds' },
+              { n: '02', img: '/img/how-step2-en.webp', imgAlt: 'Real share dialog: gift link, QR code and share buttons', t: 'Seal it & get a short link', d: 'Photos are compressed and synced to the cloud, and you get a /c/ gift link plus a 9:16 QR story poster — easy to share anywhere.', meta: 'Short link + poster' },
+              { n: '03', img: '/img/how-step3-en.webp', imgAlt: 'Real recipient view: the 3D tree lit with hanging Polaroids', t: 'They open it & light the tree', d: 'They see a pure recipient page with no editing controls: the gilt card opens, golden dust rises, the 3D tree lights up and Polaroids orbit its branches.', meta: 'Pure recipient page' },
             ],
             featuresEyebrow: 'FEATURES',
             featuresTitle: 'A whole Christmas tree inside one card',
@@ -12637,23 +12911,56 @@
             faqSub: 'Everything you might want to know about creating, opening and privacy.',
             faqs: [
               { q: 'Is it really free? Do I need an account?', a: 'Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red & Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos can be unlocked per card or with a Holiday Pack.' },
+              { q: 'How much does Premium cost?', a: 'A Single Card unlock is $1.99 (¥9.9) and a Holiday Pack of 10 unlocks is $12.99 (¥59). Both are one-time payments with no auto-renewal, unlocks never expire, and unused unlocks can be refunded within 7 days. See the Pricing page for the full comparison and refund details.' },
               { q: 'Does the recipient need to log in?', a: 'No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.' },
               { q: 'Are my photos and words public?', a: 'No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.' },
               { q: 'How many photos can I add? What if I add none?', a: 'Free cards can publish up to 3 photos; Premium unlocks up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.' },
               { q: 'What if the link won’t open in their app?', a: 'Seal the card first to get the short link. If an in-app browser blocks it, copy the link into a browser. You can also save the 9:16 QR poster and let them scan it.' },
               { q: 'Can the recipient send a card back?', a: 'Yes. After opening, they can tap “Create Yours Free” or “Reply with a Card” in the letter — your name is pre-filled and their reply is ready in 30 seconds.' },
             ],
+            feedback: {
+              eyebrow: 'FEEDBACK · GUESTBOOK',
+              title: 'Leave a note for us',
+              sub: 'Found a bug, hit a payment snag, or have an idea for a new feature? Tell us — the site owner reads every note.',
+              nameLabel: 'Name (optional)',
+              namePlaceholder: 'What should we call you?',
+              msgLabel: 'Your message',
+              msgPlaceholder: 'Share your experience, a problem you ran into, or an idea…',
+              submit: 'Post feedback',
+              submitting: 'Posting…',
+              note: 'Messages are shown publicly · Please do not include passwords, ID numbers or other private details',
+              listTitle: 'Recent notes',
+              countLabel: (n) => `${n} note${n === 1 ? '' : 's'}`,
+              empty: 'No notes yet — be the first to leave feedback.',
+              more: 'Load more notes',
+              loading: 'Loading…',
+              anonymous: 'Anonymous',
+              posted: 'Thanks — your note is live!',
+              justNow: 'just now',
+              minutesAgo: (n) => `${n} min ago`,
+              hoursAgo: (n) => `${n} h ago`,
+              daysAgo: (n) => `${n} d ago`,
+              errors: {
+                tooShort: 'Please write at least 2 characters.',
+                tooLong: 'Messages can be up to 300 characters.',
+                rateLimited: 'You are posting too fast — please try again in a few minutes.',
+                hasLink: 'Please do not include links or website addresses.',
+                failed: 'Could not post your note. Please try again.',
+                network: 'Network error — please try again.',
+              },
+            },
             finalTitle: 'Send a glowing winter card tonight',
             finalDesc: 'Ready in 30 seconds, no sign-up, straight to their phone.',
+            finalPricing: 'Free forever · Premium from $1.99 per card — <a href="/pricing">See pricing & refunds →</a>',
             footerTagline: 'Tuck your wishes inside a glowing 3D gilt greeting card.',
             footerNote: 'Photos and greetings are stored only in your card link — never shown publicly or used for anything else.',
             footerSeason: 'Christmas season theme · Winter Night Letters',
             footerLogo: '✦ Yayble',
             footerCopy: '© 2026 Yayble · No sign-up · No app',
             footerCols: [
-              { h: 'Explore', links: [ { t: 'Create a Card', go: 'studio', tab: 'cover' }, { t: 'Recipient Preview', go: 'demo' }, { t: 'How It Works', href: '#how' }, { t: 'FAQ', href: '#faq' } ] },
-              { h: 'Guides', links: [ { t: 'Interactive 3D Christmas Card', href: '/3d-christmas-card' }, { t: 'Online Photo Christmas Tree', href: '/online-christmas-tree' }, { t: '3D 圣诞电子贺卡定制 (中文)', href: '/zh/3d-christmas-card' }, { t: '3D 圣诞树照片相册 (中文)', href: '/zh/christmas-tree-album' } ] },
-              { h: 'About', links: [ { t: 'All Guides', go: 'guides' }, { t: 'Switch to 中文', href: '/zh' }, { t: 'English Home', href: '/en' } ] },
+              { h: 'Explore', links: [ { t: 'How It Works', href: '#how' }, { t: 'Features', href: '#features' }, { t: 'FAQ', href: '#faq' }, { t: 'Feedback', href: '#homeFeedback' } ] },
+              { h: 'Guides', links: [ { t: 'Interactive 3D Christmas Card', href: '/3d-christmas-card' }, { t: 'Online Photo Christmas Tree', href: '/online-christmas-tree' }, { t: 'All Guides', go: 'guides' } ] },
+              { h: 'Legal & Pricing', links: [ { t: 'Pricing & Plans', href: '/pricing' }, { t: 'Terms of Service', href: '/terms' }, { t: 'Privacy Policy', href: '/privacy' } ] },
             ],
             myCardsTitle: 'My Cards',
             myCardsSub: 'Lost the link? Cards sealed in this browser are remembered here.',
@@ -12701,10 +13008,8 @@
       const initRoute = window.__INITIAL_ROUTE__ || {};
       const routeLang = initRoute.lang || (location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : (location.pathname === '/zh' || location.pathname.startsWith('/zh/') ? 'zh' : ''));
       const explicitLang = incomingData?.l || urlParams.get('lang') || routeLang;
-      const detectEn =
-        explicitLang === 'en' ||
-        (!explicitLang && !/^zh\b/i.test(navigator.language || ''));
-      currentLang = detectEn ? 'en' : 'zh';
+      // 默认英文：只有明确指定 zh（/zh 路径、?lang=zh、中文贺卡）时才用中文，不再按浏览器语言自动切中文
+      currentLang = explicitLang === 'zh' ? 'zh' : 'en';
 
       function defaultCardConfig(lang) {
         if (lang === 'en') {
@@ -13343,7 +13648,7 @@
           or: '或再买一个节日包',
           emailLabel: '收据邮箱（用于找回额度）',
           emailPlaceholder: 'you@example.com',
-          fine: '免登录支付 · 邮箱仅用于发送收据与跨设备找回额度',
+          fine: '一次性付费，不自动续费 · 免登录支付 · 邮箱仅用于发送收据与找回额度',
           paying: '正在创建订单，马上跳转支付…',
           invalidEmail: '请填写正确的邮箱地址',
           createFail: '创建订单失败，请稍后重试',
@@ -13377,7 +13682,7 @@
           or: 'or grab a Holiday Pack',
           emailLabel: 'Receipt email (for restoring unlocks)',
           emailPlaceholder: 'you@example.com',
-          fine: 'No sign-up · Email is only used for your receipt and cross-device restore',
+          fine: 'One-time payment, no auto-renewal · No sign-up · Email is only used for your receipt and restoring unlocks',
           paying: 'Creating order, redirecting to checkout…',
           invalidEmail: 'Please enter a valid email address',
           createFail: 'Could not create order. Please try again.',
@@ -13527,6 +13832,9 @@
         const typed = (emailInput.value || '').trim();
         emailInput.value = typed || wallet.email || '';
         $('paywallFine').textContent = c.fine;
+        $('paywallLegal').innerHTML = currentLang === 'en'
+          ? 'See full <a href="/pricing" target="_blank" rel="noopener">pricing &amp; refund policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>'
+          : '查看完整<a href="/zh/pricing" target="_blank" rel="noopener">定价与退款政策</a> · <a href="/zh/terms" target="_blank" rel="noopener">服务条款</a> · <a href="/zh/privacy" target="_blank" rel="noopener">隐私政策</a>';
         $('paywallMsg').hidden = true;
       }
 
@@ -13809,6 +14117,7 @@
           ? (en ? '📱 Scan QR on phone or send the link' : '📱 手机扫码或发送链接给收礼人')
           : (en ? '🔗 Link is long—copy it below to send' : '🔗 链接较长，请复制下方链接发送');
         $('openPreviewTabLink').href = finalUrl;
+        $('openPreviewTabLink').textContent = en ? '👁️ Open recipient view in a new tab ↗' : '👁️ 在新标签页打开收礼效果 ↗';
         const inviteMsg = buildInviteMessage(finalUrl);
         const enc = encodeURIComponent;
         $('shareNativeBtn').hidden = !navigator.share;
@@ -14468,6 +14777,16 @@
         const modalOpen = ALL_MODALS.some((id) => { const el = $(id); return el && !el.hidden; });
         return !inRecipient && fsm === 'BOOK' && !transition && !studioOpen && !modalOpen;
       }
+      // 滚动吸顶条状态：滞回阈值（下滑 > 56px 才显示，回到 < 24px 才隐藏），避免在临界点反复切换造成闪烁
+      function syncLandingScrolled() {
+        const box = $('homeLanding');
+        if (!box) return;
+        const visible = box.classList.contains('is-visible');
+        const y = box.scrollTop;
+        const on = document.body.classList.contains('landing-scrolled');
+        const next = visible && (on ? y > 24 : y > 56);
+        if (next !== on) document.body.classList.toggle('landing-scrolled', next);
+      }
       function syncHomeShowcase() {
         const show = isHomeContext();
         const box = $('homeLanding');
@@ -14476,7 +14795,7 @@
           box.setAttribute('aria-hidden', String(!show));
         }
         document.body.classList.toggle('landing-mode', show);
-        document.body.classList.toggle('landing-scrolled', !!(show && box && box.scrollTop > 36));
+        syncLandingScrolled();
         document.body.classList.toggle('studio-open', $('studioDrawer').classList.contains('open'));
         document.body.classList.toggle('is-strict-recipient', isStrictRecipientUrl);
         if (show && !$('guide').hidden) showGuide(false);
@@ -14507,10 +14826,9 @@
         set('homeHowSub', h.howSub);
         $('homeHowSteps').innerHTML = h.steps.map((s) => `
           <li class="how-step">
-            <div class="how-step-art" aria-hidden="true">
-              <span class="art-emoji">${s.emoji}</span>
-              ${s.chips.map((c, i) => `<span class="art-chip c${i + 1}">${escapeHtml(c)}</span>`).join('')}
-            </div>
+            <a class="how-step-art" href="${s.img}" target="_blank" rel="noopener" aria-label="${escapeHtml(s.imgAlt || s.t)}">
+              <img class="how-step-img" src="${s.img}" alt="${escapeHtml(s.imgAlt || s.t)}" width="900" height="630" loading="lazy" decoding="async" />
+            </a>
             <span class="how-step-num">${escapeHtml(s.n)}</span>
             <h4>${escapeHtml(s.t)}</h4>
             <p>${escapeHtml(s.d)}</p>
@@ -14553,6 +14871,7 @@
         ).join('');
         set('homeFinalTitle', h.finalTitle);
         set('homeFinalDesc', h.finalDesc);
+        if ($('homeFinalPricing')) $('homeFinalPricing').innerHTML = h.finalPricing || '';
         set('homeFinalGiftBtn', h.ctaGift);
         set('homeFinalDemoBtn', h.ctaDemo);
         set('siteFooterTagline', h.footerTagline);
@@ -14567,6 +14886,8 @@
           ).join('')}</div>`
         ).join('');
         renderMyCards();
+        renderFeedbackSection();
+        if (!feedbackState.loaded && !feedbackState.loading) loadFeedback(true);
       }
 
       function readMyCards() {
@@ -14608,6 +14929,188 @@
             </div>
           </div>`;
         }).join('');
+      }
+
+      // ── 首页底部留言板：读取公开留言 / 发布反馈（仅昵称与内容，公开展示）──
+      const FB_PAGE_SIZE = 6;
+      const feedbackState = { items: [], hasMore: false, loaded: false, loading: false, submitting: false };
+
+      function fbCopy() {
+        const h = tDict().home;
+        return (h && h.feedback) || {};
+      }
+
+      function fbFormatTime(ts) {
+        const c = fbCopy();
+        const diff = Math.max(0, Date.now() - Number(ts || 0));
+        const mins = Math.floor(diff / 60000);
+        if (mins < 1) return c.justNow || '';
+        if (mins < 60) return c.minutesAgo ? c.minutesAgo(mins) : '';
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return c.hoursAgo ? c.hoursAgo(hours) : '';
+        const days = Math.floor(hours / 24);
+        if (days < 30) return c.daysAgo ? c.daysAgo(days) : '';
+        try {
+          return new Date(Number(ts)).toLocaleDateString(currentLang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'short', day: 'numeric' });
+        } catch {
+          return '';
+        }
+      }
+
+      function fbItemHtml(item) {
+        const c = fbCopy();
+        const name = (item.name || '').trim() || c.anonymous || '';
+        return `<article class="feedback-item">
+          <div class="feedback-meta">
+            <strong>${escapeHtml(name)}</strong>
+            <span class="feedback-time">${escapeHtml(fbFormatTime(item.createdAt))}</span>
+          </div>
+          <p class="feedback-text">${escapeHtml(item.message)}</p>
+        </article>`;
+      }
+
+      function renderFeedbackList() {
+        const c = fbCopy();
+        const list = $('feedbackList');
+        if (!list) return;
+        list.innerHTML = feedbackState.items.length
+          ? feedbackState.items.map(fbItemHtml).join('')
+          : `<div class="feedback-empty">${escapeHtml(c.empty || '')}</div>`;
+        const count = $('feedbackListCount');
+        if (count) count.textContent = feedbackState.items.length && c.countLabel ? c.countLabel(feedbackState.items.length) : '';
+        const more = $('feedbackMore');
+        if (more) {
+          more.hidden = !feedbackState.hasMore;
+          more.disabled = feedbackState.loading;
+          more.textContent = feedbackState.loading ? (c.loading || '') : (c.more || '');
+        }
+      }
+
+      function renderFeedbackSection() {
+        const c = fbCopy();
+        if (!$('feedbackForm')) return;
+        const set = (id, val) => { const el = $(id); if (el) el.textContent = val || ''; };
+        set('homeFeedbackEyebrow', c.eyebrow);
+        set('homeFeedbackTitle', c.title);
+        set('homeFeedbackSub', c.sub);
+        set('feedbackNameLabel', c.nameLabel);
+        set('feedbackMsgLabel', c.msgLabel);
+        set('feedbackSubmit', feedbackState.submitting ? c.submitting : c.submit);
+        set('feedbackNote', c.note);
+        set('feedbackListTitle', c.listTitle);
+        const nameEl = $('feedbackName');
+        if (nameEl) nameEl.placeholder = c.namePlaceholder || '';
+        const msgEl = $('feedbackMsg');
+        if (msgEl) msgEl.placeholder = c.msgPlaceholder || '';
+        renderFeedbackList();
+      }
+
+      function setFeedbackStatus(text, ok = false) {
+        const el = $('feedbackStatus');
+        if (!el) return;
+        el.textContent = text || '';
+        el.hidden = !text;
+        el.classList.toggle('ok', !!ok);
+      }
+
+      async function loadFeedback(reset = true) {
+        if (feedbackState.loading) return;
+        if (!reset && !feedbackState.hasMore) return;
+        feedbackState.loading = true;
+        renderFeedbackList();
+        try {
+          const params = new URLSearchParams({ limit: String(FB_PAGE_SIZE) });
+          if (!reset && feedbackState.items.length) {
+            const last = feedbackState.items[feedbackState.items.length - 1];
+            if (last && last.createdAt) params.set('before', String(last.createdAt));
+          }
+          const res = await fetch('/api/feedback?' + params.toString(), { headers: { Accept: 'application/json' } });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && Array.isArray(data.items)) {
+            if (reset) {
+              feedbackState.items = data.items;
+            } else {
+              const seen = new Set(feedbackState.items.map((x) => x.id));
+              feedbackState.items = feedbackState.items.concat(data.items.filter((x) => x && !seen.has(x.id)));
+            }
+            feedbackState.hasMore = !!data.hasMore;
+            feedbackState.loaded = true;
+          }
+        } catch {}
+        feedbackState.loading = false;
+        renderFeedbackList();
+      }
+
+      async function submitFeedback(e) {
+        e.preventDefault();
+        if (feedbackState.submitting) return;
+        const c = fbCopy();
+        const msgEl = $('feedbackMsg');
+        const message = (msgEl.value || '').trim();
+        const len = [...message].length;
+        if (len < 2) {
+          setFeedbackStatus(c.errors && c.errors.tooShort);
+          msgEl.focus();
+          return;
+        }
+        if (len > 300) {
+          setFeedbackStatus(c.errors && c.errors.tooLong);
+          msgEl.focus();
+          return;
+        }
+        feedbackState.submitting = true;
+        const btn = $('feedbackSubmit');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = c.submitting || '';
+        }
+        setFeedbackStatus('');
+        try {
+          const res = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: $('feedbackName') ? $('feedbackName').value : '',
+              message,
+              lang: currentLang,
+              hp: $('feedbackHp') ? $('feedbackHp').value : '',
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.item) {
+            feedbackState.items.unshift(data.item);
+            feedbackState.items = feedbackState.items.slice(0, 60);
+            feedbackState.loaded = true;
+            msgEl.value = '';
+            if ($('feedbackCount')) $('feedbackCount').textContent = '0/300';
+            setFeedbackStatus(c.posted, true);
+            renderFeedbackList();
+          } else {
+            const map = {
+              too_short: c.errors && c.errors.tooShort,
+              too_long: c.errors && c.errors.tooLong,
+              rate_limited: c.errors && c.errors.rateLimited,
+              has_link: c.errors && c.errors.hasLink,
+            };
+            setFeedbackStatus(map[data.error] || (c.errors && c.errors.failed));
+          }
+        } catch {
+          setFeedbackStatus(c.errors && c.errors.network);
+        }
+        feedbackState.submitting = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = fbCopy().submit || '';
+        }
+      }
+
+      if ($('feedbackForm')) {
+        $('feedbackForm').addEventListener('submit', submitFeedback);
+        $('feedbackMsg').addEventListener('input', () => {
+          const n = [...($('feedbackMsg').value || '')].length;
+          $('feedbackCount').textContent = `${Math.min(n, 300)}/300`;
+        });
+        $('feedbackMore').addEventListener('click', () => loadFeedback(false));
       }
 
       function openHomeStudio(tab = 'cover') {
@@ -14668,9 +15171,7 @@
       });
 
       const landingBox = $('homeLanding');
-      landingBox.addEventListener('scroll', () => {
-        document.body.classList.toggle('landing-scrolled', landingBox.classList.contains('is-visible') && landingBox.scrollTop > 36);
-      }, { passive: true });
+      landingBox.addEventListener('scroll', syncLandingScrolled, { passive: true });
 
       $('help').onclick = () => {
         if (isHomeContext()) { scrollLandingTo('#how'); return; }

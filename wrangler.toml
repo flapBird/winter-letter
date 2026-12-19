@@ -9,7 +9,7 @@ binding = "ASSETS"
 # 关闭静态资源层的自动尾斜杠/index 重定向（默认 auto-trailing-slash 会把 /index.html 307 跳回 /，
 # 而 run_worker_first 让 Worker 对 / 又去取 /index.html，形成无限重定向 ERR_TOO_MANY_REDIRECTS）
 html_handling = "none"
-run_worker_first = ["/", "/en", "/zh", "/zh/*", "/c/*", "/api/*", "/media/*", "/pay/*", "/sitemap.xml", "/robots.txt", "/3d-christmas-card", "/deco-my-tree-alternative", "/digital-gift-card-wrapper", "/online-christmas-tree"]
+run_worker_first = ["/", "/en", "/zh", "/zh/*", "/en/*", "/c/*", "/api/*", "/media/*", "/pay/*", "/admin/*", "/sitemap.xml", "/robots.txt", "/pricing", "/terms", "/privacy", "/3d-christmas-card", "/deco-my-tree-alternative", "/digital-gift-card-wrapper", "/online-christmas-tree"]
 
 # Cloudflare D1 数据库绑定：
 # - 本地开发时保留下方全 0 占位 UUID 即可直接运行 `npx wrangler dev`（无需先建远程库！）

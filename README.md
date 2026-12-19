@@ -10,7 +10,7 @@
 
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
-| `/` | 自动识别 | 按 `Accept-Language` 自动输出纯净英文或中文 TDK（Googlebot 默认抓纯英文 TDK） |
+| `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical；`?lang=zh` 可临时切中文（支付回跳保留原语言） |
 | `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card with Music & Photos` |
 | `/zh` | 中文 | 中文独立首页：`悦笺 · 圣诞季「冬夜来信」｜3D 圣诞树互动电子贺卡` |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
@@ -19,6 +19,11 @@
 | `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
 | `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
+| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥9.9·$1.99 / 节日包 ¥59·$12.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
+| `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
+| `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
+| `/en/pricing`、`/en/terms`、`/en/privacy` | — | 301 到无 `/en` 前缀的英文规范地址 |
+| `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |
 | `/sitemap.xml` & `/robots.txt` | 自动 | 自动按当前域名动态输出全站 Sitemap（含 `xhtml:link hreflang`）并禁止收录 `/c/` 私人收礼页 |
 | `/c/:id` | 动态 | 私人收礼纯净短链（动态注入专属 OG 分享卡片 + `noindex, nofollow` 保护隐私） |
 
@@ -54,7 +59,9 @@ npx wrangler deploy
 
 ## 四、 首页落地页与增长闭环
 
-- **可滚动首页（制卡人视角）**：首屏保留可点击的 3D 烫金贺卡，下滑依次为「三步玩法」「玩法亮点」「双向互寄闭环」「适用场景」「专题指南」「我制作的贺卡」「常见问题」「底部 CTA + 页脚」；真实收礼短链 `/c/:id`、开卡后、打开抽屉/弹窗时自动让位，保持纯净收礼页。
+- **可滚动首页（制卡人视角）**：首屏保留可点击的 3D 烫金贺卡，下滑依次为「三步玩法」「玩法亮点」「双向互寄闭环」「适用场景」「专题指南」「我制作的贺卡」「常见问题」「底部 CTA」「留言板 + 页脚」；真实收礼短链 `/c/:id`、开卡后、打开抽屉/弹窗时自动让位，保持纯净收礼页。
+- **三步玩法真实截图**：三张步骤图是真实界面截图（定制抽屉 / 封存分享弹窗 / 挂满拍立得的收礼页），按语言切换 `public/img/how-step{1,2,3}-{zh,en}.webp`（900×630，10:7），点击可看大图；重新生成脚本参考 `/tmp/pw/v3/cap-final.mjs`（Playwright 走真实上传→封存→收礼流程后裁切压缩）。
+- **底部导航**：三列精简为「探索（页内锚点）/ 专题指南 / 法务与定价（定价与套餐、服务条款、隐私政策）」，底栏仅保留版权与客服邮箱 `support@yayble.com`（移除重复的语言切换与重复 CTA）；底部 CTA 下方增加「查看定价与退款政策 →」入口。
 - **移动端**：单列步骤/FAQ、两列亮点/场景、吸顶窄导航（滚过首屏后隐藏视角切换）、无横向溢出；`375×667` 等矮屏自动收起首屏描述。
 - **增长细节**：分享弹窗新增「系统分享 / WhatsApp / Telegram / 邮件 / 短信」快捷分享；封存成功的贺卡会记入浏览器本地「我制作的贺卡」，丢链接可找回；收礼人一键回赠自动预填收件人与署名；首页 FAQ 同步输出 `FAQPage` JSON-LD。
 
@@ -91,6 +98,10 @@ npx wrangler deploy
 
 **上线收款（Waffo Pancake，推荐）**
 
+> Waffo 店铺审核（Business Details / KYB，约 1–3 个工作日）硬性要求：免登录可见的**独立定价页**（方案名、价格、计费周期、是否自动续费、包含功能）、完整的**服务条款 + 隐私政策**、**页脚法务链接与客服邮箱**（当前为 `support@yayble.com`，需与审核邮箱一致）。这些页面已内置在 `/pricing`、`/terms`、`/privacy` 及 `/zh/*` 版本，并已加入 sitemap、首页页脚、付费墙与 SEO 专题页页脚。店铺「输入网址自动创建」会读取线上定价页，因此需先部署站点再一键导入，导入后核对两个一次性商品与双币种价格。
+>
+> 改价时三处同步：`src/worker.js` 的 `SKUS`、`public/index.html` 的 `FALLBACK_SKUS`（付费墙显示）、`src/seo-pages.js` 的 `PRICING_COPY` / `LEGAL_COPY`（定价页与条款）。
+
 1. 在 Waffo Dashboard → **API & Development** 创建 API Key，拿到 `Merchant ID`（`MER_...`）和 RSA 私钥（PEM）。
 2. 在 **Products** 建两个一次性（One-time）产品：`单张精致版解锁`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥9.9 / $1.99、¥59 / $12.99）。
 3. 在 **Settings → Webhooks** 添加 HTTP Webhook：`https://yayble.com/api/webhooks/waffo`，勾选 `order.completed`，复制页面上的 **Webhook Public Key**（测试 / 生产各一把）。
@@ -108,3 +119,21 @@ npx wrangler deploy
 > 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
 >
 > 注意：不配置任何支付密钥时，任何人访问 `/pay/mock` 都能免费「模拟支付成功」，**正式上线前务必配置 Waffo Pancake（或 Stripe）**。Waffo 收银台没有 `cancelUrl`，买家关闭收银台不会自动跳回，需要自己返回站点；付款成功后在收银台成功页点 **Done** 才会跳到 `successUrl`（`/?paid=1&order=...`），前端会轮询订单状态约 30 秒等待 Webhook 入账。本地 `npm run dev` 下订单与额度保存在 `.local-db/db.json`。
+
+---
+
+## 六、首页留言板（反馈 / 问题上报）
+
+首页底部（底部 CTA 与页脚之间）内置上下结构的留言板：上方为留言表单，下方为公开留言列表，方便访客反馈问题与建议。
+
+- **表单**：昵称（可选，≤20 字）、留言内容（2–300 字，带字数统计）、蜜罐字段；留言正文与昵称公开展示。不收集联系方式，也不做分类选择（表单只有昵称 + 内容两项）。
+- **接口**：`GET /api/feedback?limit=6&before=<createdAt>` 读取公开留言；`POST /api/feedback` 发布（服务端校验长度、拦截网址/域名、蜜罐、同一设备 10 分钟内最多 3 条，返回 `too_short / too_long / has_link / rate_limited`）。
+- **存储**：D1 `feedback` 表（`id, name, message, contact, category, lang, status, device_id, created_at`），首次访问自动建表，本地 `npm run dev` 存在 `.local-db/db.json`。其中 `contact` / `category` 两列仅为兼容既有表结构保留，写入恒为空 / `'idea'`，接口不再读写。
+- **站长管理**：配置 Worker secret 后访问 `/admin/feedback`，输入密钥即可查看全部留言、按「全部 / 已隐藏」筛选、隐藏/恢复或删除留言；接口为 `GET /api/feedback/admin`、`PATCH /api/feedback/:id`（`{"status":"hidden"|"visible"}`）、`DELETE /api/feedback/:id`，均需请求头 `X-Admin-Key`。
+
+```bash
+npx wrangler secret put FEEDBACK_ADMIN_KEY   # 自定义一串足够长的随机密钥
+npx wrangler deploy
+```
+
+> 未配置 `FEEDBACK_ADMIN_KEY` 时管理接口返回 503，公开留言板不受影响。`/admin/*` 已加入 `robots.txt` 禁止收录，管理页响应头带 `X-Robots-Tag: noindex, nofollow`。留言板不预置任何示例/虚假留言，空状态显示引导文案。
