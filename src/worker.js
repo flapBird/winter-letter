@@ -44,21 +44,21 @@ function randomId(len = 8) {
 }
 
 // ── 收费点（三个 SKU）：单张精致版解锁 / 亲友包 5 张 / 节日包 10 张 ──
-// 美元价按汇率约 6.7 CNY/USD 与人民币价对齐（¥9.9≈$1.49、¥39≈$5.99、¥59≈$8.99）
+// 美元价按汇率约 6.6 CNY/USD 与人民币价对齐（¥19.9≈$2.99、¥79≈$11.99、¥119≈$17.99）
 const SKUS = {
   single: {
     credits: 1,
-    price: { cny: 990, usd: 149 },
+    price: { cny: 1990, usd: 299 },
     name: { zh: '精致版贺卡 · 单张解锁', en: 'Premium Card · Single Unlock' },
   },
   pack5: {
     credits: 5,
-    price: { cny: 3900, usd: 599 },
+    price: { cny: 7900, usd: 1199 },
     name: { zh: '亲友包 · 5 张精致版', en: 'Friends Pack · 5 Premium Cards' },
   },
   pack10: {
     credits: 10,
-    price: { cny: 5900, usd: 899 },
+    price: { cny: 11900, usd: 1799 },
     name: { zh: '节日包 · 10 张精致版', en: 'Holiday Pack · 10 Premium Cards' },
   },
 };
@@ -481,49 +481,8 @@ function detectRequestLang(request, url, forcedLang = '') {
   if (forcedLang === 'en' || forcedLang === 'zh') return forcedLang;
   const qp = url.searchParams.get('lang');
   if (qp === 'en' || qp === 'zh') return qp;
-  // 首页默认英文：只有 / 的自动分流（中文浏览器 302 到 /zh）或显式 ?lang=zh 才会进入中文
+  // 首页默认英文：不按浏览器 Accept-Language 自动切换，中文用户通过 /zh、?lang=zh 或顶栏语言按钮自行选择
   return 'en';
-}
-
-// 解析 Accept-Language，判断用户浏览器首选语言是否为中文（按 q 值排序，同权重保持声明顺序）
-function prefersChineseLanguage(acceptLanguage) {
-  const list = String(acceptLanguage || '')
-    .split(',')
-    .map((raw, index) => {
-      const [tagPart, ...params] = raw.trim().split(';');
-      const tag = (tagPart || '').trim().toLowerCase();
-      let q = 1;
-      for (const p of params) {
-        const m = p.trim().match(/^q=([0-9.]+)$/i);
-        if (m) q = Number(m[1]);
-      }
-      return { tag, q: Number.isFinite(q) ? q : 0, index };
-    })
-    .filter((item) => item.tag && item.q > 0);
-  if (!list.length) return false;
-  list.sort((a, b) => b.q - a.q || a.index - b.index);
-  const top = list[0].tag;
-  return top === 'zh' || top.startsWith('zh-');
-}
-
-// 仅对默认首页 / 做中文浏览器自动分流：
-// - 中文首选语言且未手动选过英文（Cookie wl_lang）→ 302 到 /zh
-// - 非中文浏览器、爬虫、带 ?lang= / ?id= / ?view= 的链接一律保持 / 原样（默认英文页，x-default 稳定）
-function shouldAutoRedirectToZh(request, url) {
-  if (url.searchParams.has('lang') || url.searchParams.has('id') || url.searchParams.has('view')) return false;
-  const dest = (request.headers.get('Sec-Fetch-Dest') || '').toLowerCase();
-  if (dest && dest !== 'document') return false;
-  const accept = (request.headers.get('Accept') || '').toLowerCase();
-  if (accept && !accept.includes('text/html') && !accept.includes('*/*')) return false;
-  const ua = request.headers.get('User-Agent') || '';
-  // 搜索引擎与社交预览爬虫不重定向，保证 / 始终可被抓取为英文默认页
-  if (/googlebot|bingbot|baiduspider|yandexbot|duckduckbot|slurp|sogou|exabot|facebot|facebookexternalhit|applebot|petalbot|bytespider|semrushbot|ahrefsbot|mj12bot|dotbot/i.test(ua)) {
-    return false;
-  }
-  const cookie = request.headers.get('Cookie') || '';
-  const pref = cookie.match(/(?:^|;\s*)wl_lang=(en|zh)\b/);
-  if (pref) return pref[1] === 'zh';
-  return prefersChineseLanguage(request.headers.get('Accept-Language'));
 }
 
 async function loadCard(env, cardId, incrementView = false) {
@@ -778,20 +737,6 @@ export default {
 
     // ── 2. 首页与语言专属首页（/、/en、/zh）—— 动态注入纯语言 TDK + Hreflang + JSON-LD ──
     if (request.method === 'GET' && (pathname === '/' || pathname === '/en' || pathname === '/zh')) {
-      // 中文浏览器访问默认首页 / 时自动进入中文路径 /zh（/ 本身仍是英文默认页，非中文用户直接 200 英文）
-      if (pathname === '/' && shouldAutoRedirectToZh(request, url)) {
-        const target = new URL(url);
-        target.pathname = '/zh';
-        return new Response(null, {
-          status: 302,
-          headers: {
-            Location: target.toString(),
-            'Cache-Control': 'private, no-store',
-            Vary: 'Accept-Language, Cookie',
-          },
-        });
-      }
-
       const assetReq = new Request(new URL('/index.html', url.origin), request);
       const assetRes = await env.ASSETS.fetch(assetReq);
       if (!assetRes.ok) return assetRes;
@@ -818,7 +763,6 @@ export default {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-cache',
-          ...(pathname === '/' ? { Vary: 'Accept-Language, Cookie' } : {}),
         },
       });
     }

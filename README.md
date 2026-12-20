@@ -10,7 +10,7 @@
 
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
-| `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical；中文首选语言的浏览器（`Accept-Language` 首选 `zh*`）会 302 到 `/zh`（爬虫、带 `?lang=`/`?id=`/`?view=` 不跳转；手动切过语言记 `wl_lang` Cookie 后按所选语言）；`?lang=zh` 可临时切中文（支付回跳保留原语言） |
+| `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical，不按浏览器语言自动跳转；用户可通过顶栏语言按钮或 `?lang=zh` 自行切中文（支付回跳保留原语言） |
 | `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card with Music & Photos` |
 | `/zh` | 中文 | 中文独立首页：`悦笺 · 圣诞季「冬夜来信」｜3D 圣诞树互动电子贺卡` |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
@@ -19,7 +19,7 @@
 | `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
 | `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
-| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥9.9·$1.49 / 亲友包 5 张 ¥39·$5.99 / 节日包 ¥59·$8.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
+| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥19.9·$2.99 / 亲友包 5 张 ¥79·$11.99 / 节日包 ¥119·$17.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
 | `/en/pricing`、`/en/terms`、`/en/privacy` | — | 301 到无 `/en` 前缀的英文规范地址 |
@@ -69,13 +69,13 @@ npx wrangler deploy
 
 ## 五、精致版付费（单张解锁 + 亲友包 5 张 + 节日包 10 张）
 
-围绕「精致版素材」设三档收费点：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。美元价按约 6.7 CNY/USD 汇率与人民币价对齐；5 张包是中间档（比单张省约 20%），10 张包是走量档（省约 40%），用价格锚定把用户往 10 张包引导。
+围绕「精致版素材」设三档收费点：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。美元价按约 6.6 CNY/USD 汇率与人民币价对齐（$2.99 起）；5 张包是中间档（比单张省约 20%），10 张包是走量档（省约 40%），用价格锚定把用户往 10 张包引导。
 
 | SKU | 内容 | 中文价 | 英文价 | 折合每张 |
 | :--- | :--- | :--- | :--- | :--- |
-| `single` | 1 次精致版解锁（解锁当前这 1 张贺卡） | ¥9.9 | $1.49 | ¥9.9 / $1.49 |
-| `pack5` | 5 次精致版解锁（亲友包） | ¥39 | $5.99 | ¥7.8 / $1.20 |
-| `pack10` | 10 次精致版解锁（节日包） | ¥59 | $8.99 | ¥5.9 / $0.90 |
+| `single` | 1 次精致版解锁（解锁当前这 1 张贺卡） | ¥19.9 | $2.99 | ¥19.9 / $2.99 |
+| `pack5` | 5 次精致版解锁（亲友包） | ¥79 | $11.99 | ¥15.8 / $2.40 |
+| `pack10` | 10 次精致版解锁（节日包） | ¥119 | $17.99 | ¥11.9 / $1.80 |
 
 **免费 vs 精致版**
 
@@ -104,7 +104,7 @@ npx wrangler deploy
 > 改价时三处同步：`src/worker.js` 的 `SKUS`、`public/index.html` 的 `FALLBACK_SKUS`（付费墙显示）、`src/seo-pages.js` 的 `PRICING_COPY` / `LEGAL_COPY`（定价页与条款）。
 
 1. 在 Waffo Dashboard → **API & Development** 创建 API Key，拿到 `Merchant ID`（`MER_...`）和 RSA 私钥（PEM）。
-2. 在 **Products** 建三个一次性（One-time）产品：`单张精致版解锁`、`亲友包 · 5 张`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥9.9 / $1.49、¥39 / $5.99、¥59 / $8.99）。
+2. 在 **Products** 建三个一次性（One-time）产品：`单张精致版解锁`、`亲友包 · 5 张`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥19.9 / $2.99、¥79 / $11.99、¥119 / $17.99）。
 3. 在 **Settings → Webhooks** 添加 HTTP Webhook：`https://yayble.com/api/webhooks/waffo`，勾选 `order.completed`，复制页面上的 **Webhook Public Key**（测试 / 生产各一把）。
 4. 配置密钥并部署：
 
