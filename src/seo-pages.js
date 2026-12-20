@@ -495,6 +495,11 @@ export function renderSeoLandingPage(pathname, origin) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0a1824" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <title>${esc(page.title)}</title>
   <meta name="description" content="${esc(page.description)}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
@@ -566,11 +571,8 @@ export function renderSeoLandingPage(pathname, origin) {
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(232, 198, 139, 0.55);
-      background: rgba(232, 198, 139, 0.1);
-      font-size: 16px;
+      display: block;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
@@ -755,7 +757,7 @@ export function renderSeoLandingPage(pathname, origin) {
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="${homeHref}">
-        <span class="brand-seal">❄️</span>
+        <img class="brand-seal" src="/favicon.svg" alt="" width="34" height="34" />
         <span>${isEn ? 'Yayble' : '悦笺'}</span>
       </a>
       <nav class="nav-actions" aria-label="Primary">
@@ -1384,6 +1386,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 'wl_did（严格必要，1 年）：识别你的匿名钱包，使购买与额度功能正常工作。禁用后购买与额度余额将无法使用。',
+                'wl_lang（功能性，1 年）：记住你在顶栏手动切换的语言，避免中文浏览器下次访问首页时再次自动跳转到中文页。',
                 '以 winter-letter- 开头的 localStorage 键（功能性）：在你的设备上记住最近制作的贺卡与草稿，可随时在浏览器设置中清除。',
               ],
             },
@@ -1494,6 +1497,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 'wl_did (strictly necessary, 1 year): identifies your anonymous wallet so purchases and unlocks work. Disabling it will prevent purchases and unlock balances from working.',
+                'wl_lang (functional, 1 year): remembers the language you manually picked in the header so a Chinese-language browser is not sent back to the Chinese home page next time.',
                 'localStorage keys starting with winter-letter- (functional): remember your recent cards and drafts on your device; you can clear them in your browser settings at any time.',
               ],
             },
@@ -1617,11 +1621,8 @@ const INFO_CSS = `
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(232, 198, 139, 0.55);
-      background: rgba(232, 198, 139, 0.1);
-      font-size: 16px;
+      display: block;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .nav-link { padding: 6px 10px; font-size: 13px; color: var(--muted); border-radius: 999px; }
@@ -1882,6 +1883,11 @@ function renderInfoShell({ isZh, title, description, canonicalUrl, altPath, orig
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0a1824" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
@@ -1902,7 +1908,7 @@ function renderInfoShell({ isZh, title, description, canonicalUrl, altPath, orig
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="${homeHref}">
-        <span class="brand-seal">❄️</span>
+        <img class="brand-seal" src="/favicon.svg" alt="" width="34" height="34" />
         <span>${isZh ? '悦笺' : 'Yayble'}</span>
       </a>
       <nav class="nav-actions" aria-label="Primary">

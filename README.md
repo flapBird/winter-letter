@@ -10,7 +10,7 @@
 
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
-| `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical；`?lang=zh` 可临时切中文（支付回跳保留原语言） |
+| `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical；中文首选语言的浏览器（`Accept-Language` 首选 `zh*`）会 302 到 `/zh`（爬虫、带 `?lang=`/`?id=`/`?view=` 不跳转；手动切过语言记 `wl_lang` Cookie 后按所选语言）；`?lang=zh` 可临时切中文（支付回跳保留原语言） |
 | `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card with Music & Photos` |
 | `/zh` | 中文 | 中文独立首页：`悦笺 · 圣诞季「冬夜来信」｜3D 圣诞树互动电子贺卡` |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |

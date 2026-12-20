@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0a1824" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- __CF_SEO_HEAD_START__ -->
     <title>悦笺 · Yayble — 3D 圣诞树互动电子贺卡</title>
     <meta name="description" content="打开一张烫金 3D 贺卡，点亮挂满回忆拍立得的圣诞树，伴随治愈圣诞名曲与手写长信，一键生成专属收礼短链。" />
@@ -140,6 +145,7 @@
       #app button,
       #app input,
       #app aside,
+      #app .brand-home,
       .dock,
       .themes,
       .cam,
@@ -179,26 +185,40 @@
       .brand {
         gap: 11px;
       }
+      .brand-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        color: inherit;
+        text-decoration: none;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .brand-home:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 4px;
+      }
       .seal {
+        display: block;
         width: 42px;
         height: 42px;
-        border: 1px solid #d8c28f88;
         border-radius: 12px;
-        display: grid;
-        place-items: center;
-        color: var(--gold);
-        background: linear-gradient(145deg, #e9c77c12, #101d2530);
-        box-shadow: inset 0 0 0 3px #101a2122;
-      }
-      .seal .icon {
-        width: 30px;
-        height: 30px;
-        stroke-width: 1.25;
+        box-shadow: 0 6px 18px #02081259;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
       }
       .brand h1 {
         margin: 0;
         font: 600 21px/1.1 var(--serif);
         letter-spacing: 0.14em;
+        transition: color 0.25s ease;
+      }
+      .brand-home:hover h1,
+      .brand-home:focus-visible h1 {
+        color: #f3d9a4;
+      }
+      .brand-home:hover .seal {
+        transform: translateY(-1px) rotate(-3deg);
+        box-shadow: 0 9px 22px #02081266, 0 0 0 3px #e6c78c2b;
       }
       .tools {
         gap: 9px;
@@ -810,14 +830,13 @@
         .brand {
           gap: 7px;
         }
+        .brand-home {
+          gap: 7px;
+        }
         .seal {
           width: 34px;
           height: 34px;
           border-radius: 10px;
-        }
-        .seal .icon {
-          width: 25px;
-          height: 25px;
         }
         .brand h1 {
         margin: 0;
@@ -3898,8 +3917,10 @@
     <div id="app">
       <header class="header">
         <div class="brand">
-          <span class="seal"><svg class="icon"><use href="#i-snow" /></svg></span>
-          <h1 id="brandTitle" aria-label="悦笺 · 3D 圣诞树互动贺卡">悦笺</h1>
+          <a class="brand-home" id="brandHome" href="/" aria-label="悦笺 — 回到首页" title="回到首页">
+            <img class="seal" src="/favicon.svg" alt="" width="42" height="42" decoding="async" />
+            <h1 id="brandTitle" aria-label="悦笺 · 3D 圣诞树互动贺卡">悦笺</h1>
+          </a>
           <!-- 制卡人与收礼人双端视角切换器（真实收礼短链打开时自动隐藏，呈现 100% 纯净收礼页） -->
           <div class="role-switch" id="creatorRoleBar">
             <button type="button" class="role-btn active" id="roleSenderBtn" title="编辑定制贺卡">
@@ -13332,6 +13353,14 @@
         window.__proStateCopy = window.__isRecipientView ? d.stateCopyRecipient : d.stateCopySender;
 
         $('brandTitle').textContent = d.brand;
+        $('brandTitle').setAttribute('aria-label', currentLang === 'en' ? 'Yayble · 3D Christmas Card' : '悦笺 · 3D 圣诞树互动贺卡');
+        const brandHome = $('brandHome');
+        if (brandHome) {
+          brandHome.href = currentLang === 'zh' ? '/zh' : '/';
+          const homeLabel = currentLang === 'en' ? 'Yayble — Back to home' : '悦笺 — 回到首页';
+          brandHome.setAttribute('aria-label', homeLabel);
+          brandHome.title = currentLang === 'en' ? 'Back to home' : '回到首页';
+        }
         $('roleSenderLabel').textContent = d.roleSender;
         $('roleRecipientLabel').textContent = d.roleRecipient;
         $('langBtn').textContent = d.langSwitch;
@@ -13460,6 +13489,10 @@
         $('cardPresets').innerHTML = '';
         applyLanguageAndState(true);
         syncHomeSeoHead(true);
+        // 记住手动选择的语言（1 年）：避免中文浏览器下次访问 / 时又被自动分流到 /zh
+        try {
+          document.cookie = `wl_lang=${currentLang}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        } catch {}
         feedback(currentLang === 'en' ? 'English Edition' : '已切换为中文版');
       };
 
@@ -15334,6 +15367,27 @@
 
       const landingBox = $('homeLanding');
       landingBox.addEventListener('scroll', syncLandingScrolled, { passive: true });
+
+      // 点击左上角品牌图标/名称回到首页：已在首页时收起浮层并回到首屏顶部，其余情况走正常链接跳转
+      $('brandHome').addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const rawPath = location.pathname.replace(/\/+$/, '') || '/';
+        const onHome = ['/', '/en', '/zh'].includes(rawPath);
+        if (!onHome || isStrictRecipientUrl) return;
+        e.preventDefault();
+        closeAnyModal();
+        if (isLocalPreviewingRecipient) {
+          isLocalPreviewingRecipient = false;
+          refresh();
+        }
+        if (fsm === 'TREE' && !transition) {
+          goClose();
+        } else if (fsm === 'PHOTOS' && !transition) {
+          photoTransition(false, () => { if (fsm === 'TREE' && !transition) goClose(); });
+        } else if (landingBox) {
+          landingBox.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
 
       $('help').onclick = () => {
         if (isHomeContext()) { scrollLandingTo('#how'); return; }

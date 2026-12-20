@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Yayble">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d4159" />
+      <stop offset="0.52" stop-color="#0c2032" />
+      <stop offset="1" stop-color="#07121e" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.18" r="0.72">
+      <stop offset="0" stop-color="#5fa8c4" stop-opacity="0.34" />
+      <stop offset="0.6" stop-color="#2a607a" stop-opacity="0.08" />
+      <stop offset="1" stop-color="#0a1824" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3d4" />
+      <stop offset="0.42" stop-color="#f0cd8e" />
+      <stop offset="1" stop-color="#c8924a" />
+    </linearGradient>
+    <linearGradient id="goldDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8bd74" />
+      <stop offset="1" stop-color="#b87f3a" />
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e6" />
+      <stop offset="1" stop-color="#ecc98a" />
+    </linearGradient>
+    <linearGradient id="wax" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c25567" />
+      <stop offset="1" stop-color="#7a2839" />
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#020a12" flood-opacity="0.55" />
+    </filter>
+  </defs>
+
+  <!-- 圆角底：深夜蓝绿渐变 + 左上柔光 -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <rect width="512" height="512" rx="116" fill="url(#glow)" />
+  <!-- 内圈烫金细边 -->
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="url(#gold)" stroke-opacity="0.5" stroke-width="5" />
+
+  <!-- 细雪点 -->
+  <g fill="#fff3d4">
+    <circle cx="118" cy="126" r="5" opacity="0.55" />
+    <circle cx="404" cy="118" r="6.5" opacity="0.45" />
+    <circle cx="426" cy="196" r="4" opacity="0.4" />
+    <circle cx="92" cy="214" r="4.5" opacity="0.35" />
+    <circle cx="382" cy="418" r="5" opacity="0.3" />
+    <circle cx="132" cy="420" r="3.5" opacity="0.3" />
+  </g>
+
+  <!-- 信封上方的星芒（冬夜来信的微光） -->
+  <g filter="url(#soft)">
+    <path d="M256 78 C262 108 270 116 300 122 C270 128 262 136 256 166 C250 136 242 128 212 122 C242 116 250 108 256 78 Z" fill="url(#gold)" />
+    <path d="M168 138 C171 153 175 157 190 160 C175 163 171 167 168 182 C165 167 161 163 146 160 C161 157 165 153 168 138 Z" fill="#ffecc4" opacity="0.92" />
+    <path d="M352 132 C356 151 361 156 380 160 C361 164 356 169 352 188 C348 169 343 164 324 160 C343 156 348 151 352 132 Z" fill="#ffecc4" opacity="0.88" />
+  </g>
+
+  <!-- 烫金信封 -->
+  <g filter="url(#soft)">
+    <rect x="112" y="204" width="288" height="196" rx="30" fill="url(#goldDeep)" />
+    <rect x="112" y="200" width="288" height="196" rx="30" fill="url(#gold)" />
+    <!-- 信封开口折页 -->
+    <path d="M112 232 Q112 200 144 200 L368 200 Q400 200 400 232 L256 330 Z" fill="url(#flap)" />
+    <path d="M126 222 L256 322 L386 222" fill="none" stroke="#0a1a29" stroke-opacity="0.82" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- 底部两侧折线 -->
+    <path d="M124 392 L222 310 M388 392 L290 310" fill="none" stroke="#a56f2f" stroke-opacity="0.5" stroke-width="9" stroke-linecap="round" />
+    <!-- 火漆印 -->
+    <circle cx="256" cy="324" r="41" fill="url(#wax)" stroke="#f4d79c" stroke-width="6" />
+    <circle cx="256" cy="324" r="31" fill="none" stroke="#ffd9c2" stroke-opacity="0.35" stroke-width="4" />
+    <path d="M256 300 C260 317 265 322 282 326 C265 330 260 335 256 352 C252 335 247 330 230 326 C247 322 252 317 256 300 Z" fill="#ffe9c4" />
+  </g>
+</svg>
