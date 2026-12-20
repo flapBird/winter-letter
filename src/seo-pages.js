@@ -815,12 +815,9 @@ export function renderSeoLandingPage(pathname, origin) {
 
   <footer>
     <div class="foot-links">
-      <a href="/en">English 3D App</a>
-      <a href="/zh">中文 3D 首页</a>
-      <a href="/3d-christmas-card">3D Christmas Card</a>
-      <a href="/online-christmas-tree">Online Photo Christmas Tree</a>
-      <a href="/zh/3d-christmas-card">3D 圣诞电子贺卡</a>
-      <a href="/zh/christmas-tree-album">圣诞树照片相册</a>
+      <a href="${homeHref}">${isEn ? 'Home' : '首页'}</a>
+      <a href="${isEn ? '/3d-christmas-card' : '/zh/3d-christmas-card'}">${isEn ? '3D Christmas Card' : '3D 圣诞电子贺卡'}</a>
+      <a href="${isEn ? '/online-christmas-tree' : '/zh/christmas-tree-album'}">${isEn ? 'Online Photo Christmas Tree' : '圣诞树照片相册'}</a>
     </div>
     <div class="foot-links">
       <a href="${isEn ? '/pricing' : '/zh/pricing'}">${isEn ? 'Pricing' : '定价'}</a>

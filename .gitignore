@@ -3,3 +3,7 @@ node_modules/
 .local-db/
 *.log
 .DS_Store
+
+# 本地推广素材（大体积视频/封面）与项目工作记忆，不入库
+promo/
+.workbuddy-ai/

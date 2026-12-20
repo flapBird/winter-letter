@@ -2445,44 +2445,72 @@
         border: 1px solid rgba(230, 199, 140, 0.28);
       }
 
-      /* 亮点卡片 */
+      /* 亮点卡片：左图标 + 右标题，下方说明 */
       .feature-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 14px;
       }
       .feature-card {
+        position: relative;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 18px;
+        align-items: stretch;
+        gap: 10px;
+        padding: 18px 18px 17px;
         border-radius: 18px;
         text-align: left;
-        background: rgba(255, 255, 255, 0.035);
+        background: linear-gradient(165deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
         border: 1px solid rgba(211, 224, 222, 0.13);
-        transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+        transition: border-color 0.2s, background-color 0.2s, transform 0.2s, box-shadow 0.2s;
       }
       .feature-card:hover {
         border-color: rgba(230, 199, 140, 0.5);
         background: rgba(230, 199, 140, 0.075);
         transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(2, 8, 18, 0.35);
+      }
+      .feature-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
       }
       .feature-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+        width: 42px;
+        height: 42px;
+        flex: none;
+        border-radius: 13px;
         display: grid;
         place-items: center;
-        font-size: 20px;
-        background: rgba(230, 199, 140, 0.12);
-        border: 1px solid rgba(230, 199, 140, 0.26);
+        color: #f2d7a2;
+        background:
+          radial-gradient(circle at 30% 20%, rgba(255, 236, 196, 0.28), transparent 62%),
+          linear-gradient(150deg, rgba(230, 199, 140, 0.26), rgba(230, 199, 140, 0.06));
+        border: 1px solid rgba(230, 199, 140, 0.34);
+        box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.22), 0 6px 16px rgba(2, 8, 18, 0.32);
+        transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+      }
+      .feature-icon svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .feature-card:hover .feature-icon {
+        color: #ffe7b8;
+        border-color: rgba(230, 199, 140, 0.6);
+        box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.3), 0 6px 18px rgba(230, 199, 140, 0.16);
       }
       .feature-card strong {
-        font: 600 15px/1.4 var(--serif);
+        font: 600 15.5px/1.35 var(--serif);
         color: #fff5e3;
+        letter-spacing: 0.01em;
       }
-      .feature-card > span:last-child {
+      .feature-desc {
         font-size: 12px;
         line-height: 1.66;
         color: #a3b6ba;
@@ -3053,6 +3081,29 @@
         color: #f3d9a8;
       }
 
+      /* 首屏 3D 贺卡随落地页滚动淡出：滚过首屏后隐藏画布并暂停渲染，避免快速上下滑动时卡片在内容区后面闪现/透出 */
+      #stage {
+        transition: opacity 0.42s ease;
+      }
+      #stage.stage-pending {
+        opacity: 0 !important;
+        transition: none;
+      }
+      .shade {
+        transition: opacity 0.32s ease;
+      }
+      body.landing-mode {
+        background: #08141f;
+      }
+      body.landing-mode #stage,
+      body.landing-mode .shade {
+        opacity: calc(1 - var(--landing-fade, 0));
+        transition: none;
+      }
+      body.landing-mode.landing-deep #stage,
+      body.landing-mode.landing-deep .shade {
+        visibility: hidden;
+      }
       /* 落地页显示时隐藏舞台悬浮层；滚过首屏后只淡入 header 的 ::before 背景条（不改 header 位置/内边距，避免滚动时标题抖动） */
       .header {
         z-index: 12;
@@ -3187,18 +3238,24 @@
         }
         .feature-card {
           padding: 13px;
-          gap: 6px;
+          gap: 8px;
+        }
+        .feature-head {
+          gap: 9px;
         }
         .feature-icon {
-          width: 34px;
-          height: 34px;
-          font-size: 17px;
-          border-radius: 10px;
+          width: 36px;
+          height: 36px;
+          border-radius: 11px;
+        }
+        .feature-icon svg {
+          width: 19px;
+          height: 19px;
         }
         .feature-card strong {
           font-size: 13.5px;
         }
-        .feature-card > span:last-child {
+        .feature-desc {
           font-size: 11.5px;
           line-height: 1.6;
         }
@@ -3797,6 +3854,42 @@
         <symbol id="i-trophy" viewBox="0 0 24 24">
           <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5m-4 2h8" />
         </symbol>
+        <!-- 首页玩法亮点：定制线性图标 -->
+        <symbol id="i-feat-card" viewBox="0 0 24 24">
+          <rect x="3" y="8.6" width="18" height="11" rx="2.4" />
+          <path d="M3.8 10.8 12 16.3l8.2-5.5" />
+          <path d="M18.1 2.1l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" />
+        </symbol>
+        <symbol id="i-feat-photo" viewBox="0 0 24 24">
+          <rect x="4.2" y="2.8" width="15.6" height="18.4" rx="2.4" />
+          <rect x="7.4" y="5.8" width="9.2" height="8.6" rx="1.2" />
+          <path d="M8.2 12.6l2.2-2.3 1.7 1.6 1.2-1.1 2 2" />
+          <path d="M8.2 17.6h7.6" />
+        </symbol>
+        <symbol id="i-feat-music" viewBox="0 0 24 24">
+          <path d="M9.2 17.6V5.8l9.6-1.9v11.4" />
+          <circle cx="6.8" cy="17.6" r="2.4" />
+          <circle cx="16.4" cy="15.3" r="2.4" />
+        </symbol>
+        <symbol id="i-feat-letter" viewBox="0 0 24 24">
+          <rect x="3" y="5.4" width="18" height="13.2" rx="2.4" />
+          <path d="M3.7 7.6 12 13.5l8.3-5.9" />
+          <circle cx="12" cy="15.4" r="1.9" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="i-feat-qr" viewBox="0 0 24 24">
+          <rect x="3.4" y="3.4" width="6.6" height="6.6" rx="1.4" />
+          <rect x="14" y="3.4" width="6.6" height="6.6" rx="1.4" />
+          <rect x="3.4" y="14" width="6.6" height="6.6" rx="1.4" />
+          <rect x="5.8" y="5.8" width="1.8" height="1.8" rx=".4" fill="currentColor" stroke="none" />
+          <rect x="16.4" y="5.8" width="1.8" height="1.8" rx=".4" fill="currentColor" stroke="none" />
+          <rect x="5.8" y="16.4" width="1.8" height="1.8" rx=".4" fill="currentColor" stroke="none" />
+          <path d="M14 14h2.6v2.6H14zM17.9 17.9h2.7v2.7h-2.7zM17.9 14h2.7M14 17.9v2.7" />
+        </symbol>
+        <symbol id="i-feat-gift" viewBox="0 0 24 24">
+          <rect x="3.4" y="8.4" width="17.2" height="4" rx="1.3" />
+          <path d="M5 12.4v6.9a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8v-6.9M12 8.4v12.7" />
+          <path d="M12 8.4C10.6 5.4 7.2 4.8 7.2 7c0 1.2 1.5 1.4 4.8 1.4zm0 0c1.4-3 4.8-3.6 4.8-1.4 0 1.2-1.5 1.4-4.8 1.4z" />
+        </symbol>
       </defs>
     </svg>
     <main id="stage" tabindex="0" aria-label="烫金贺卡与三维圣诞树互动场景"></main>
@@ -3919,34 +4012,46 @@
             </div>
             <div class="feature-grid" id="homeFeaturesGrid">
               <button type="button" class="feature-card" data-go="studio" data-tab="cover">
-                <span class="feature-icon" aria-hidden="true">🎴</span>
-                <strong>烫金贺卡开箱</strong>
-                <span>收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。</span>
+                <span class="feature-head">
+                  <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-card" /></svg></span>
+                  <strong>烫金贺卡开箱</strong>
+                </span>
+                <span class="feature-desc">收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="photos">
-                <span class="feature-icon" aria-hidden="true">📷</span>
-                <strong>拍立得记忆树</strong>
-                <span>挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。</span>
+                <span class="feature-head">
+                  <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-photo" /></svg></span>
+                  <strong>拍立得记忆树</strong>
+                </span>
+                <span class="feature-desc">挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="music">
-                <span class="feature-icon" aria-hidden="true">🎵</span>
-                <strong>3 首圣诞名曲</strong>
-                <span>八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。</span>
+                <span class="feature-head">
+                  <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-music" /></svg></span>
+                  <strong>3 首圣诞名曲</strong>
+                </span>
+                <span class="feature-desc">八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="letter">
-                <span class="feature-icon" aria-hidden="true">💌</span>
-                <strong>火漆长信</strong>
-                <span>把说不出口的话写进一封带火漆封印的长信，等树亮起后慢慢展信阅读。</span>
+                <span class="feature-head">
+                  <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-letter" /></svg></span>
+                  <strong>火漆长信</strong>
+                </span>
+                <span class="feature-desc">把说不出口的话写进一封带火漆封印的长信，等树亮起后慢慢展信阅读。</span>
               </button>
               <button type="button" class="feature-card" data-go="demo">
-                <span class="feature-icon" aria-hidden="true">🖼️</span>
-                <strong>专属短链 + 扫码海报</strong>
-                <span>一条 /c/ 短链直达收礼现场，还能生成 9:16 带二维码的纪念海报晒朋友圈。</span>
+                <span class="feature-head">
+                  <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-qr" /></svg></span>
+                  <strong>专属短链 + 扫码海报</strong>
+                </span>
+                <span class="feature-desc">一条 /c/ 短链直达收礼现场，还能生成 9:16 带二维码的纪念海报晒朋友圈。</span>
               </button>
               <button type="button" class="feature-card" data-go="demo">
-                <span class="feature-icon" aria-hidden="true">🎁</span>
-                <strong>收礼人一键回赠</strong>
-                <span>Ta 打开后可以一键回赠同款，自动填好你的名字，祝福变成双向奔赴。</span>
+                <span class="feature-head">
+                  <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-gift" /></svg></span>
+                  <strong>收礼人一键回赠</strong>
+                </span>
+                <span class="feature-desc">Ta 打开后可以一键回赠同款，自动填好你的名字，祝福变成双向奔赴。</span>
               </button>
             </div>
           </div>
@@ -4231,7 +4336,7 @@
           <div class="card-preview-wrap">
             <img id="cardPreviewImg" alt="圣诞贺卡预览" />
           </div>
-          <div class="preset-heading"><strong id="presetTitle">选择祝福语</strong><small>上下滑动，查看更多</small></div>
+          <div class="preset-heading"><strong id="presetTitle">选择祝福语</strong><small id="presetHint">上下滑动，查看更多</small></div>
           <div class="preset-chips" id="cardPresets" role="group" aria-labelledby="presetTitle" tabindex="0"></div>
           <div class="modal-actions">
             <button type="button" class="primary" id="saveCardBtn"><svg class="icon"><use href="#i-card" /></svg>保存贺卡图片</button>
@@ -4413,16 +4518,16 @@
             <h2 id="guidesTitle">❄ 冬日专题与玩法</h2>
             <button type="button" class="modal-close" id="closeGuidesModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
-          <p class="modal-tip" style="margin:0 0 4px;text-align:left">选一篇专题，看看不同玩法、横向对比与成品示例。</p>
-          <div class="guides-group">
-            <h3>中文专题</h3>
+          <p class="modal-tip" id="guidesModalTip" style="margin:0 0 4px;text-align:left">选一篇专题，看看不同玩法、横向对比与成品示例。</p>
+          <div class="guides-group" id="guidesGroupZh">
+            <h3 id="guidesGroupZhTitle">中文专题</h3>
             <div class="guides-list">
               <a class="guide-item" href="/zh/3d-christmas-card"><strong>3D 圣诞电子贺卡</strong><span>把照片、长信与配乐装进一张 3D 烫金贺卡</span></a>
               <a class="guide-item" href="/zh/christmas-tree-album"><strong>圣诞树照片相册</strong><span>挂在松枝上的拍立得回忆，可 360° 旋转欣赏</span></a>
             </div>
           </div>
-          <div class="guides-group">
-            <h3>English Guides</h3>
+          <div class="guides-group" id="guidesGroupEn">
+            <h3 id="guidesGroupEnTitle">English Guides</h3>
             <div class="guides-list">
               <a class="guide-item" href="/3d-christmas-card"><strong>3D Christmas Card</strong><span>An interactive greeting card with photos, music &amp; a letter</span></a>
               <a class="guide-item" href="/online-christmas-tree"><strong>Online Christmas Tree</strong><span>Turn family &amp; couple photos into a glowing 3D tree</span></a>
@@ -12079,6 +12184,12 @@
       function render(stamp) {
         frameId = 0;
         if (document.hidden || interruption) return;
+        // 落地页已滚过首屏：3D 画布被隐藏，暂停场景更新与绘制，避免快速上下滑动时和内容区抢合成器资源；
+        // 回到首屏（或打开抽屉/弹窗）时由 syncLandingScrolled / wake 恢复。
+        if (document.body.classList.contains('landing-mode') && document.body.classList.contains('landing-deep')) {
+          lastStamp = 0;
+          return;
+        }
         const elapsed = lastStamp ? (stamp - lastStamp) / 1000 : 1 / 60,
           dt = clamp(elapsed, 0, 0.09);
         lastStamp = stamp;
@@ -12191,13 +12302,14 @@
         resize();
         activateFlat('');
         // 三维组件就绪前先隐藏 2D 兼容画面，避免首屏闪一下兼容封面再切换；超时或失败时才淡入兼容画面。
-        stage.style.opacity = '0';
+        // 用 class 而不是内联 opacity，滚动淡出（--landing-fade）才能接管画布透明度。
+        stage.classList.add('stage-pending');
         let stageRevealed = false;
         const revealStage = () => {
           if (stageRevealed) return;
           stageRevealed = true;
-          stage.style.transition = 'opacity .42s ease';
-          stage.style.opacity = '1';
+          stage.classList.remove('stage-pending');
+          if (stage.animate) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });
         };
         const flatRevealTimer = setTimeout(revealStage, 1600);
         lastView = snapshot(0);
@@ -12548,6 +12660,13 @@
           langSwitch: 'EN',
           guidesBtn: '❄ 专题',
           guidesTitle: '❄ 冬日专题与玩法',
+          guidesModalTip: '选一篇专题，看看不同玩法、横向对比与成品示例。',
+          guidesGroupZh: '中文专题',
+          guidesGroupEn: 'English Guides',
+          guidesCta: '✨ 立即免费定制我的 3D 贺卡',
+          modalCloseLabel: '关闭',
+          guideMoreBtn: '查看全部 4 个专题 →',
+          guideCloseAria: '关闭玩法指南',
           themes: ['经典红绿金', '冰雪蓝银', '粉金梦幻', '极光流金'],
           effects: { firework: '烟花', heart: '爱心', snow: '大雪', light: '点亮', scatter: '吹散' },
           musicModes: [
@@ -12655,12 +12774,12 @@
             featuresTitle: '一张贺卡里，藏着一整棵圣诞树',
             featuresSub: '不是一张静态图片，而是一个可以打开、旋转、阅读、回赠的 3D 礼物现场。',
             features: [
-              { icon: '🎴', t: '烫金贺卡开箱', d: '收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。', go: 'studio', tab: 'cover' },
-              { icon: '📷', t: '拍立得记忆树', d: '挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。', go: 'studio', tab: 'photos' },
-              { icon: '🎵', t: '3 首圣诞名曲', d: '八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。', go: 'studio', tab: 'music' },
-              { icon: '💌', t: '火漆长信', d: '把说不出口的话写进一封带火漆封印的长信，等树亮起后慢慢展信阅读。', go: 'studio', tab: 'letter' },
-              { icon: '🖼️', t: '专属短链 + 扫码海报', d: '一条 /c/ 短链直达收礼现场，还能生成 9:16 带二维码的纪念海报晒朋友圈。', go: 'demo' },
-              { icon: '🎁', t: '收礼人一键回赠', d: 'Ta 打开后可以一键回赠同款，自动填好你的名字，祝福变成双向奔赴。', go: 'demo' },
+              { icon: 'i-feat-card', t: '烫金贺卡开箱', d: '收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。', go: 'studio', tab: 'cover' },
+              { icon: 'i-feat-photo', t: '拍立得记忆树', d: '挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。', go: 'studio', tab: 'photos' },
+              { icon: 'i-feat-music', t: '3 首圣诞名曲', d: '八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。', go: 'studio', tab: 'music' },
+              { icon: 'i-feat-letter', t: '火漆长信', d: '把说不出口的话写进一封带火漆封印的长信，等树亮起后慢慢展信阅读。', go: 'studio', tab: 'letter' },
+              { icon: 'i-feat-qr', t: '专属短链 + 扫码海报', d: '一条 /c/ 短链直达收礼现场，还能生成 9:16 带二维码的纪念海报晒朋友圈。', go: 'demo' },
+              { icon: 'i-feat-gift', t: '收礼人一键回赠', d: 'Ta 打开后可以一键回赠同款，自动填好你的名字，祝福变成双向奔赴。', go: 'demo' },
             ],
             loopEyebrow: 'THE LOOP',
             loopTitle: '不是发完就结束，而是一次双向互寄',
@@ -12764,6 +12883,13 @@
           langSwitch: '中文',
           guidesBtn: '❄ Guides',
           guidesTitle: '❄ Yayble Guides',
+          guidesModalTip: 'Pick a guide to explore each format, compare features and see finished examples.',
+          guidesGroupZh: '中文专题',
+          guidesGroupEn: 'Holiday Guides',
+          guidesCta: '✨ Create My Free 3D Card Now',
+          modalCloseLabel: 'Close',
+          guideMoreBtn: 'View all guides →',
+          guideCloseAria: 'Close how-it-works guide',
           themes: ['Crimson & Gold', 'Frosted Silver', 'Rose Gold Dream', 'Northern Aurora'],
           effects: { firework: 'Fireworks', heart: 'Hearts', snow: 'Snowfall', light: 'Starlight', scatter: 'Breeze' },
           musicModes: [
@@ -12871,12 +12997,12 @@
             featuresTitle: 'A whole Christmas tree inside one card',
             featuresSub: 'Not a static image — an interactive 3D gift they can open, orbit, read and send back.',
             features: [
-              { icon: '🎴', t: 'Gilt Card Unboxing', d: 'Their name is embossed in gold foil. Tap the cover to open it and watch golden dust light up the tree.', go: 'studio', tab: 'cover' },
-              { icon: '📷', t: 'Polaroid Memory Tree', d: 'Hang 3–12 photos, orbit 360°, zoom in, and add a handwritten caption to each one.', go: 'studio', tab: 'photos' },
-              { icon: '🎵', t: '3 Holiday Melodies', d: 'Music-box Jingle Bells, starlight harp Silent Night and warm carillon Merry Wish play as the card opens.', go: 'studio', tab: 'music' },
-              { icon: '💌', t: 'Wax-Seal Letter', d: 'Pour the things you never say into a sealed letter and read it slowly after the tree lights up.', go: 'studio', tab: 'letter' },
-              { icon: '🖼️', t: 'Short Link + QR Poster', d: 'One /c/ link opens the gift page, plus a 9:16 story poster with a scannable QR code.', go: 'demo' },
-              { icon: '🎁', t: 'One-Tap Reply', d: 'After opening, they can send one back in one tap — your name is pre-filled, so the wish travels both ways.', go: 'demo' },
+              { icon: 'i-feat-card', t: 'Gilt Card Unboxing', d: 'Their name is embossed in gold foil. Tap the cover to open it and watch golden dust light up the tree.', go: 'studio', tab: 'cover' },
+              { icon: 'i-feat-photo', t: 'Polaroid Memory Tree', d: 'Hang 3–12 photos, orbit 360°, zoom in, and add a handwritten caption to each one.', go: 'studio', tab: 'photos' },
+              { icon: 'i-feat-music', t: '3 Holiday Melodies', d: 'Music-box Jingle Bells, starlight harp Silent Night and warm carillon Merry Wish play as the card opens.', go: 'studio', tab: 'music' },
+              { icon: 'i-feat-letter', t: 'Wax-Seal Letter', d: 'Pour the things you never say into a sealed letter and read it slowly after the tree lights up.', go: 'studio', tab: 'letter' },
+              { icon: 'i-feat-qr', t: 'Short Link + QR Poster', d: 'One /c/ link opens the gift page, plus a 9:16 story poster with a scannable QR code.', go: 'demo' },
+              { icon: 'i-feat-gift', t: 'One-Tap Reply', d: 'After opening, they can send one back in one tap — your name is pre-filled, so the wish travels both ways.', go: 'demo' },
             ],
             loopEyebrow: 'THE LOOP',
             loopTitle: 'It doesn’t end when you hit send',
@@ -12899,13 +13025,11 @@
               { e: '💐', t: 'Someone to Thank', d: 'A late thank-you is still right on time' },
             ],
             guidesHeading: '📚 Holiday Guides',
-            guidesSub: 'Want to see examples and full tutorials? These 4 guides cover every step.',
-            allGuides: 'All 4 →',
+            guidesSub: 'Want to see examples and full tutorials? These 2 guides cover every step.',
+            allGuides: 'All guides →',
             guides: [
               { href: '/3d-christmas-card', t: 'Interactive 3D Christmas Card', d: 'A gilt greeting card with music, letter & Polaroid tree' },
               { href: '/online-christmas-tree', t: 'Online Photo Christmas Tree', d: 'Turn family & couple photos into hanging Polaroids' },
-              { href: '/zh/3d-christmas-card', t: '3D 圣诞电子贺卡定制 (中文)', d: '烫金贺卡 · 配乐、长信与拍立得照片树全流程' },
-              { href: '/zh/christmas-tree-album', t: '3D 圣诞树照片相册 (中文)', d: '把 12 张情侣/家人合照变成挂满松枝的拍立得' },
             ],
             faqTitle: 'Frequently Asked Questions',
             faqSub: 'Everything you might want to know about creating, opening and privacy.',
@@ -13213,6 +13337,13 @@
         $('langBtn').textContent = d.langSwitch;
         $('guidesBtn').textContent = d.guidesBtn;
         $('guidesTitle').textContent = d.guidesTitle;
+        $('guidesModalTip').textContent = d.guidesModalTip;
+        $('guidesGroupZhTitle').textContent = d.guidesGroupZh;
+        $('guidesGroupEnTitle').textContent = d.guidesGroupEn;
+        $('guidesStartStudioBtn').textContent = d.guidesCta;
+        $('closeGuidesModal').setAttribute('aria-label', d.modalCloseLabel);
+        // 英文界面下只展示英文专题，避免出现中文 Guides
+        $('guidesGroupZh').hidden = currentLang === 'en';
         $('readLetterLabel').textContent = d.readLetter;
         $('returnBook').textContent = d.returnBook;
 
@@ -13262,8 +13393,12 @@
         $('lblCaptionList').textContent = d.drawer.captionList;
         $('previewRecipientBtn').textContent = d.drawer.previewBtn;
         $('sealShareBtn').textContent = d.drawer.sealBtn;
+        // 同步照片计数与配文列表的语言（不依赖 3D 场景是否就绪）
+        renderStudioCaptionList();
 
         $('cardModalTitle').textContent = d.poster.modalTitle;
+        $('presetTitle').textContent = currentLang === 'en' ? 'Pick a wish' : '选择祝福语';
+        $('presetHint').textContent = currentLang === 'en' ? 'Scroll for more' : '上下滑动，查看更多';
         $('saveCardBtn').innerHTML = icon('card') + d.poster.saveBtn;
         $('regenCardBtn').textContent = d.poster.regenBtn;
         $('cardSaveTip').textContent = d.poster.tip;
@@ -13422,12 +13557,18 @@
 
       function renderStudioCaptionList() {
         const list = $('studioCaptionList');
+        // 照片计数与 3D 场景是否就绪无关：先按当前语言写入，避免英文界面残留初始中文
+        const statEl = $('studioPhotoStat');
+        if (statEl) {
+          const album = world?.album;
+          const custom = album?.customCount || 0;
+          statEl.textContent = currentLang === 'en'
+            ? (custom ? `${album.count} custom photos` : '12 vintage prints')
+            : (custom ? `已选 ${album.count} 张真机照片` : '当前 12 张默认插画');
+        }
         list.innerHTML = '';
         if (!world) return;
         const a = world.album;
-        $('studioPhotoStat').textContent = currentLang === 'en'
-          ? (a.customCount ? `${a.count} custom photos` : `12 vintage prints`)
-          : (a.customCount ? `已选 ${a.count} 张真机照片` : `当前 12 张默认插画`);
         const caps = a.getAllCaptions ? a.getAllCaptions() : [];
         caps.forEach((cap, idx) => {
           const row = document.createElement('div');
@@ -14469,7 +14610,10 @@
 
       function syncGuideLanguage() {
         const en = currentLang === 'en';
+        const g = tDict();
         $('guideTitleText').textContent = en ? 'How It Works' : '玩法指南';
+        $('guideMoreBtn').textContent = g.guideMoreBtn;
+        $('closeHelp').setAttribute('aria-label', g.guideCloseAria);
         $('guideLeadText').innerHTML = en
           ? 'Tap the gilt greeting card to open your 3D Christmas tree, drag 360° to orbit, pinch or scroll to zoom.<br>Tap "Customize" to write your wish, upload Polaroids, pick music &amp; create a share link.'
           : '轻点烫金贺卡打开 3D 圣诞树，拖动可 360° 旋转，双指或滚轮缩放。<br>点左上角「定制送礼」写下祝福、传照片、选配乐，即可生成专属收礼短链。';
@@ -14777,7 +14921,10 @@
         const modalOpen = ALL_MODALS.some((id) => { const el = $(id); return el && !el.hidden; });
         return !inRecipient && fsm === 'BOOK' && !transition && !studioOpen && !modalOpen;
       }
-      // 滚动吸顶条状态：滞回阈值（下滑 > 56px 才显示，回到 < 24px 才隐藏），避免在临界点反复切换造成闪烁
+      // 滚动吸顶条状态：滞回阈值（下滑 > 56px 才显示，回到 < 24px 才隐藏），避免在临界点反复切换造成闪烁。
+      // 同时按首屏滚动进度淡出背景 3D 贺卡（--landing-fade）；滚过首屏后加 .landing-deep 隐藏并暂停画布，
+      // 避免快速上下滑动时卡片在内容区后面闪现。
+      let lastLandingFade = -1;
       function syncLandingScrolled() {
         const box = $('homeLanding');
         if (!box) return;
@@ -14786,6 +14933,19 @@
         const on = document.body.classList.contains('landing-scrolled');
         const next = visible && (on ? y > 24 : y > 56);
         if (next !== on) document.body.classList.toggle('landing-scrolled', next);
+        const hero = $('landingHero');
+        const span = Math.max(1, (hero ? hero.offsetHeight : innerHeight) * 0.62);
+        const fade = Math.round(Math.max(0, Math.min(1, y / span)) * 100) / 100;
+        if (fade !== lastLandingFade) {
+          lastLandingFade = fade;
+          document.body.style.setProperty('--landing-fade', String(fade));
+        }
+        const deep = visible && fade >= 1;
+        const wasDeep = document.body.classList.contains('landing-deep');
+        if (deep !== wasDeep) {
+          document.body.classList.toggle('landing-deep', deep);
+          if (!deep) wake();
+        }
       }
       function syncHomeShowcase() {
         const show = isHomeContext();
@@ -14839,9 +14999,11 @@
         set('homeFeaturesSub', h.featuresSub);
         $('homeFeaturesGrid').innerHTML = h.features.map((f) =>
           `<button type="button" class="feature-card" data-go="${f.go}"${f.tab ? ` data-tab="${f.tab}"` : ''}>
-            <span class="feature-icon" aria-hidden="true">${f.icon}</span>
-            <strong>${escapeHtml(f.t)}</strong>
-            <span>${escapeHtml(f.d)}</span>
+            <span class="feature-head">
+              <span class="feature-icon" aria-hidden="true"><svg><use href="#${escapeHtml(f.icon)}" /></svg></span>
+              <strong>${escapeHtml(f.t)}</strong>
+            </span>
+            <span class="feature-desc">${escapeHtml(f.d)}</span>
           </button>`).join('');
         set('homeLoopEyebrow', h.loopEyebrow);
         set('homeLoopTitle', h.loopTitle);
