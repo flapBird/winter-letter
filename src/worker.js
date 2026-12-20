@@ -43,16 +43,22 @@ function randomId(len = 8) {
   return out;
 }
 
-// ── 收费点（只保留两个 SKU）：单张精致版解锁 / 节日包 10 张 ──
+// ── 收费点（三个 SKU）：单张精致版解锁 / 亲友包 5 张 / 节日包 10 张 ──
+// 美元价按汇率约 6.7 CNY/USD 与人民币价对齐（¥9.9≈$1.49、¥39≈$5.99、¥59≈$8.99）
 const SKUS = {
   single: {
     credits: 1,
-    price: { cny: 990, usd: 199 },
+    price: { cny: 990, usd: 149 },
     name: { zh: '精致版贺卡 · 单张解锁', en: 'Premium Card · Single Unlock' },
+  },
+  pack5: {
+    credits: 5,
+    price: { cny: 3900, usd: 599 },
+    name: { zh: '亲友包 · 5 张精致版', en: 'Friends Pack · 5 Premium Cards' },
   },
   pack10: {
     credits: 10,
-    price: { cny: 5900, usd: 1299 },
+    price: { cny: 5900, usd: 899 },
     name: { zh: '节日包 · 10 张精致版', en: 'Holiday Pack · 10 Premium Cards' },
   },
 };
@@ -147,8 +153,13 @@ async function waffoRequest(env, method, path, body) {
 }
 
 async function createWaffoCheckout(env, order) {
+  // 亲友包可单独配 WAFFO_PRODUCT_PACK5；未配置时回退到单张产品（金额仍由下方 priceSnapshot 锁定）
   const productId =
-    (order.sku === 'pack10' ? env.WAFFO_PRODUCT_PACK10 : env.WAFFO_PRODUCT_SINGLE) || env.WAFFO_PRODUCT_ID || '';
+    (order.sku === 'pack10'
+      ? env.WAFFO_PRODUCT_PACK10
+      : order.sku === 'pack5'
+        ? env.WAFFO_PRODUCT_PACK5 || env.WAFFO_PRODUCT_SINGLE
+        : env.WAFFO_PRODUCT_SINGLE) || env.WAFFO_PRODUCT_ID || '';
   if (!productId) return null;
   const payload = {
     productId,

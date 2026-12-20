@@ -19,7 +19,7 @@
 | `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
 | `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
-| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥9.9·$1.99 / 节日包 ¥59·$12.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
+| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥9.9·$1.49 / 亲友包 5 张 ¥39·$5.99 / 节日包 ¥59·$8.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
 | `/en/pricing`、`/en/terms`、`/en/privacy` | — | 301 到无 `/en` 前缀的英文规范地址 |
@@ -67,14 +67,15 @@ npx wrangler deploy
 
 ---
 
-## 五、精致版付费（单张解锁 + 节日包 10 张）
+## 五、精致版付费（单张解锁 + 亲友包 5 张 + 节日包 10 张）
 
-只保留两个收费点，全部围绕「精致版素材」：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。
+围绕「精致版素材」设三档收费点：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。美元价按约 6.7 CNY/USD 汇率与人民币价对齐；5 张包是中间档（比单张省约 20%），10 张包是走量档（省约 40%），用价格锚定把用户往 10 张包引导。
 
-| SKU | 内容 | 中文价 | 英文价 |
-| :--- | :--- | :--- | :--- |
-| `single` | 1 次精致版解锁（解锁当前这 1 张贺卡） | ¥9.9 | $1.99 |
-| `pack10` | 10 次精致版解锁（节日包） | ¥59 | $12.99 |
+| SKU | 内容 | 中文价 | 英文价 | 折合每张 |
+| :--- | :--- | :--- | :--- | :--- |
+| `single` | 1 次精致版解锁（解锁当前这 1 张贺卡） | ¥9.9 | $1.49 | ¥9.9 / $1.49 |
+| `pack5` | 5 次精致版解锁（亲友包） | ¥39 | $5.99 | ¥7.8 / $1.20 |
+| `pack10` | 10 次精致版解锁（节日包） | ¥59 | $8.99 | ¥5.9 / $0.90 |
 
 **免费 vs 精致版**
 
@@ -98,12 +99,12 @@ npx wrangler deploy
 
 **上线收款（Waffo Pancake，推荐）**
 
-> Waffo 店铺审核（Business Details / KYB，约 1–3 个工作日）硬性要求：免登录可见的**独立定价页**（方案名、价格、计费周期、是否自动续费、包含功能）、完整的**服务条款 + 隐私政策**、**页脚法务链接与客服邮箱**（当前为 `support@yayble.com`，需与审核邮箱一致）。这些页面已内置在 `/pricing`、`/terms`、`/privacy` 及 `/zh/*` 版本，并已加入 sitemap、首页页脚、付费墙与 SEO 专题页页脚。店铺「输入网址自动创建」会读取线上定价页，因此需先部署站点再一键导入，导入后核对两个一次性商品与双币种价格。
+> Waffo 店铺审核（Business Details / KYB，约 1–3 个工作日）硬性要求：免登录可见的**独立定价页**（方案名、价格、计费周期、是否自动续费、包含功能）、完整的**服务条款 + 隐私政策**、**页脚法务链接与客服邮箱**（当前为 `support@yayble.com`，需与审核邮箱一致）。这些页面已内置在 `/pricing`、`/terms`、`/privacy` 及 `/zh/*` 版本，并已加入 sitemap、首页页脚、付费墙与 SEO 专题页页脚。店铺「输入网址自动创建」会读取线上定价页，因此需先部署站点再一键导入，导入后核对三个一次性商品与双币种价格。
 >
 > 改价时三处同步：`src/worker.js` 的 `SKUS`、`public/index.html` 的 `FALLBACK_SKUS`（付费墙显示）、`src/seo-pages.js` 的 `PRICING_COPY` / `LEGAL_COPY`（定价页与条款）。
 
 1. 在 Waffo Dashboard → **API & Development** 创建 API Key，拿到 `Merchant ID`（`MER_...`）和 RSA 私钥（PEM）。
-2. 在 **Products** 建两个一次性（One-time）产品：`单张精致版解锁`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥9.9 / $1.99、¥59 / $12.99）。
+2. 在 **Products** 建三个一次性（One-time）产品：`单张精致版解锁`、`亲友包 · 5 张`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥9.9 / $1.49、¥39 / $5.99、¥59 / $8.99）。
 3. 在 **Settings → Webhooks** 添加 HTTP Webhook：`https://yayble.com/api/webhooks/waffo`，勾选 `order.completed`，复制页面上的 **Webhook Public Key**（测试 / 生产各一把）。
 4. 配置密钥并部署：
 
@@ -111,6 +112,7 @@ npx wrangler deploy
 npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
 npx wrangler secret put WAFFO_PRIVATE_KEY          # -----BEGIN PRIVATE KEY----- 整段
 npx wrangler secret put WAFFO_PRODUCT_SINGLE       # PROD_... 单张解锁（或只配通用 WAFFO_PRODUCT_ID）
+npx wrangler secret put WAFFO_PRODUCT_PACK5        # PROD_... 亲友包 5 张（未配置时回退到单张产品，金额仍由 priceSnapshot 锁定）
 npx wrangler secret put WAFFO_PRODUCT_PACK10       # PROD_... 节日包
 npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Public Key
 npx wrangler deploy

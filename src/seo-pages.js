@@ -850,7 +850,7 @@ const PRICING_COPY = {
   zh: {
     title: '定价｜免费做 3D 贺卡，精致版单张 ¥9.9 起，一次性付费不续费 | 悦笺 Yayble',
     description:
-      '悦笺免费制作并发送 3D 互动贺卡；精致版单张解锁 ¥9.9（$1.99）、节日包 10 张 ¥59（$12.99），均为一次性付费、不自动续费，额度不过期。',
+      '悦笺免费制作并发送 3D 互动贺卡；精致版单张解锁 ¥9.9（$1.49）、亲友包 5 张 ¥39（$5.99）、节日包 10 张 ¥59（$8.99），均为一次性付费、不自动续费，额度不过期。',
     badge: '定价 · 一次性付费 · 不自动续费',
     h1: '定价：免费做贺卡，精致版按张解锁',
     lead: '免费版就能完成一张完整的 3D 烫金贺卡并生成收礼短链。想要全部 4 套主题、最多 12 张照片和去角标，再按需买一次精致版解锁——一次性付费，不是订阅，不会自动续费。',
@@ -880,7 +880,7 @@ const PRICING_COPY = {
         name: '单张解锁 · 精致版',
         badge: '',
         price: '¥9.9',
-        alt: '或 $1.99',
+        alt: '或 $1.49',
         cycle: '一次性付费 · 不自动续费',
         desc: '只解锁当前这 1 张贺卡，适合偶尔做一张。',
         features: [
@@ -895,11 +895,30 @@ const PRICING_COPY = {
         href: '/zh?mode=gift&openStudio=1&tab=cover',
       },
       {
+        id: 'pack5',
+        name: '亲友包 · 5 张',
+        badge: '人气之选',
+        price: '¥39',
+        alt: '或 $5.99 · 约 ¥7.8/张',
+        cycle: '一次性付费 · 不自动续费',
+        desc: '5 次精致版解锁，送伴侣、家人和好朋友刚刚好。',
+        features: [
+          '5 次精致版解锁额度',
+          '全部 4 套主题与最多 12 张照片',
+          '收礼页自动去掉品牌角标',
+          '同一张卡改文案、换配乐重发不重复扣额度',
+          '额度不过期',
+          '约 ¥7.8 / 张，比单张购买省约 21%',
+        ],
+        cta: '先做贺卡，发布时解锁',
+        href: '/zh?mode=gift&openStudio=1&tab=cover',
+      },
+      {
         id: 'pack10',
         name: '节日包 · 10 张',
         badge: '最超值',
         price: '¥59',
-        alt: '或 $12.99 · 约 ¥5.9/张',
+        alt: '或 $8.99 · 约 ¥5.9/张',
         cycle: '一次性付费 · 不自动续费',
         desc: '10 次精致版解锁，送完整个节日季。',
         features: [
@@ -918,7 +937,7 @@ const PRICING_COPY = {
     compareTitle: '免费版 vs 精致版',
     compareHeaders: ['项目', '免费版', '精致版（消耗 1 次额度）'],
     compareRows: [
-      ['价格', '¥0 永久免费', '单张 ¥9.9 · 节日包 ¥59（一次性付费，不自动续费）'],
+      ['价格', '¥0 永久免费', '单张 ¥9.9 · 亲友包 ¥39 · 节日包 ¥59（一次性付费，不自动续费）'],
       ['主题', '经典红绿金', '全部 4 套：经典红绿金、冰雪蓝银、粉金梦幻、极光流金'],
       ['照片', '每张贺卡最多发布 3 张', '每张贺卡最多发布 12 张'],
       ['配乐 / 长信 / 回赠', '全部可用', '全部可用'],
@@ -945,7 +964,7 @@ const PRICING_COPY = {
     faqs: [
       ['精致版和免费版有什么区别？', '免费版可用经典红绿金主题、每张卡最多发布 3 张照片、全部 3 首配乐与火漆长信，收礼页底部带「用 悦笺 制作」角标；精致版解锁全部 4 套主题、最多 12 张照片，并自动去掉角标。'],
       ['1 次「额度」能解锁什么？', '1 次额度解锁 1 张精致版贺卡，在你点击「生成收礼链接」封存时扣 1 次。同一张卡改文案、换配乐重新发布，只要主题与照片没变，不重复扣额度。'],
-      ['是订阅吗？会自动续费吗？', '不是订阅。单张解锁和节日包都是一次性付费，不会自动续费，也不会产生任何周期性扣款。'],
+      ['是订阅吗？会自动续费吗？', '不是订阅。单张解锁、亲友包和节日包都是一次性付费，不会自动续费，也不会产生任何周期性扣款。'],
       ['买多了用不完会过期吗？', '不会。额度不过期，可以留到情人节、母亲节、生日等下一次节日继续使用。'],
       ['需要注册登录吗？换手机了怎么办？', '全程免登录。额度记在当前浏览器的匿名钱包里（第一方 Cookie 识别）；下单时填写的收据邮箱会收到收据，联系 support@yayble.com 可协助找回额度。'],
       ['可以退款吗？', '未使用的额度自购买起 7 天内可申请全额退款；已消耗的额度或已生成的精致版贺卡不支持退款；重复扣款或计费错误会全额退回。请用收据邮箱发邮件至 support@yayble.com，附上订单号。'],
@@ -955,12 +974,12 @@ const PRICING_COPY = {
     ctaTitle: '先免费做一张，喜欢再解锁精致版',
     ctaDesc: '不用先付款：在制卡台里自由预览全部 4 套主题与 12 张照片，点击「生成收礼链接」时再选择是否解锁。',
     ctaBtn: '✨ 免费开始制作',
-    updated: '价格最后更新：2026 年 12 月 18 日',
+    updated: '价格最后更新：2026 年 12 月 20 日',
   },
   en: {
-    title: 'Pricing — Free 3D Christmas Cards, Premium Unlocks from $1.99 | Yayble',
+    title: 'Pricing — Free 3D Christmas Cards, Premium Unlocks from $1.49 | Yayble',
     description:
-      'Yayble is free to use. Unlock all 4 themes and up to 12 photos with a one-time Single Card unlock ($1.99) or a Holiday Pack of 10 unlocks ($12.99). No subscription, no auto-renewal, unlocks never expire.',
+      'Yayble is free to use. Unlock all 4 themes and up to 12 photos with a one-time Single Card unlock ($1.49), a Friends Pack of 5 unlocks ($5.99) or a Holiday Pack of 10 unlocks ($8.99). No subscription, no auto-renewal, unlocks never expire.',
     badge: 'PRICING · ONE-TIME PAYMENTS · NO AUTO-RENEWAL',
     h1: 'Simple pricing: free to create, pay once to unlock Premium',
     lead: 'The free plan makes a complete 3D gilt greeting card with a private share link. When you want all 4 themes, up to 12 photos and no brand badge, add a Premium unlock — a one-time payment, never a subscription.',
@@ -989,7 +1008,7 @@ const PRICING_COPY = {
         id: 'single',
         name: 'Single Card unlock',
         badge: '',
-        price: '$1.99',
+        price: '$1.49',
         alt: 'or ¥9.9',
         cycle: 'One-time payment · no auto-renewal',
         desc: 'Unlocks this one Premium card — ideal for an occasional card.',
@@ -1005,11 +1024,30 @@ const PRICING_COPY = {
         href: '/en?mode=gift&openStudio=1&tab=cover',
       },
       {
+        id: 'pack5',
+        name: 'Friends Pack · 5',
+        badge: 'Most popular',
+        price: '$5.99',
+        alt: 'or ¥39 · about $1.20 each',
+        cycle: 'One-time payment · no auto-renewal',
+        desc: '5 Premium unlocks for your partner, family and closest friends.',
+        features: [
+          '5 Premium unlocks',
+          'All 4 themes and up to 12 photos per card',
+          '“Made with Yayble” badge removed',
+          'Re-edit text or music of the same card without paying again',
+          'Unlocks never expire',
+          'About 20% less than buying 5 single unlocks ($5.99 vs $7.45)',
+        ],
+        cta: 'Create a card, unlock at publish',
+        href: '/en?mode=gift&openStudio=1&tab=cover',
+      },
+      {
         id: 'pack10',
         name: 'Holiday Pack · 10',
         badge: 'Best value',
-        price: '$12.99',
-        alt: 'or ¥59 · about $1.30 each',
+        price: '$8.99',
+        alt: 'or ¥59 · about $0.90 each',
         cycle: 'One-time payment · no auto-renewal',
         desc: '10 Premium unlocks for the whole holiday season.',
         features: [
@@ -1018,7 +1056,7 @@ const PRICING_COPY = {
           '“Made with Yayble” badge removed',
           'Re-edit text or music of the same card without paying again',
           'Unlocks never expire — use them on Valentine’s, Mother’s Day or birthdays',
-          'About 35% less than buying 10 single unlocks ($12.99 vs $19.90)',
+          'About 40% less than buying 10 single unlocks ($8.99 vs $14.90)',
         ],
         cta: 'Create a card, unlock at publish',
         href: '/en?mode=gift&openStudio=1&tab=cover',
@@ -1028,7 +1066,7 @@ const PRICING_COPY = {
     compareTitle: 'Free vs Premium',
     compareHeaders: ['Feature', 'Free', 'Premium (uses 1 unlock)'],
     compareRows: [
-      ['Price', '$0 forever', 'Single $1.99 · Holiday Pack $12.99 (one-time payment, no auto-renewal)'],
+      ['Price', '$0 forever', 'Single $1.49 · Friends Pack $5.99 · Holiday Pack $8.99 (one-time payment, no auto-renewal)'],
       ['Themes', 'Classic Red & Gold', 'All 4: Classic Red & Gold, Ice Blue, Blush Gold, Aurora Gold'],
       ['Photos', 'Up to 3 photos per card', 'Up to 12 photos per card'],
       ['Music, letter & reply', 'Included', 'Included'],
@@ -1055,7 +1093,7 @@ const PRICING_COPY = {
     faqs: [
       ['What is the difference between Free and Premium?', 'Free includes the Classic Red & Gold theme, up to 3 published photos per card, all 3 melodies and the wax-seal letter, with a small “Made with Yayble” badge on the recipient page. Premium unlocks all 4 themes, up to 12 photos per card, and removes the badge.'],
       ['What does one “unlock” cover?', 'One unlock covers one Premium card — it is used when you publish the card and generate its gift link. Re-editing the text or music of the same card and publishing again does not use another unlock while its theme and photos stay the same.'],
-      ['Is this a subscription? Will I be charged again?', 'No. Both the Single Card unlock and the Holiday Pack are one-time payments. There is no subscription, no auto-renewal and no recurring charge.'],
+      ['Is this a subscription? Will I be charged again?', 'No. The Single Card unlock, Friends Pack and Holiday Pack are all one-time payments. There is no subscription, no auto-renewal and no recurring charge.'],
       ['Do unlocks expire if I do not use them all?', 'No. Unlocks never expire, so you can save them for Valentine’s Day, Mother’s Day, birthdays or next holiday season.'],
       ['Do I need an account? What if I switch phones?', 'No sign-up is needed. Unlocks live in an anonymous wallet tied to your current browser via a first-party cookie. The receipt email you enter at checkout receives your receipt and can be used to ask support@yayble.com for help restoring unlocks.'],
       ['Can I get a refund?', 'Unused unlocks can be fully refunded within 7 days of purchase. Unlocks already consumed or Premium gift links already generated are non-refundable. Duplicate or incorrect charges are refunded in full. Email support@yayble.com from your receipt email with your order number.'],
@@ -1065,7 +1103,7 @@ const PRICING_COPY = {
     ctaTitle: 'Start free — unlock Premium only if you love it',
     ctaDesc: 'No upfront payment: preview all 4 themes and 12 photos in the studio, and choose whether to unlock when you generate the gift link.',
     ctaBtn: '✨ Start creating free',
-    updated: 'Prices last updated: December 18, 2026',
+    updated: 'Prices last updated: December 20, 2026',
   },
 };
 
@@ -1108,7 +1146,7 @@ const LEGAL_COPY = {
           h: '4. 价格与计费',
           blocks: [
             { p: '当前收费方案（以定价页 https://yayble.com/zh/pricing 与结算页展示为准）：' },
-            { ul: ['单张解锁：¥9.9（$1.99），含 1 次精致版解锁额度；', '节日包：¥59（$12.99），含 10 次精致版解锁额度。'] },
+            { ul: ['单张解锁：¥9.9（$1.49），含 1 次精致版解锁额度；', '亲友包：¥39（$5.99），含 5 次精致版解锁额度；', '节日包：¥59（$8.99），含 10 次精致版解锁额度。'] },
             { p: '所有购买均为一次性付费。我们不提供订阅，不会自动续费，也不会产生任何周期性扣款。页面价格除另有说明外均为未税价，适用税费会在结算页计算并显示。我们可能随时调整价格，但调整不影响已完成购买。下单时结算页显示的金额即为实际扣款金额。' },
           ],
         },
@@ -1242,7 +1280,7 @@ const LEGAL_COPY = {
           h: '4. Pricing & billing',
           blocks: [
             { p: 'Current paid plans (as shown on our Pricing page at https://yayble.com/pricing and at checkout):' },
-            { ul: ['Single Card unlock: USD 1.99 / CNY 9.90, including 1 Premium unlock.', 'Holiday Pack: USD 12.99 / CNY 59.00, including 10 Premium unlocks.'] },
+            { ul: ['Single Card unlock: USD 1.49 / CNY 9.90, including 1 Premium unlock.', 'Friends Pack: USD 5.99 / CNY 39.00, including 5 Premium unlocks.', 'Holiday Pack: USD 8.99 / CNY 59.00, including 10 Premium unlocks.'] },
             { p: 'All purchases are one-time payments. We do not offer subscriptions, and nothing is charged automatically or on a recurring basis. Listed prices are exclusive of applicable taxes unless stated otherwise; any tax is calculated and displayed at checkout. We may change prices at any time, but changes do not affect purchases already completed. The amount displayed at checkout when you place an order is the amount charged.' },
           ],
         },
@@ -1681,7 +1719,7 @@ const INFO_CSS = `
       margin: 0 0 20px;
       text-align: center;
     }
-    .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; padding-top: 8px; }
+    .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; padding-top: 8px; }
     .plan {
       position: relative;
       display: flex;
@@ -1826,7 +1864,10 @@ const INFO_CSS = `
     .foot-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 12px; }
     .foot-links a:hover { color: var(--gold); }
     .foot-fine { font-size: 11.5px; color: #7f9499; margin-top: 6px; }
-    @media (max-width: 860px) {
+    @media (max-width: 1000px) {
+      .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
       .plans { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
     }
     @media (max-width: 640px) {
@@ -2040,9 +2081,11 @@ export function renderPricingPage(lang, origin) {
     brand: { '@type': 'Brand', name: 'Yayble' },
     offers: [
       { '@type': 'Offer', name: isZh ? '单张解锁（CNY）' : 'Single Card unlock (CNY)', price: '9.90', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '单张解锁（USD）' : 'Single Card unlock (USD)', price: '1.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
+      { '@type': 'Offer', name: isZh ? '单张解锁（USD）' : 'Single Card unlock (USD)', price: '1.49', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
+      { '@type': 'Offer', name: isZh ? '亲友包 5 张（CNY）' : 'Friends Pack · 5 (CNY)', price: '39.00', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
+      { '@type': 'Offer', name: isZh ? '亲友包 5 张（USD）' : 'Friends Pack · 5 (USD)', price: '5.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
       { '@type': 'Offer', name: isZh ? '节日包 10 张（CNY）' : 'Holiday Pack · 10 (CNY)', price: '59.00', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '节日包 10 张（USD）' : 'Holiday Pack · 10 (USD)', price: '12.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
+      { '@type': 'Offer', name: isZh ? '节日包 10 张（USD）' : 'Holiday Pack · 10 (USD)', price: '8.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
     ],
   };
 

@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS media (
   created_at INTEGER NOT NULL
 );
 
--- 精致版订单（single = 单张解锁，pack10 = 节日包 10 张）
+-- 精致版订单（single = 单张解锁，pack5 = 亲友包 5 张，pack10 = 节日包 10 张）
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   provider TEXT NOT NULL DEFAULT 'mock',        -- mock | stripe

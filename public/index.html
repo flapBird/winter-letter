@@ -4151,8 +4151,8 @@
               <p id="homeFaqSub">关于定制、收礼和隐私，你可能想知道的都在这里。</p>
             </div>
             <div class="faq-list" id="homeFaqList">
-              <details class="faq-item"><summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁或买节日包。</p></details>
-              <details class="faq-item"><summary>精致版怎么收费？</summary><p>单张解锁 ¥9.9（$1.99），节日包 10 张 ¥59（$12.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。</p></details>
+              <details class="faq-item"><summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁，或选 5 张亲友包 / 10 张节日包。</p></details>
+              <details class="faq-item"><summary>精致版怎么收费？</summary><p>单张解锁 ¥9.9（$1.49），亲友包 5 张 ¥39（$5.99），节日包 10 张 ¥59（$8.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。</p></details>
               <details class="faq-item"><summary>收礼人需要登录才能看吗？</summary><p>不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。</p></details>
               <details class="faq-item"><summary>照片和祝福语会公开吗？</summary><p>不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。</p></details>
               <details class="faq-item"><summary>可以放几张照片？不放照片可以吗？</summary><p>免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。</p></details>
@@ -4560,7 +4560,7 @@
         </div>
       </div>
 
-      <!-- 6. 精致版付费墙：单张解锁 / 节日包 10 张（免登录，额度按本机匿名身份记录，邮箱用于收据与找回） -->
+      <!-- 6. 精致版付费墙：单张解锁 / 亲友包 5 张 / 节日包 10 张（免登录，额度按本机匿名身份记录，邮箱用于收据与找回） -->
       <div id="paywallModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
         <div class="modal-card paywall-card">
           <div class="modal-head">
@@ -4580,6 +4580,13 @@
               <span class="pp-name" id="ppSingleName"></span>
               <span class="pp-price" id="ppSinglePrice"></span>
               <span class="pp-sub" id="ppSingleSub"></span>
+            </button>
+            <button type="button" class="paywall-plan" id="paywallPlanPack5" data-sku="pack5" role="radio" aria-checked="false">
+              <span class="pp-badge" id="ppPack5Badge"></span>
+              <span class="pp-radio" aria-hidden="true"></span>
+              <span class="pp-name" id="ppPack5Name"></span>
+              <span class="pp-price" id="ppPack5Price"></span>
+              <span class="pp-sub" id="ppPack5Sub"></span>
             </button>
             <button type="button" class="paywall-plan featured" id="paywallPlanPack" data-sku="pack10" role="radio" aria-checked="false">
               <span class="pp-badge" id="ppPackBadge"></span>
@@ -12834,8 +12841,8 @@
             faqTitle: '常见问题',
             faqSub: '关于定制、收礼和隐私，你可能想知道的都在这里。',
             faqs: [
-              { q: '真的免费吗？需要注册登录吗？', a: '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁或买节日包。' },
-              { q: '精致版怎么收费？', a: '单张解锁 ¥9.9（$1.99），节日包 10 张 ¥59（$12.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。' },
+              { q: '真的免费吗？需要注册登录吗？', a: '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁，或选 5 张亲友包 / 10 张节日包。' },
+              { q: '精致版怎么收费？', a: '单张解锁 ¥9.9（$1.49），亲友包 5 张 ¥39（$5.99），节日包 10 张 ¥59（$8.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。' },
               { q: '收礼人需要登录才能看吗？', a: '不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。' },
               { q: '照片和祝福语会公开吗？', a: '不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。' },
               { q: '可以放几张照片？不放照片可以吗？', a: '免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。' },
@@ -13055,8 +13062,8 @@
             faqTitle: 'Frequently Asked Questions',
             faqSub: 'Everything you might want to know about creating, opening and privacy.',
             faqs: [
-              { q: 'Is it really free? Do I need an account?', a: 'Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red & Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos can be unlocked per card or with a Holiday Pack.' },
-              { q: 'How much does Premium cost?', a: 'A Single Card unlock is $1.99 (¥9.9) and a Holiday Pack of 10 unlocks is $12.99 (¥59). Both are one-time payments with no auto-renewal, unlocks never expire, and unused unlocks can be refunded within 7 days. See the Pricing page for the full comparison and refund details.' },
+              { q: 'Is it really free? Do I need an account?', a: 'Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red & Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos can be unlocked per card, or with a Friends Pack of 5 or a Holiday Pack of 10.' },
+              { q: 'How much does Premium cost?', a: 'A Single Card unlock is $1.49 (¥9.9), a Friends Pack of 5 unlocks is $5.99 (¥39), and a Holiday Pack of 10 unlocks is $8.99 (¥59). All are one-time payments with no auto-renewal, unlocks never expire, and unused unlocks can be refunded within 7 days. See the Pricing page for the full comparison and refund details.' },
               { q: 'Does the recipient need to log in?', a: 'No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.' },
               { q: 'Are my photos and words public?', a: 'No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.' },
               { q: 'How many photos can I add? What if I add none?', a: 'Free cards can publish up to 3 photos; Premium unlocks up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.' },
@@ -13096,7 +13103,7 @@
             },
             finalTitle: 'Send a glowing winter card tonight',
             finalDesc: 'Ready in 30 seconds, no sign-up, straight to their phone.',
-            finalPricing: 'Free forever · Premium from $1.99 per card — <a href="/pricing">See pricing & refunds →</a>',
+            finalPricing: 'Free forever · Premium from $1.49 per card — <a href="/pricing">See pricing & refunds →</a>',
             footerTagline: 'Tuck your wishes inside a glowing 3D gilt greeting card.',
             footerNote: 'Photos and greetings are stored only in your card link — never shown publicly or used for anything else.',
             footerSeason: 'Christmas season theme · Winter Night Letters',
@@ -13814,12 +13821,13 @@
           ],
           plans: {
             single: { name: '单张解锁', sub: '解锁这 1 张贺卡 · 生成收礼链接' },
+            pack5: { name: '亲友包 · 5 张', badge: '人气', sub: '5 次精致版解锁，送伴侣、家人和好友' },
             pack10: { name: '节日包 · 10 张', badge: '最超值', sub: '10 次精致版解锁，送完整个节日季' },
           },
           creditText: (n) => `你有 ${n} 次精致额度，本次使用 1 次即可解锁这张贺卡`,
           useCreditBtn: '✨ 用 1 次额度解锁并生成链接',
           payBtn: (price) => `去支付 ${price}`,
-          or: '或再买一个节日包',
+          or: '或购买解锁包',
           emailLabel: '收据邮箱（用于找回额度）',
           emailPlaceholder: 'you@example.com',
           fine: '一次性付费，不自动续费 · 免登录支付 · 邮箱仅用于发送收据与找回额度',
@@ -13848,12 +13856,13 @@
           ],
           plans: {
             single: { name: 'Single Card', sub: 'Unlock this card · generate the gift link' },
+            pack5: { name: 'Friends Pack · 5', badge: 'Popular', sub: '5 premium unlocks for partner, family & friends' },
             pack10: { name: 'Holiday Pack · 10', badge: 'Best value', sub: '10 premium unlocks for the whole season' },
           },
           creditText: (n) => `You have ${n} premium unlock${n > 1 ? 's' : ''}. Use 1 to unlock this card.`,
           useCreditBtn: '✨ Use 1 unlock & create link',
           payBtn: (price) => `Pay ${price}`,
-          or: 'or grab a Holiday Pack',
+          or: 'or grab an unlock pack',
           emailLabel: 'Receipt email (for restoring unlocks)',
           emailPlaceholder: 'you@example.com',
           fine: 'One-time payment, no auto-renewal · No sign-up · Email is only used for your receipt and restoring unlocks',
@@ -13871,8 +13880,9 @@
         },
       };
       const FALLBACK_SKUS = [
-        { id: 'single', credits: 1, price: { cny: 990, usd: 199 } },
-        { id: 'pack10', credits: 10, price: { cny: 5900, usd: 1299 } },
+        { id: 'single', credits: 1, price: { cny: 990, usd: 149 } },
+        { id: 'pack5', credits: 5, price: { cny: 3900, usd: 599 } },
+        { id: 'pack10', credits: 10, price: { cny: 5900, usd: 899 } },
       ];
       let wallet = { credits: 0, email: '', skus: FALLBACK_SKUS, loaded: false };
       let walletPromise = null;
@@ -13987,12 +13997,16 @@
         $('ppSingleName').textContent = c.plans.single.name;
         $('ppSingleSub').textContent = c.plans.single.sub;
         $('ppSinglePrice').textContent = formatSkuPrice(skuById('single'));
+        $('ppPack5Name').textContent = c.plans.pack5.name;
+        $('ppPack5Sub').textContent = c.plans.pack5.sub;
+        $('ppPack5Badge').textContent = c.plans.pack5.badge;
+        $('ppPack5Price').textContent = formatSkuPrice(skuById('pack5'));
         $('ppPackName').textContent = c.plans.pack10.name;
         $('ppPackSub').textContent = c.plans.pack10.sub;
         $('ppPackBadge').textContent = c.plans.pack10.badge;
         $('ppPackPrice').textContent = formatSkuPrice(skuById('pack10'));
         // 套餐选中态：点选只高亮，不直接跳转；由底部「去支付」按钮统一提交
-        for (const [id, sku] of [['paywallPlanSingle', 'single'], ['paywallPlanPack', 'pack10']]) {
+        for (const [id, sku] of [['paywallPlanSingle', 'single'], ['paywallPlanPack5', 'pack5'], ['paywallPlanPack', 'pack10']]) {
           const el = $(id);
           const on = selectedPaySku === sku;
           el.classList.toggle('selected', on);
@@ -14013,7 +14027,7 @@
       }
 
       function setPaywallBusy(busy, msg = '') {
-        for (const id of ['paywallPlanSingle', 'paywallPlanPack', 'paywallUseCreditBtn', 'paywallPayBtn']) {
+        for (const id of ['paywallPlanSingle', 'paywallPlanPack5', 'paywallPlanPack', 'paywallUseCreditBtn', 'paywallPayBtn']) {
           const el = $(id);
           if (el) el.disabled = busy;
         }
@@ -14323,7 +14337,7 @@
         sealAndPublishCard();
       };
       const selectPaywallPlan = (sku) => {
-        if (!['single', 'pack10'].includes(sku) || selectedPaySku === sku) return;
+        if (!['single', 'pack5', 'pack10'].includes(sku) || selectedPaySku === sku) return;
         selectedPaySku = sku;
         renderPaywall();
       };
@@ -14338,6 +14352,7 @@
         startCheckout(selectedPaySku, email);
       };
       $('paywallPlanSingle').onclick = () => selectPaywallPlan('single');
+      $('paywallPlanPack5').onclick = () => selectPaywallPlan('pack5');
       $('paywallPlanPack').onclick = () => selectPaywallPlan('pack10');
       $('paywallPayBtn').onclick = () => submitPaywallPlan();
       $('studioCreditBuyBtn').onclick = () => openPaywall();
