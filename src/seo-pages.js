@@ -17,6 +17,17 @@ function safeLdJson(obj) {
   return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 }
 
+// 全站访问统计：GA4（gtag.js，衡量 ID G-2M11Z5YRWH）+ pvuv.ai。
+// 首页（public/index.html）内联同一段代码；SSR 专题页与信息页统一从常量注入，改统计 ID 时两处同步。
+export const ANALYTICS_HEAD_HTML = `  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2M11Z5YRWH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-2M11Z5YRWH');
+  </script>
+  <script defer src="https://www.pvuv.ai/f.js" data-site="uPQbiQb9" data-api="https://in.pvuv.ai"></script>`;
+
 export const SEO_PAGES = {
   '/3d-christmas-card': {
     lang: 'en',
@@ -291,23 +302,26 @@ export const SEO_PAGES = {
   },
 };
 
+// 首页 TDK 保持「品牌 + 通用 3D 电子贺卡」的长期定位（不把首页锁死在圣诞），
+// 圣诞/新年等季节性大词由 /3d-christmas-card、/online-christmas-tree 等专题页承接；
+// 描述严格控制在 160 字符内（EN）/ 80 字内（ZH），避免搜索结果被截断。
 export const HOME_SEO = {
   en: {
     langAttr: 'en',
-    title: 'Interactive 3D Christmas Card with Music & Photos | Yayble',
+    title: 'Yayble — Online 3D Greeting Cards with Music & Photos',
     description:
-      'Create a glowing 3D Christmas card in 30 seconds: pick a holiday melody, hang Polaroid photos on a 3D tree, write a wax-seal letter and share one private link. No sign-up, no app.',
-    ogTitle: '✨ Yayble — Interactive 3D Gilt Greeting Card',
+      'Make a glowing 3D greeting card in 30 seconds for Christmas, New Year or any occasion: add music, photos & a wax-seal letter, share one link. Free, no sign-up.',
+    ogTitle: '✨ Yayble — 3D Greeting Cards with Music & Photos',
     ogDesc:
-      'Open the gilt greeting card to grow a glowing Christmas tree with Polaroid memories, soothing carols & your personal letter.',
+      'Open the gilt card to reveal a glowing tree with Polaroid memories, a chosen melody & your personal letter — for Christmas, New Year or any occasion.',
   },
   zh: {
     langAttr: 'zh-CN',
-    title: '悦笺 · 圣诞季「冬夜来信」｜3D 圣诞树互动电子贺卡、烫金贺卡与拍立得照片树',
+    title: '悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信',
     description:
-      '在线定制「冬夜来信」圣诞季 3D 电子贺卡：打开烫金贺卡长出挂满拍立得合照的 3D 圣诞树，伴随《平安夜》等 3 首治愈圣诞配乐与火漆长信，30 秒生成专属收礼短链。',
-    ogTitle: '✨ 悦笺 · 3D 圣诞树互动贺卡',
-    ogDesc: '打开专属烫金贺卡，聆听治愈圣诞八音盒，浏览挂满枝头的拍立得回忆与手写长信。',
+      '在线定制 3D 互动电子贺卡，圣诞、新年或任何节日都能送：打开烫金贺卡点亮照片树，配治愈旋律与手写长信，30 秒生成收礼短链，免费免注册。',
+    ogTitle: '✨ 悦笺 · 3D 互动电子贺卡',
+    ogDesc: '打开烫金贺卡，点亮挂满拍立得回忆的照片树，配治愈旋律与手写长信，可送圣诞、新年或任何节日。',
   },
 };
 
@@ -320,7 +334,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
   const webAppLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: lang === 'zh' ? '悦笺 · 3D 圣诞树互动贺卡' : 'Yayble — Interactive 3D Christmas Card',
+    name: lang === 'zh' ? '悦笺 · 3D 互动电子贺卡' : 'Yayble — 3D Greeting Cards with Music & Photos',
     url: canonicalUrl,
     applicationCategory: 'LifestyleApplication',
     operatingSystem: 'Web Browser (iOS, Android, Desktop)',
@@ -500,6 +514,7 @@ export function renderSeoLandingPage(pathname, origin) {
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
+${ANALYTICS_HEAD_HTML}
   <title>${esc(page.title)}</title>
   <meta name="description" content="${esc(page.description)}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />
@@ -1385,7 +1400,7 @@ const LEGAL_COPY = {
         '悦笺 Yayble 隐私政策：我们收集哪些信息（贺卡内容、照片、订单邮箱、匿名设备 Cookie）、如何使用与共享（Cloudflare、Waffo Pancake）、保留期限与你的数据权利。',
       badge: '隐私政策 · PRIVACY POLICY',
       h1: '隐私政策',
-      updated: '最后更新：2026 年 12 月 18 日',
+      updated: '最后更新：2026 年 12 月 20 日',
       intro:
         '悦笺（Yayble，以下简称“我们”）通过 https://yayble.com 提供 3D 互动电子贺卡服务（“本服务”）。本隐私政策说明我们收集哪些信息、如何使用与共享，以及你享有的权利。数据控制者为悦笺运营者，任何隐私请求均可发送至 support@yayble.com。',
       sections: [
@@ -1427,7 +1442,7 @@ const LEGAL_COPY = {
                 '以 winter-letter- 开头的 localStorage 键（功能性）：在你的设备上记住最近制作的贺卡与草稿，可随时在浏览器设置中清除。',
               ],
             },
-            { p: '我们不使用广告 Cookie，也不接入第三方分析或追踪工具。' },
+            { p: '我们使用 Google Analytics 4（衡量 ID：G-2M11Z5YRWH）与 pvuv.ai 进行访问统计，以了解页面访问量、来源渠道、设备与浏览器类型及大致地区等汇总信息。这些工具可能设置或读取统计用 Cookie，并接收你的 IP 地址等技术数据；我们不会将其用于广告投放，也不会出售这些数据。你可以通过浏览器设置屏蔽 Cookie，或安装 Google Analytics 选择退出浏览器插件来拒绝统计。' },
           ],
         },
         {
@@ -1438,6 +1453,8 @@ const LEGAL_COPY = {
               ul: [
                 'Waffo Pancake（Merchant of Record 与支付处理方）：接收你的收据邮箱与订单信息，用于处理支付、发送收据、处理税费与退款，以及遵守支付网络规则。',
                 'Cloudflare（托管、内容分发与数据库）：代表我们处理贺卡内容、照片与技术日志，以运行本服务。',
+                'Google（Google Analytics 4）：接收页面访问、来源渠道、设备与浏览器类型、大致地区等技术数据，用于生成访问统计报告。',
+                'pvuv.ai（访问统计）：接收页面浏览与来源渠道等技术数据，用于统计访问量。',
                 'jsDelivr（开源 CDN）：当 3D 渲染库从 CDN 加载时，你的浏览器会连接 jsDelivr，其可能收到 IP 地址、浏览器类型等技术请求数据。',
                 '法律要求或为保护我们、用户或公众的权益与安全所必需时，向主管机关或其他相关方披露。',
                 '如发生合并、收购或资产出售，在适用法律要求的范围内向承接方披露并通知你。',
@@ -1467,7 +1484,7 @@ const LEGAL_COPY = {
         {
           h: '8. 跨境传输',
           blocks: [
-            { p: '我们使用全球化的服务提供商（Cloudflare、Waffo），因此你的信息可能在你居住地以外的国家或地区处理。在适用法律要求时，我们会采用标准合同条款等适当保障措施。' },
+            { p: '我们使用全球化的服务提供商（Cloudflare、Waffo、Google、pvuv.ai），因此你的信息可能在你居住地以外的国家或地区处理。在适用法律要求时，我们会采用标准合同条款等适当保障措施。' },
           ],
         },
         {
@@ -1495,7 +1512,7 @@ const LEGAL_COPY = {
         'Yayble Privacy Policy: what we collect (card content, photos, receipt email, anonymous device cookie), how we use and share it (Cloudflare, Waffo Pancake), retention and your data rights.',
       badge: 'PRIVACY · PRIVACY POLICY',
       h1: 'Privacy Policy',
-      updated: 'Last updated: December 18, 2026',
+      updated: 'Last updated: December 20, 2026',
       intro:
         'Yayble (“we”, “us” or “our”) provides interactive 3D greeting cards at https://yayble.com (the “Service”). This Privacy Policy explains what information we collect, how we use and share it, and the rights you have. The data controller is the operator of Yayble, reachable at support@yayble.com for any privacy request.',
       sections: [
@@ -1537,7 +1554,7 @@ const LEGAL_COPY = {
                 'localStorage keys starting with winter-letter- (functional): remember your recent cards and drafts on your device; you can clear them in your browser settings at any time.',
               ],
             },
-            { p: 'We do not use advertising cookies or third-party analytics or tracking tools.' },
+            { p: 'We use Google Analytics 4 (measurement ID: G-2M11Z5YRWH) and pvuv.ai for visit analytics, so we can understand aggregate page views, referral sources, device and browser types and approximate region. These tools may set or read analytics cookies and receive technical data such as your IP address; we do not use them for advertising and do not sell this data. You can refuse analytics by blocking cookies in your browser or installing the Google Analytics opt-out browser add-on.' },
           ],
         },
         {
@@ -1548,6 +1565,8 @@ const LEGAL_COPY = {
               ul: [
                 'Waffo Pancake (Merchant of Record and payment processor): receives your receipt email and order details to process payments, send receipts, handle tax and refunds, and comply with payment network rules.',
                 'Cloudflare (hosting, content delivery and database): processes card content, photos and technical logs on our behalf to run the Service.',
+                'Google (Google Analytics 4): receives technical data such as page views, referral source, device and browser type and approximate region to produce visit analytics reports.',
+                'pvuv.ai (visit analytics): receives technical data such as page views and referral source to measure traffic.',
                 'jsDelivr (open-source CDN): when the 3D library is loaded from the CDN, your browser connects to jsDelivr, which may receive technical request data such as your IP address and browser type.',
                 'Authorities or other parties where required by law, or where necessary to protect our rights, users or safety.',
                 'A successor in a merger, acquisition or sale of assets, with notice to you where required.',
@@ -1577,7 +1596,7 @@ const LEGAL_COPY = {
         {
           h: '8. International data transfers',
           blocks: [
-            { p: 'We use global service providers (Cloudflare and Waffo), so your information may be processed in countries other than the one where you live. Where required, we rely on appropriate safeguards such as standard contractual clauses.' },
+            { p: 'We use global service providers (Cloudflare, Waffo, Google and pvuv.ai), so your information may be processed in countries other than the one where you live. Where required, we rely on appropriate safeguards such as standard contractual clauses.' },
           ],
         },
         {
@@ -1927,6 +1946,7 @@ function renderInfoShell({ isZh, title, description, canonicalUrl, altPath, orig
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
+${ANALYTICS_HEAD_HTML}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />
   <link rel="canonical" href="${esc(canonicalUrl)}" />

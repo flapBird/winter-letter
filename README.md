@@ -1,6 +1,6 @@
 # 悦笺 · Yayble（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
 
-> **品牌**：主域 `yayble.com`，中文名「悦笺」，英文名 Yayble；**圣诞季主题名「冬夜来信 / Winter Night Letters」**（首页徽标、页脚季节标识与中文首页 SEO 标题使用，后续情人节、母亲节、生日等节日按同样方式加主题名，不改主品牌）。代码里的技术标识（Worker 名 `winter-letter`、D1 库名 `winter-letter-db`、`localStorage` 键 `winter-letter-*`）保持不变，不影响已部署资源与老用户数据。
+> **品牌**：主域 `yayble.com`，中文名「悦笺」，英文名 Yayble；**圣诞季主题名「冬夜来信 / Winter Night Letters」**（仅用于首页徽标、页脚季节标识与页面内文案，后续情人节、母亲节、生日等节日按同样方式加主题名，不改主品牌）。首页 TDK 只写「品牌 + 通用 3D 电子贺卡」，季节性大词由 `/3d-christmas-card` 等专题页承接，便于后续扩展新年、生日等场景。代码里的技术标识（Worker 名 `winter-letter`、D1 库名 `winter-letter-db`、`localStorage` 键 `winter-letter-*`）保持不变，不影响已部署资源与老用户数据。
 >
 > **架构说明**：采用 Cloudflare 官方最新 **Workers + Static Assets (`run_worker_first`)** 单体架构——**只需部署这一个 Worker，无需再额外部署 Cloudflare Pages**。全站静态页、云端 API、短链预注入与全套双语 SEO 落地页全部在一个 Worker 内完成。
 
@@ -11,8 +11,8 @@
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
 | `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical，不按浏览器语言自动跳转；用户可通过顶栏语言按钮或 `?lang=zh` 自行切中文（支付回跳保留原语言） |
-| `/en` | 英文 | 英文独立首页：`Interactive 3D Christmas Card with Music & Photos` |
-| `/zh` | 中文 | 中文独立首页：`悦笺 · 圣诞季「冬夜来信」｜3D 圣诞树互动电子贺卡` |
+| `/en` | 英文 | 英文独立首页：`Yayble — Online 3D Greeting Cards with Music & Photos`（描述含 Christmas, New Year or any occasion，控制在 160 字符内） |
+| `/zh` | 中文 | 中文独立首页：`悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信` |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
 | `/online-christmas-tree` | 英文 | 照片树页：`Online Photo Christmas Tree`, `Photo Christmas Tree` |
 | `/zh/3d-christmas-card` | 中文 | 中文贺卡页：`3D 圣诞电子贺卡在线定制`、`3D 圣诞节电子贺卡` |
@@ -139,3 +139,16 @@ npx wrangler deploy
 ```
 
 > 未配置 `FEEDBACK_ADMIN_KEY` 时管理接口返回 503，公开留言板不受影响。`/admin/*` 已加入 `robots.txt` 禁止收录，管理页响应头带 `X-Robots-Tag: noindex, nofollow`。留言板不预置任何示例/虚假留言，空状态显示引导文案。
+
+---
+
+## 七、访问统计（GA4 + pvuv.ai）
+
+全站公开页面统一在 `<head>` 注入两段统计脚本，无需额外构建步骤：
+
+- **GA4**：`https://www.googletagmanager.com/gtag/js?id=G-2M11Z5YRWH` + `dataLayer` / `gtag()` 初始化 + `gtag('config', 'G-2M11Z5YRWH')`（标准 gtag.js 直接上报 page_view，不依赖 GTM 容器；若日后要接 GTM 做其他标签，注意不要在容器里再配同一个 GA4 衡量 ID，否则 page_view 会重复计数）。
+- **pvuv.ai**：`https://www.pvuv.ai/f.js`，`data-site="uPQbiQb9"`、`data-api="https://in.pvuv.ai"`。
+- **注入位置**：首页与收礼短链页在 `public/index.html` 的 `<head>` 内（位于 `<!-- __CF_SEO_HEAD_START__ -->` 之前，因此 `/`、`/en`、`/zh`、`/c/:id` 的 SEO head 动态注入不会覆盖它）；SEO 专题页与定价/条款/隐私信息页由 `src/seo-pages.js` 导出的 `ANALYTICS_HEAD_HTML` 常量统一注入（`renderSeoLandingPage` 与 `renderInfoShell` 各引用一次）。改统计 ID 时这两处需同步。
+- **不注入的页面**：`/admin/feedback` 管理页与 `/pay/mock` 模拟收银台（均为 `noindex` 内部页面）。
+- **隐私政策**：`/privacy`、`/zh/privacy` 已同步披露 GA4 与 pvuv.ai 的统计用途、Cookie 说明与选择退出方式（最后更新日期 2026-12-20）。
+- **GA4 控制台**：确认已开启「增强型衡量 → 网页浏览量」与数据保留期；如需排除内部流量，在管理后台配置内部流量过滤规则。
