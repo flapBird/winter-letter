@@ -19,7 +19,7 @@
 | `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
 | `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
-| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥19.9·$2.99 / 亲友包 5 张 ¥79·$11.99 / 节日包 ¥119·$17.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
+| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥19.9·$2.99 / 亲友包 5 张 ¥79·$11.99 / 节日包 ¥119·$17.99（一次性付费、不自动续费、额度不过期），含 Service/OfferCatalog（按页面主币种） + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
 | `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |

@@ -3800,9 +3800,9 @@
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
         },
         "scopes": {
-          "./runtime/three-0.170.0/": {
-            "three": "./runtime/three-0.170.0/build/three.module.js",
-            "three/addons/": "./runtime/three-0.170.0/examples/jsm/"
+          "/runtime/three-0.170.0/": {
+            "three": "/runtime/three-0.170.0/build/three.module.js",
+            "three/addons/": "/runtime/three-0.170.0/examples/jsm/"
           }
         }
       }
@@ -4635,7 +4635,7 @@
       const compactDevice =
         matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 690;
       // 部署时从相册自己的地址加载；单独拷贝 HTML 时仍可使用原来的 CDN。
-      const webRuntime = ['http:', 'https:'].includes(location.protocol) ? new URL('./runtime/', document.baseURI).href : null;
+      const webRuntime = ['http:', 'https:'].includes(location.protocol) ? new URL('/runtime/', location.origin).href : null;
       const themes = [
         {
           name: '经典红绿金',

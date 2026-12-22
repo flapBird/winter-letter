@@ -5,6 +5,14 @@
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
 
+function socialImageTags(origin, isZh) {
+  const url = esc(`${origin}/img/how-step3-${isZh ? 'zh' : 'en'}.webp`);
+  return `<meta property="og:image" content="${url}" />
+    <meta property="og:image:width" content="900" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:image" content="${url}" />`;
+}
+
 function esc(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -382,6 +390,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
     <meta property="og:url" content="${esc(canonicalUrl)}" />
     <meta property="og:title" content="${esc(meta.ogTitle)}" />
     <meta property="og:description" content="${esc(meta.ogDesc)}" />
+    ${socialImageTags(origin, lang === 'zh')}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(meta.ogTitle)}" />
     <meta name="twitter:description" content="${esc(meta.ogDesc)}" />
@@ -416,6 +425,7 @@ export function buildRecipientSeoHead(origin, cardId, cardData) {
     <meta property="og:url" content="${esc(pageUrl)}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(headline)}" />
+    ${socialImageTags(origin, !isEn)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(headline)}" />
@@ -525,6 +535,7 @@ ${ANALYTICS_HEAD_HTML}
   <meta property="og:url" content="${esc(canonicalUrl)}" />
   <meta property="og:title" content="${esc(page.title)}" />
   <meta property="og:description" content="${esc(page.description)}" />
+  ${socialImageTags(origin, !isEn)}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(page.title)}" />
   <meta name="twitter:description" content="${esc(page.description)}" />
@@ -1957,6 +1968,7 @@ ${ANALYTICS_HEAD_HTML}
   <meta property="og:url" content="${esc(canonicalUrl)}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
+  ${socialImageTags(origin, isZh)}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
@@ -2091,27 +2103,27 @@ export function renderPricingPage(lang, origin) {
       { '@type': 'ListItem', position: 2, name: isZh ? '定价' : 'Pricing', item: canonicalUrl },
     ],
   };
-  const productLd = {
+  // 定价页比较数字服务套餐，实际解锁在制卡流程中完成。
+  const serviceLd = {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: isZh ? '悦笺 Yayble 精致版贺卡解锁' : 'Yayble Premium Card Unlock',
+    '@type': 'Service',
+    name: isZh ? '悦笺 3D 电子贺卡制作服务' : 'Yayble 3D Greeting Card Maker',
     description: c.description,
-    brand: { '@type': 'Brand', name: 'Yayble' },
-    // Google 商家列表将 image 列为必需项（缺失会被标为严重问题）：用真实产品界面截图，按页面语言取对应版本
-    image: ['how-step3', 'how-step1'].map((n) => ({
-      '@type': 'ImageObject',
-      url: `${origin}/img/${n}-${isZh ? 'zh' : 'en'}.webp`,
-      width: 900,
-      height: 630,
-    })),
-    offers: [
-      { '@type': 'Offer', name: isZh ? '单张解锁（CNY）' : 'Single Card unlock (CNY)', price: '19.90', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '单张解锁（USD）' : 'Single Card unlock (USD)', price: '2.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '亲友包 5 张（CNY）' : 'Friends Pack · 5 (CNY)', price: '79.00', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '亲友包 5 张（USD）' : 'Friends Pack · 5 (USD)', price: '11.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '节日包 10 张（CNY）' : 'Holiday Pack · 10 (CNY)', price: '119.00', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
-      { '@type': 'Offer', name: isZh ? '节日包 10 张（USD）' : 'Holiday Pack · 10 (USD)', price: '17.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
-    ],
+    url: canonicalUrl,
+    provider: { '@type': 'Organization', name: 'Yayble', url: origin },
+    image: `${origin}/img/how-step3-${isZh ? 'zh' : 'en'}.webp`,
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: c.title,
+      itemListElement: c.plans.map((plan) => ({
+        '@type': 'Offer',
+        name: plan.name,
+        url: `${canonicalUrl}#plan-${plan.id}`,
+        price: plan.price.slice(1),
+        priceCurrency: isZh ? 'CNY' : 'USD',
+        itemOffered: { '@type': 'Service', name: plan.name, description: plan.desc },
+      })),
+    },
   };
 
   return renderInfoShell({
@@ -2122,7 +2134,7 @@ export function renderPricingPage(lang, origin) {
     altPath,
     origin,
     active: 'pricing',
-    jsonLdList: [productLd, faqLd, breadLd],
+    jsonLdList: [serviceLd, faqLd, breadLd],
     ctaHref,
     mainHtml,
   });
@@ -2200,7 +2212,6 @@ export function renderLegalPage(kind, lang, origin) {
 }
 
 export function buildSitemapXml(origin) {
-  const today = new Date().toISOString().slice(0, 10);
   const urls = [
     // 英文首页唯一地址为 /（/en 已 301 到 /），中文首页为 /zh
     { loc: '/', prio: '1.0', alts: true },
@@ -2224,7 +2235,7 @@ export function buildSitemapXml(origin) {
         const otherLang = u.lang === 'en' ? 'zh-CN' : 'en';
         links = `\n    <xhtml:link rel="alternate" hreflang="${myLang}" href="${esc(origin)}${u.loc}" />\n    <xhtml:link rel="alternate" hreflang="${otherLang}" href="${esc(origin)}${u.alt}" />`;
       }
-      return `  <url>\n    <loc>${esc(origin)}${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${u.prio}</priority>${links}\n  </url>`;
+      return `  <url>\n    <loc>${esc(origin)}${u.loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${u.prio}</priority>${links}\n  </url>`;
     })
     .join('\n');
 
