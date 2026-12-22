@@ -2097,6 +2097,13 @@ export function renderPricingPage(lang, origin) {
     name: isZh ? '悦笺 Yayble 精致版贺卡解锁' : 'Yayble Premium Card Unlock',
     description: c.description,
     brand: { '@type': 'Brand', name: 'Yayble' },
+    // Google 商家列表将 image 列为必需项（缺失会被标为严重问题）：用真实产品界面截图，按页面语言取对应版本
+    image: ['how-step3', 'how-step1'].map((n) => ({
+      '@type': 'ImageObject',
+      url: `${origin}/img/${n}-${isZh ? 'zh' : 'en'}.webp`,
+      width: 900,
+      height: 630,
+    })),
     offers: [
       { '@type': 'Offer', name: isZh ? '单张解锁（CNY）' : 'Single Card unlock (CNY)', price: '19.90', priceCurrency: 'CNY', availability: 'https://schema.org/InStock', url: canonicalUrl },
       { '@type': 'Offer', name: isZh ? '单张解锁（USD）' : 'Single Card unlock (USD)', price: '2.99', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: canonicalUrl },
