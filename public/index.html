@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head><!-- self-host: removed bilibili top-level redirect -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -19,11 +19,11 @@
     </script>
     <script defer src="https://www.pvuv.ai/f.js" data-site="uPQbiQb9" data-api="https://in.pvuv.ai"></script>
     <!-- __CF_SEO_HEAD_START__ -->
-    <title>悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信</title>
-    <meta name="description" content="在线定制 3D 互动电子贺卡，圣诞、新年或任何节日都能送：打开烫金贺卡点亮照片树，配治愈旋律与手写长信，30 秒生成收礼短链，免费免注册。" />
+    <title>Yayble — Online 3D Greeting Cards with Music &amp; Photos</title>
+    <meta name="description" content="Make a glowing 3D greeting card in 30 seconds for Christmas, New Year or any occasion: add music, photos &amp; a wax-seal letter, share one link. Free, no sign-up." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="✨ 悦笺 · 3D 互动电子贺卡" />
-    <meta property="og:description" content="打开烫金贺卡，点亮挂满拍立得回忆的照片树，配治愈旋律与手写长信，可送圣诞、新年或任何节日。" />
+    <meta property="og:title" content="✨ Yayble — 3D Greeting Cards with Music &amp; Photos" />
+    <meta property="og:description" content="Open the gilt card to reveal a glowing tree with Polaroid memories, a chosen melody &amp; your personal letter — for Christmas, New Year or any occasion." />
     <!-- __CF_SEO_HEAD_END__ -->
     <!-- __CF_SSR_PRELOAD__ -->
     <style>
@@ -3882,7 +3882,7 @@
         <symbol id="i-trophy" viewBox="0 0 24 24">
           <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v5m-4 2h8" />
         </symbol>
-        <!-- 首页玩法亮点：定制线性图标 -->
+        <!-- Home feature icons: custom line icons -->
         <symbol id="i-feat-card" viewBox="0 0 24 24">
           <rect x="3" y="8.6" width="18" height="11" rx="2.4" />
           <path d="M3.8 10.8 12 16.3l8.2-5.5" />
@@ -3920,76 +3920,76 @@
         </symbol>
       </defs>
     </svg>
-    <main id="stage" tabindex="0" aria-label="烫金贺卡与三维圣诞树互动场景"></main>
+    <main id="stage" tabindex="0" aria-label="Gilt greeting card and 3D Christmas tree interactive scene"></main>
     <div class="shade" aria-hidden="true"></div>
     <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
     <div id="app">
       <header class="header">
         <div class="brand">
-          <a class="brand-home" id="brandHome" href="/" aria-label="悦笺 — 回到首页" title="回到首页">
+          <a class="brand-home" id="brandHome" href="/" aria-label="Yayble — Back to home" title="Back to home">
             <img class="seal" src="/favicon.svg" alt="" width="42" height="42" decoding="async" />
-            <h1 id="brandTitle" aria-label="悦笺 · 3D 圣诞树互动贺卡">悦笺</h1>
+            <h1 id="brandTitle" aria-label="Yayble · 3D Christmas Card">Yayble</h1>
           </a>
-          <!-- 制卡人与收礼人双端视角切换器（真实收礼短链打开时自动隐藏，呈现 100% 纯净收礼页） -->
+          <!-- Creator / recipient view switch (auto-hidden on real gift links for a 100% pure recipient page) -->
           <div class="role-switch" id="creatorRoleBar">
-            <button type="button" class="role-btn active" id="roleSenderBtn" title="编辑定制贺卡">
+            <button type="button" class="role-btn active" id="roleSenderBtn" title="Edit your card">
               <svg class="icon" style="width:13px;height:13px"><use href="#i-edit" /></svg>
-              <span id="roleSenderLabel">定制送礼</span>
+              <span id="roleSenderLabel">Customize</span>
             </button>
-            <button type="button" class="role-btn" id="roleRecipientPreviewBtn" title="查看收礼人手机上真实看到的纯净效果">
-              <span id="roleRecipientLabel">👁️ 收礼人视角</span>
+            <button type="button" class="role-btn" id="roleRecipientPreviewBtn" title="Preview what the recipient actually sees on their phone">
+              <span id="roleRecipientLabel">👁️ Recipient View</span>
             </button>
           </div>
         </div>
         <div class="tools">
-          <button type="button" class="pill-btn guides-btn" id="guidesBtn" title="专题玩法 / Holiday Guides" aria-haspopup="dialog" aria-controls="guidesModal">❄ 专题</button>
-          <button type="button" class="pill-btn lang-btn" id="langBtn" title="Switch Language / 切换中英文">EN</button>
-          <!-- 主题色盘与切歌仅在制卡人视角显示；收礼人视角自动锁定送礼人挑好的主题与音乐！ -->
-          <div class="themes" id="headerThemePicker" role="group" aria-label="相册风格">
+          <button type="button" class="pill-btn guides-btn" id="guidesBtn" title="Holiday Guides" aria-haspopup="dialog" aria-controls="guidesModal">❄ Guides</button>
+          <button type="button" class="pill-btn lang-btn" id="langBtn" title="Switch language">中文</button>
+          <!-- Theme palette and music switch only show in creator view; recipient view locks the theme & music chosen by the sender！ -->
+          <div class="themes" id="headerThemePicker" role="group" aria-label="Album style">
             <div class="theme-options">
-              <button class="swatch" data-theme="0" title="经典红绿金" aria-label="经典红绿金" aria-pressed="true"></button
-              ><button class="swatch" data-theme="1" title="冰雪蓝银" aria-label="冰雪蓝银" aria-pressed="false"></button
-              ><button class="swatch" data-theme="2" title="粉金梦幻" aria-label="粉金梦幻" aria-pressed="false"></button
-              ><button class="swatch" data-theme="3" title="极光流金" aria-label="极光流金" aria-pressed="false"></button>
+              <button class="swatch" data-theme="0" title="Crimson &amp; Gold" aria-label="Crimson &amp; Gold" aria-pressed="true"></button
+              ><button class="swatch" data-theme="1" title="Frosted Silver" aria-label="Frosted Silver" aria-pressed="false"></button
+              ><button class="swatch" data-theme="2" title="Rose Gold Dream" aria-label="Rose Gold Dream" aria-pressed="false"></button
+              ><button class="swatch" data-theme="3" title="Northern Aurora" aria-label="Northern Aurora" aria-pressed="false"></button>
             </div>
           </div>
-          <button class="pill-btn" id="musicMode" title="切换圣诞背景名曲" aria-label="切换背景音乐">铃儿响叮当</button>
-          <button class="round" id="music" title="音乐开关" aria-label="音乐开关" aria-pressed="false">
+          <button class="pill-btn" id="musicMode" title="Switch holiday melody" aria-label="Switch background music">Jingle Bells</button>
+          <button class="round" id="music" title="Toggle music" aria-label="Toggle music" aria-pressed="false">
             <svg class="icon"><use href="#i-mute" /></svg></button
-          ><button id="help" class="round" title="玩法指南" aria-label="玩法指南" aria-controls="guide">
+          ><button id="help" class="round" title="How it works" aria-label="How it works" aria-controls="guide">
             <svg class="icon"><use href="#i-help" /></svg>
           </button>
         </div>
       </header>
       <div class="hint">
         <svg class="icon"><use href="#i-star" /></svg
-        ><span id="hint" aria-live="polite">轻点烫金贺卡，开启专属冬日祝福</span>
+        ><span id="hint" aria-live="polite">Tap the gilt greeting card to open your private winter wish</span>
       </div>
       <div class="dedication-bar" id="dedicationBar">
         <div class="dedication-pill">
-          <div class="dedication-to" id="dedicationTo">✦ 致 特别的你 · 冬日亲启 ✦</div>
-          <div class="dedication-from" id="dedicationFrom">来自 悦笺 · 打开贺卡点亮圣诞树</div>
-          <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 已有 1 人点亮这封来信</div>
+          <div class="dedication-to" id="dedicationTo">✦ For Someone Special · Open Tonight ✦</div>
+          <div class="dedication-from" id="dedicationFrom">A Private Yayble Card from Someone Special · Tap to Play Music</div>
+          <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 1 person has lit this letter</div>
         </div>
       </div>
 
-      <!-- 可滚动首页落地页：首屏互动贺卡 + 玩法步骤 + 亮点 + 双向互寄 + 场景 + 专题 + 常见问题 + 页脚（收礼链接 / 开卡 / 抽屉 / 弹窗时自动让位） -->
-      <div class="home-landing" id="homeLanding" aria-label="悦笺玩法介绍">
-        <section class="landing-hero" id="landingHero" aria-label="首屏体验">
-          <button type="button" class="hero-card-hit" id="heroOpenCardBtn" aria-label="轻点打开贺卡预览"></button>
+      <!-- Scrollable home landing: hero card + how it works + features + reply loop + occasions + guides + FAQ + footer (auto-hidden when a gift link / open card / drawer / modal is active) -->
+      <div class="home-landing" id="homeLanding" aria-label="About Yayble">
+        <section class="landing-hero" id="landingHero" aria-label="Hero preview">
+          <button type="button" class="hero-card-hit" id="heroOpenCardBtn" aria-label="Tap to open the card preview"></button>
           <div class="hero-copy">
-            <span class="home-badge" id="homeBadgeText">❄ 圣诞季 · 冬夜来信</span>
-            <h2 class="hero-title" id="homeIntroTitle">送一张会发光的 3D 烫金贺卡</h2>
-            <p class="hero-desc" id="homeIntroDesc">免登录、免下载。写下祝福、传几张合照、选一首圣诞名曲，30 秒生成一条收礼短链；Ta 点开贺卡，金尘升起，挂满拍立得的 3D 圣诞树亮起，还能一键回赠。</p>
+            <span class="home-badge" id="homeBadgeText">❄ Christmas Season · Winter Night Letters</span>
+            <h2 class="hero-title" id="homeIntroTitle">Send a Glowing 3D Gilt Greeting Card</h2>
+            <p class="hero-desc" id="homeIntroDesc">No sign-up, no app. Write a wish, add a few photos, pick a holiday melody and get a shareable link in 30 seconds. When they open the card, golden dust rises and a Polaroid-filled 3D Christmas tree lights up — they can even send one back.</p>
             <div class="hero-actions">
-              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">✨ 立即定制我的贺卡</button>
-              <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn">👁️ 体验收礼人视角</button>
+              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">✨ Create My Card Now</button>
+              <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn">👁️ See Recipient View</button>
             </div>
-            <div class="hero-trust" id="homeHeroTrust">免登录 · 免费定制 · 轻点贺卡即可打开</div>
-            <a class="hero-cue-inline" href="#how" id="homeCueInline">下滑看玩法 ↓</a>
+            <div class="hero-trust" id="homeHeroTrust">No sign-up · Free to create · Tap the card to open</div>
+            <a class="hero-cue-inline" href="#how" id="homeCueInline">Scroll to see how it works ↓</a>
           </div>
-          <a class="hero-scroll-cue" href="#how" aria-label="下滑看玩法">
-            <span id="homeScrollCueText">下滑看玩法</span>
+          <a class="hero-scroll-cue" href="#how" aria-label="Scroll to see how it works">
+            <span id="homeScrollCueText">Scroll to see how it works</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </a>
         </section>
@@ -3998,36 +3998,36 @@
           <div class="landing-inner">
             <div class="section-head">
               <span class="section-eyebrow" id="homeHowEyebrow">HOW IT WORKS</span>
-              <h3 id="homeHowTitle">三步，做一张会被收藏的贺卡</h3>
-              <p id="homeHowSub">不用注册、不用下载 App，全程在浏览器里完成。</p>
+              <h3 id="homeHowTitle">Three steps to a card worth keeping</h3>
+              <p id="homeHowSub">No account, no app download — everything happens in your browser.</p>
             </div>
             <ol class="how-steps" id="homeHowSteps">
               <li class="how-step">
-                <a class="how-step-art" href="/img/how-step1-zh.webp" target="_blank" rel="noopener" aria-label="查看定制界面大图">
-                  <img class="how-step-img" src="/img/how-step1-zh.webp" alt="真实定制界面：填写收件人昵称、祝福语并挂上照片" width="900" height="630" loading="lazy" decoding="async" />
+                <a class="how-step-art" href="/img/how-step1-en.webp" target="_blank" rel="noopener" aria-label="View a larger image of the studio editor">
+                  <img class="how-step-img" src="/img/how-step1-en.webp" alt="Real studio editor: recipient name, greeting and photos" width="900" height="630" loading="lazy" decoding="async" />
                 </a>
                 <span class="how-step-num">01</span>
-                <h4>写下祝福，挂上照片</h4>
-                <p>填收件人昵称和主祝福语，上传 3–12 张合照，再挑一首圣诞名曲与配色；想更郑重，可以附一封火漆长信。</p>
-                <span class="how-step-meta">约 30 秒</span>
+                <h4>Write a wish, add photos</h4>
+                <p>Enter their name and main greeting, upload 3–12 photos, then pick a melody and palette. Add a wax-seal letter if you want to say more.</p>
+                <span class="how-step-meta">About 30 seconds</span>
               </li>
               <li class="how-step">
-                <a class="how-step-art" href="/img/how-step2-zh.webp" target="_blank" rel="noopener" aria-label="查看封存分享弹窗大图">
-                  <img class="how-step-img" src="/img/how-step2-zh.webp" alt="真实封存结果：专属收礼短链、二维码与分享按钮" width="900" height="630" loading="lazy" decoding="async" />
+                <a class="how-step-art" href="/img/how-step2-en.webp" target="_blank" rel="noopener" aria-label="View a larger image of the share dialog">
+                  <img class="how-step-img" src="/img/how-step2-en.webp" alt="Real share dialog: gift link, QR code and share buttons" width="900" height="630" loading="lazy" decoding="async" />
                 </a>
                 <span class="how-step-num">02</span>
-                <h4>一键封存，生成收礼短链</h4>
-                <p>照片自动压缩并同步云端，生成专属 /c/ 收礼短链和带二维码的 9:16 纪念海报；发微信、朋友圈、小红书都方便。</p>
-                <span class="how-step-meta">专属短链 + 海报</span>
+                <h4>Seal it &amp; get a short link</h4>
+                <p>Photos are compressed and synced to the cloud, and you get a /c/ gift link plus a 9:16 QR story poster — easy to share anywhere.</p>
+                <span class="how-step-meta">Short link + poster</span>
               </li>
               <li class="how-step">
-                <a class="how-step-art" href="/img/how-step3-zh.webp" target="_blank" rel="noopener" aria-label="查看收礼页大图">
-                  <img class="how-step-img" src="/img/how-step3-zh.webp" alt="真实收礼页：挂满拍立得的 3D 圣诞树被点亮" width="900" height="630" loading="lazy" decoding="async" />
+                <a class="how-step-art" href="/img/how-step3-en.webp" target="_blank" rel="noopener" aria-label="View a larger image of the recipient page">
+                  <img class="how-step-img" src="/img/how-step3-en.webp" alt="Real recipient view: the 3D tree lit with hanging Polaroids" width="900" height="630" loading="lazy" decoding="async" />
                 </a>
                 <span class="how-step-num">03</span>
-                <h4>Ta 点开贺卡，点亮圣诞树</h4>
-                <p>Ta 看到的是没有编辑按钮的纯净现场：烫金贺卡翻开、金尘升起、3D 圣诞树亮起，拍立得在松枝间缓缓旋转。</p>
-                <span class="how-step-meta">纯净收礼页</span>
+                <h4>They open it &amp; light the tree</h4>
+                <p>They see a pure recipient page with no editing controls: the gilt card opens, golden dust rises, the 3D tree lights up and Polaroids orbit its branches.</p>
+                <span class="how-step-meta">Pure recipient page</span>
               </li>
             </ol>
           </div>
@@ -4037,51 +4037,51 @@
           <div class="landing-inner">
             <div class="section-head">
               <span class="section-eyebrow" id="homeFeaturesEyebrow">FEATURES</span>
-              <h3 id="homeFeaturesTitle">一张贺卡里，藏着一整棵圣诞树</h3>
-              <p id="homeFeaturesSub">不是一张静态图片，而是一个可以打开、旋转、阅读、回赠的 3D 礼物现场。</p>
+              <h3 id="homeFeaturesTitle">A whole Christmas tree inside one card</h3>
+              <p id="homeFeaturesSub">Not a static image — an interactive 3D gift they can open, orbit, read and send back.</p>
             </div>
             <div class="feature-grid" id="homeFeaturesGrid">
               <button type="button" class="feature-card" data-go="studio" data-tab="cover">
                 <span class="feature-head">
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-card" /></svg></span>
-                  <strong>烫金贺卡开箱</strong>
+                  <strong>Gilt Card Unboxing</strong>
                 </span>
-                <span class="feature-desc">收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。</span>
+                <span class="feature-desc">Their name is embossed in gold foil. Tap the cover to open it and watch golden dust light up the tree.</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="photos">
                 <span class="feature-head">
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-photo" /></svg></span>
-                  <strong>拍立得记忆树</strong>
+                  <strong>Polaroid Memory Tree</strong>
                 </span>
-                <span class="feature-desc">挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。</span>
+                <span class="feature-desc">Hang 3–12 photos, orbit 360°, zoom in, and add a handwritten caption to each one.</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="music">
                 <span class="feature-head">
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-music" /></svg></span>
-                  <strong>3 首圣诞名曲</strong>
+                  <strong>3 Holiday Melodies</strong>
                 </span>
-                <span class="feature-desc">八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。</span>
+                <span class="feature-desc">Music-box Jingle Bells, starlight harp Silent Night and warm carillon Merry Wish play as the card opens.</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="letter">
                 <span class="feature-head">
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-letter" /></svg></span>
-                  <strong>火漆长信</strong>
+                  <strong>Wax-Seal Letter</strong>
                 </span>
-                <span class="feature-desc">把说不出口的话写进一封带火漆封印的长信，等树亮起后慢慢展信阅读。</span>
+                <span class="feature-desc">Pour the things you never say into a sealed letter and read it slowly after the tree lights up.</span>
               </button>
               <button type="button" class="feature-card" data-go="demo">
                 <span class="feature-head">
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-qr" /></svg></span>
-                  <strong>专属短链 + 扫码海报</strong>
+                  <strong>Short Link + QR Poster</strong>
                 </span>
-                <span class="feature-desc">一条 /c/ 短链直达收礼现场，还能生成 9:16 带二维码的纪念海报晒朋友圈。</span>
+                <span class="feature-desc">One /c/ link opens the gift page, plus a 9:16 story poster with a scannable QR code.</span>
               </button>
               <button type="button" class="feature-card" data-go="demo">
                 <span class="feature-head">
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-gift" /></svg></span>
-                  <strong>收礼人一键回赠</strong>
+                  <strong>One-Tap Reply</strong>
                 </span>
-                <span class="feature-desc">Ta 打开后可以一键回赠同款，自动填好你的名字，祝福变成双向奔赴。</span>
+                <span class="feature-desc">After opening, they can send one back in one tap — your name is pre-filled, so the wish travels both ways.</span>
               </button>
             </div>
           </div>
@@ -4091,18 +4091,18 @@
           <div class="landing-inner">
             <div class="section-head">
               <span class="section-eyebrow" id="homeLoopEyebrow">THE LOOP</span>
-              <h3 id="homeLoopTitle">不是发完就结束，而是一次双向互寄</h3>
-              <p id="homeLoopSub">收礼人看完树和长信后，页面会邀请 Ta 回赠一张——自动填好你的名字，30 秒完成回礼。每一张贺卡，都是下一次传递的起点。</p>
+              <h3 id="homeLoopTitle">It doesn’t end when you hit send</h3>
+              <p id="homeLoopSub">After the tree and letter, recipients are invited to send a card back — your name is pre-filled and it takes 30 seconds. Every card starts the next one.</p>
             </div>
             <div class="loop-grid" id="homeLoopGrid">
-              <div class="loop-node"><span class="loop-ico" aria-hidden="true">✍️</span><strong>你送出</strong><p>定制并封存一条专属收礼短链</p></div>
+              <div class="loop-node"><span class="loop-ico" aria-hidden="true">✍️</span><strong>You send</strong><p>Create and seal a private gift link</p></div>
               <span class="loop-arrow" aria-hidden="true">→</span>
-              <div class="loop-node"><span class="loop-ico" aria-hidden="true">💝</span><strong>Ta 拆卡</strong><p>翻开贺卡、点亮圣诞树、读完长信</p></div>
+              <div class="loop-node"><span class="loop-ico" aria-hidden="true">💝</span><strong>They open</strong><p>Open the card, light the tree, read the letter</p></div>
               <span class="loop-arrow" aria-hidden="true">→</span>
-              <div class="loop-node"><span class="loop-ico" aria-hidden="true">💌</span><strong>Ta 回赠</strong><p>一键回赠，自动填好收件人，无需注册</p></div>
+              <div class="loop-node"><span class="loop-ico" aria-hidden="true">💌</span><strong>They reply</strong><p>One-tap reply with recipient pre-filled, no sign-up</p></div>
             </div>
             <div class="loop-cta">
-              <button type="button" class="secondary home-cta-btn" id="homeLoopCtaBtn" data-go="demo">👁️ 先体验收礼人视角</button>
+              <button type="button" class="secondary home-cta-btn" id="homeLoopCtaBtn" data-go="demo">👁️ Preview Recipient View</button>
             </div>
           </div>
         </section>
@@ -4111,16 +4111,16 @@
           <div class="landing-inner">
             <div class="section-head">
               <span class="section-eyebrow" id="homeScenesEyebrow">OCCASIONS</span>
-              <h3 id="homeScenesTitle">适合寄给每一个重要的人</h3>
-              <p id="homeScenesSub">不知道写什么？先挑一个场景，祝福语和长信模板都已备好。</p>
+              <h3 id="homeScenesTitle">For everyone who matters</h3>
+              <p id="homeScenesSub">Not sure what to write? Pick a moment — greetings and letter templates are ready.</p>
             </div>
             <div class="scene-grid" id="homeScenesGrid">
-              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">💑</span><div><strong>恋人</strong><span>纪念日、异地告白与晚安惊喜</span></div></div>
-              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">👨‍👩‍👧</span><div><strong>家人</strong><span>爸妈与远方亲人，把想念装进合照</span></div></div>
-              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">🫶</span><div><strong>闺蜜挚友</strong><span>一起长大的回忆，值得挂在树上</span></div></div>
-              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">🥂</span><div><strong>同事伙伴</strong><span>年末感谢与新年祝福，体面不尴尬</span></div></div>
-              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">🎓</span><div><strong>同学班级</strong><span>一起跨年的约定，发给每个人</span></div></div>
-              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">💐</span><div><strong>想感谢的人</strong><span>一句迟到的谢谢，现在寄也不晚</span></div></div>
+              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">💑</span><div><strong>Partner</strong><span>Anniversaries, long-distance confessions &amp; goodnight surprises</span></div></div>
+              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">👨‍👩‍👧</span><div><strong>Family</strong><span>For parents and relatives far away, with photos that matter</span></div></div>
+              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">🫶</span><div><strong>Best Friends</strong><span>The memories you grew up with belong on the tree</span></div></div>
+              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">🥂</span><div><strong>Colleagues</strong><span>Year-end thanks and New Year wishes, warm but not awkward</span></div></div>
+              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">🎓</span><div><strong>Classmates</strong><span>A New Year promise to everyone in the group</span></div></div>
+              <div class="scene-card"><span class="scene-emoji" aria-hidden="true">💐</span><div><strong>Someone to Thank</strong><span>A late thank-you is still right on time</span></div></div>
             </div>
           </div>
         </section>
@@ -4128,17 +4128,17 @@
         <section class="landing-section" id="guides" aria-labelledby="homeGuidesHeading">
           <div class="landing-inner">
             <div class="section-head">
-              <h3 id="homeGuidesHeading">📚 玩法专题与场景指南</h3>
-              <p id="homeGuidesSub">想先看成品和完整教程？这 4 篇专题里有详细步骤与场景建议。</p>
+              <h3 id="homeGuidesHeading">📚 Holiday Guides</h3>
+              <p id="homeGuidesSub">Want to see examples and full tutorials? These 2 guides cover every step.</p>
             </div>
             <div class="guide-grid" id="homeGuideLinksList">
-              <a class="guide-card" href="/zh/3d-christmas-card"><strong><span>3D 圣诞电子贺卡定制</span><span class="guide-arrow">↗</span></strong><span>烫金贺卡 · 配乐、长信与拍立得照片树全流程</span></a>
-              <a class="guide-card" href="/zh/christmas-tree-album"><strong><span>3D 圣诞树照片相册</span><span class="guide-arrow">↗</span></strong><span>把 12 张情侣/家人合照变成挂满松枝的拍立得</span></a>
+              <a class="guide-card" href="/3d-christmas-card"><strong><span>Interactive 3D Christmas Card</span><span class="guide-arrow">↗</span></strong><span>A gilt greeting card with music, letter &amp; Polaroid tree</span></a>
+              <a class="guide-card" href="/online-christmas-tree"><strong><span>Online Photo Christmas Tree</span><span class="guide-arrow">↗</span></strong><span>Turn family &amp; couple photos into hanging Polaroids</span></a>
               <a class="guide-card" href="/3d-christmas-card"><strong><span>3D Christmas Card (EN)</span><span class="guide-arrow">↗</span></strong><span>Interactive holiday card with music, photos &amp; letter</span></a>
               <a class="guide-card" href="/online-christmas-tree"><strong><span>Online Photo Christmas Tree (EN)</span><span class="guide-arrow">↗</span></strong><span>Turn family &amp; couple photos into a glowing 3D tree</span></a>
             </div>
             <div class="guide-more-row">
-              <button type="button" class="home-more-btn" id="homeAllGuidesBtn">全部 4 篇 →</button>
+              <button type="button" class="home-more-btn" id="homeAllGuidesBtn">All guides →</button>
             </div>
           </div>
         </section>
@@ -4146,8 +4146,8 @@
         <section class="landing-section alt" id="myCards" hidden aria-labelledby="myCardsTitle">
           <div class="landing-inner">
             <div class="section-head">
-              <h3 id="myCardsTitle">我制作的贺卡</h3>
-              <p id="myCardsSub">链接弄丢了？这里会记住你在这个浏览器里封存过的贺卡。</p>
+              <h3 id="myCardsTitle">My Cards</h3>
+              <p id="myCardsSub">Lost the link? Cards sealed in this browser are remembered here.</p>
             </div>
             <div class="my-cards-list" id="myCardsList"></div>
           </div>
@@ -4156,17 +4156,17 @@
         <section class="landing-section" id="faq" aria-labelledby="homeFaqTitle">
           <div class="landing-inner">
             <div class="section-head">
-              <h3 id="homeFaqTitle">常见问题</h3>
-              <p id="homeFaqSub">关于定制、收礼和隐私，你可能想知道的都在这里。</p>
+              <h3 id="homeFaqTitle">Frequently Asked Questions</h3>
+              <p id="homeFaqSub">Everything you might want to know about creating, opening and privacy.</p>
             </div>
             <div class="faq-list" id="homeFaqList">
-              <details class="faq-item"><summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁，或选 5 张亲友包 / 10 张节日包。</p></details>
-              <details class="faq-item"><summary>精致版怎么收费？</summary><p>单张解锁 ¥19.9（$2.99），亲友包 5 张 ¥79（$11.99），节日包 10 张 ¥119（$17.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。</p></details>
-              <details class="faq-item"><summary>收礼人需要登录才能看吗？</summary><p>不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。</p></details>
-              <details class="faq-item"><summary>照片和祝福语会公开吗？</summary><p>不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。</p></details>
-              <details class="faq-item"><summary>可以放几张照片？不放照片可以吗？</summary><p>免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。</p></details>
-              <details class="faq-item"><summary>对方打不开链接怎么办？</summary><p>先把贺卡封存生成短链；如果对方在微信里打不开，复制链接到浏览器打开即可。也可以保存 9:16 扫码海报，让对方扫码直达。</p></details>
-              <details class="faq-item"><summary>收礼人可以回赠吗？</summary><p>可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。</p></details>
+              <details class="faq-item"><summary>Is it really free? Do I need an account?</summary><p>Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red &amp; Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos can be unlocked per card, or with a Friends Pack of 5 or a Holiday Pack of 10.</p></details>
+              <details class="faq-item"><summary>How much does Premium cost?</summary><p>A Single Card unlock is $2.99 (¥19.9), a Friends Pack of 5 unlocks is $11.99 (¥79), and a Holiday Pack of 10 unlocks is $17.99 (¥119). All are one-time payments with no auto-renewal, unlocks never expire, and unused unlocks can be refunded within 7 days. See the Pricing page for the full comparison and refund details.</p></details>
+              <details class="faq-item"><summary>Does the recipient need to log in?</summary><p>No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.</p></details>
+              <details class="faq-item"><summary>Are my photos and words public?</summary><p>No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.</p></details>
+              <details class="faq-item"><summary>How many photos can I add? What if I add none?</summary><p>Free cards can publish up to 3 photos; Premium unlocks up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.</p></details>
+              <details class="faq-item"><summary>What if the link won’t open in their app?</summary><p>Seal the card first to get the short link. If an in-app browser blocks it, copy the link into a browser. You can also save the 9:16 QR poster and let them scan it.</p></details>
+              <details class="faq-item"><summary>Can the recipient send a card back?</summary><p>Yes. After opening, they can tap “Create Yours Free” or “Reply with a Card” in the letter — your name is pre-filled and their reply is ready in 30 seconds.</p></details>
             </div>
           </div>
         </section>
@@ -4174,50 +4174,50 @@
         <section class="landing-final" id="start" aria-labelledby="homeFinalTitle">
           <div class="landing-inner">
             <div class="final-card">
-              <h3 id="homeFinalTitle">现在，寄一封会发光的悦笺</h3>
-              <p id="homeFinalDesc">30 秒定制，免登录，直接把收礼短链发到 Ta 的手机里。</p>
+              <h3 id="homeFinalTitle">Send a glowing winter card tonight</h3>
+              <p id="homeFinalDesc">Ready in 30 seconds, no sign-up, straight to their phone.</p>
               <div class="final-actions">
-                <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ 立即定制我的贺卡</button>
-                <button type="button" class="secondary home-cta-btn" id="homeFinalDemoBtn">👁️ 体验收礼人视角</button>
+                <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ Create My Card Now</button>
+                <button type="button" class="secondary home-cta-btn" id="homeFinalDemoBtn">👁️ See Recipient View</button>
               </div>
-              <p class="final-pricing" id="homeFinalPricing">免费版永久可用 · 精致版单张 ¥19.9 起，<a href="/zh/pricing">查看定价与退款政策 →</a></p>
+              <p class="final-pricing" id="homeFinalPricing">Free forever · Premium from $2.99 per card — <a href="/pricing">See pricing &amp; refunds →</a></p>
             </div>
           </div>
         </section>
 
-        <!-- 首页底部留言板：访客反馈 / 问题上报（留言公开，仅需昵称与内容） -->
+        <!-- Home guestbook: visitor feedback / bug reports (public notes, name and message only) -->
         <section class="landing-feedback" id="homeFeedback" aria-labelledby="homeFeedbackTitle">
           <div class="landing-inner">
             <div class="section-head">
-              <span class="section-eyebrow" id="homeFeedbackEyebrow">FEEDBACK · 留言板</span>
-              <h3 id="homeFeedbackTitle">用过之后，留句话吧</h3>
-              <p id="homeFeedbackSub">遇到 bug、付款异常，或者想要什么新玩法？写下来，站长会认真看每一条。</p>
+              <span class="section-eyebrow" id="homeFeedbackEyebrow">FEEDBACK · GUESTBOOK</span>
+              <h3 id="homeFeedbackTitle">Leave a note for us</h3>
+              <p id="homeFeedbackSub">Found a bug, hit a payment snag, or have an idea for a new feature? Tell us — the site owner reads every note.</p>
             </div>
             <div class="feedback-col">
               <form class="feedback-form" id="feedbackForm" novalidate>
                 <label class="feedback-field">
-                  <span id="feedbackNameLabel">昵称（可选）</span>
-                  <input type="text" id="feedbackName" maxlength="20" autocomplete="nickname" placeholder="怎么称呼你" />
+                  <span id="feedbackNameLabel">Name (optional)</span>
+                  <input type="text" id="feedbackName" maxlength="20" autocomplete="nickname" placeholder="What should we call you?" />
                 </label>
                 <label class="feedback-field">
-                  <span id="feedbackMsgLabel">留言内容</span>
-                  <textarea id="feedbackMsg" rows="4" maxlength="300" required placeholder="写下你的使用感受、遇到的问题或想要的功能…"></textarea>
+                  <span id="feedbackMsgLabel">Your message</span>
+                  <textarea id="feedbackMsg" rows="4" maxlength="300" required placeholder="Share your experience, a problem you ran into, or an idea…"></textarea>
                   <span class="feedback-count" id="feedbackCount">0/300</span>
                 </label>
                 <input type="text" id="feedbackHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="feedback-hp" />
-                <button type="submit" class="primary feedback-submit" id="feedbackSubmit">发布留言</button>
-                <p class="feedback-note" id="feedbackNote">留言会公开展示 · 请勿填写密码、证件号、手机号等个人敏感信息</p>
+                <button type="submit" class="primary feedback-submit" id="feedbackSubmit">Post feedback</button>
+                <p class="feedback-note" id="feedbackNote">Messages are shown publicly · Please do not include passwords, ID numbers or other private details</p>
                 <p class="feedback-status" id="feedbackStatus" role="status" aria-live="polite" hidden></p>
               </form>
               <div class="feedback-board">
                 <div class="feedback-board-head">
-                  <strong id="feedbackListTitle">最新留言</strong>
+                  <strong id="feedbackListTitle">Recent notes</strong>
                   <span id="feedbackListCount"></span>
                 </div>
                 <div class="feedback-list" id="feedbackList">
-                  <div class="feedback-empty">还没有留言，来做第一个留下建议的人吧。</div>
+                  <div class="feedback-empty">No notes yet — be the first to leave feedback.</div>
                 </div>
-                <button type="button" class="feedback-more" id="feedbackMore" hidden>加载更多留言</button>
+                <button type="button" class="feedback-more" id="feedbackMore" hidden>Load more notes</button>
               </div>
             </div>
           </div>
@@ -4226,181 +4226,181 @@
         <footer class="landing-footer" id="siteFooter">
           <div class="landing-inner footer-grid">
             <div class="footer-brand">
-              <div class="footer-logo" id="siteFooterLogo">✦ 悦笺</div>
-              <p class="footer-season" id="siteFooterSeason">圣诞季主题 · 冬夜来信</p>
-              <p id="siteFooterTagline">把祝福装进一张会发光的 3D 烫金贺卡。</p>
-              <p class="footer-note" id="siteFooterNote">照片与祝福仅保存在你的贺卡链接中，不会公开展示或用于其他用途。</p>
+              <div class="footer-logo" id="siteFooterLogo">✦ Yayble</div>
+              <p class="footer-season" id="siteFooterSeason">Christmas season theme · Winter Night Letters</p>
+              <p id="siteFooterTagline">Tuck your wishes inside a glowing 3D gilt greeting card.</p>
+              <p class="footer-note" id="siteFooterNote">Photos and greetings are stored only in your card link — never shown publicly or used for anything else.</p>
             </div>
             <div class="footer-cols" id="siteFooterCols">
               <div class="footer-col">
-                <h5>探索</h5>
-                <a href="#how">三步玩法</a>
-                <a href="#features">玩法亮点</a>
-                <a href="#faq">常见问题</a>
-                <a href="#homeFeedback">留言反馈</a>
+                <h5>Explore</h5>
+                <a href="#how">How It Works</a>
+                <a href="#features">Features</a>
+                <a href="#faq">FAQ</a>
+                <a href="#homeFeedback">Feedback</a>
               </div>
               <div class="footer-col">
-                <h5>专题指南</h5>
-                <a href="/zh/3d-christmas-card">3D 圣诞电子贺卡定制</a>
-                <a href="/zh/christmas-tree-album">3D 圣诞树照片相册</a>
-                <button type="button" data-go="guides">全部专题</button>
+                <h5>Guides</h5>
+                <a href="/3d-christmas-card">Interactive 3D Christmas Card</a>
+                <a href="/online-christmas-tree">Online Photo Christmas Tree</a>
+                <button type="button" data-go="guides">All Guides</button>
               </div>
               <div class="footer-col">
-                <h5>法务与定价</h5>
-                <a href="/zh/pricing">定价与套餐</a>
-                <a href="/zh/terms">服务条款</a>
-                <a href="/zh/privacy">隐私政策</a>
+                <h5>Legal &amp; Pricing</h5>
+                <a href="/pricing">Pricing &amp; Plans</a>
+                <a href="/terms">Terms of Service</a>
+                <a href="/privacy">Privacy Policy</a>
               </div>
             </div>
           </div>
           <div class="landing-inner footer-bottom">
-            <span id="siteFooterCopy">© 2026 悦笺 Yayble · 免登录 · 免下载</span>
+            <span id="siteFooterCopy">© 2026 Yayble · No sign-up · No app</span>
             <a class="footer-mail" id="siteFooterMail" href="mailto:support@yayble.com">✉ support@yayble.com</a>
           </div>
         </footer>
       </div>
 
       <div class="blessing-wrap" id="blessBox" hidden>
-        <button type="button" id="blessing" class="blessing" title="生成 9:16 纪念海报">
+        <button type="button" id="blessing" class="blessing" title="Create a 9:16 keepsake poster">
           <span></span>
         </button>
         <div class="blessing-subactions">
           <button type="button" class="sub-pill" id="readLetterBtn">
             <span class="unread-dot" id="letterUnreadDot"></span>
             <svg class="icon" style="width:14px;height:14px"><use href="#i-card" /></svg>
-            <span id="readLetterLabel">展信阅读</span>
+            <span id="readLetterLabel">Read Letter</span>
           </button>
         </div>
       </div>
       <div class="footer">
-      <section class="album-controls" id="hero" aria-label="相册操作">
+      <section class="album-controls" id="hero" aria-label="Album controls">
         <div class="controls">
           <button id="primary" class="primary">
-            <svg class="icon"><use href="#i-book" /></svg><span>打开贺卡</span></button
+            <svg class="icon"><use href="#i-book" /></svg><span>Open Preview</span></button
           ><button id="quickEditBtn" class="secondary" hidden>
-            <svg class="icon"><use href="#i-edit" /></svg><span id="quickEditLabel">✏️ 编辑贺卡</span>
+            <svg class="icon"><use href="#i-edit" /></svg><span id="quickEditLabel">✏️ Edit Card</span>
           </button><button id="quickSealBtn" class="secondary viral-cta" hidden>
-            <svg class="icon"><use href="#i-card" /></svg><span id="quickSealLabel">封存送出</span>
+            <svg class="icon"><use href="#i-card" /></svg><span id="quickSealLabel">✨ Seal &amp; Share</span>
           </button><button id="viralReplyBtn" class="secondary viral-cta" hidden>
-            <svg class="icon"><use href="#i-star" /></svg><span id="viralReplyLabel">制作同款送朋友</span>
+            <svg class="icon"><use href="#i-star" /></svg><span id="viralReplyLabel">✨ Create Yours Free</span>
           </button>
-          <!-- 保留隐藏钩子兼容原逻辑，海报入口统一收进封存/分享流 -->
+          <!-- Keep this hidden hook for legacy logic; the poster entry lives inside the seal/share flow -->
           <button id="makeCard" hidden></button><button id="upload" hidden></button>
-          <button id="returnBook" class="return" hidden>合上贺卡</button>
+          <button id="returnBook" class="return" hidden>Close Card</button>
         </div>
         <div class="photo-details" id="footerMetaRow">
-          <svg class="icon"><use href="#i-star" /></svg><span id="privacyFootNote">拖动可 360° 赏树 · 点拍立得放大细看</span>
-          <span id="photoCount" hidden></span><button id="clear" class="clear" hidden>恢复示例图</button>
+          <svg class="icon"><use href="#i-star" /></svg><span id="privacyFootNote">Drag 360° to explore · Tap any Polaroid to zoom in · Create your own card for someone special</span>
+          <span id="photoCount" hidden></span><button id="clear" class="clear" hidden>Restore illustrations</button>
         </div>
       </section>
-        <nav class="dock" id="effectDock" aria-label="圣诞树特效" hidden>
+        <nav class="dock" id="effectDock" aria-label="Christmas tree effects" hidden>
           <div class="effects" id="effects"></div>
         </nav>
-        <!-- 免费版收礼页底部的品牌角标（精致版自动隐藏） -->
+        <!-- Brand badge at the bottom of free recipient pages (auto-hidden for Premium cards) -->
         <a class="card-brand-badge" id="cardBrandBadge" href="/" target="_blank" rel="noopener" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
-          <span id="cardBrandBadgeText">用 悦笺 制作 · 我也做一张</span>
+          <span id="cardBrandBadgeText">Made with Yayble · Create your own</span>
         </a>
       </div>
       <aside class="guide" id="guide" aria-labelledby="guideTitle" hidden>
         <div class="guide-title" id="guideTitle">
-          <svg class="icon"><use href="#i-book" /></svg><span id="guideTitleText">玩法指南</span><button
+          <svg class="icon"><use href="#i-book" /></svg><span id="guideTitleText">How it works</span><button
             class="close-guide"
             id="closeHelp"
-            aria-label="关闭玩法指南"
+            aria-label="Close how-it-works guide"
           >
             <svg class="icon"><use href="#i-x" /></svg>
           </button>
         </div>
-        <p id="guideLeadText">轻点烫金贺卡打开 3D 圣诞树，拖动可 360° 旋转，双指或滚轮缩放。<br>点左上角「定制送礼」写下祝福、传照片、选配乐，即可生成专属收礼短链。</p>
+        <p id="guideLeadText">Tap the gilt greeting card to open the 3D Christmas tree. Drag to orbit 360°, pinch or scroll to zoom.<br>Tap “Customize” at the top left to write a wish, add photos and pick music, then create a private gift link.</p>
         <details id="allHelp">
-          <summary id="guideMoreSummary">更多玩法与专题</summary>
+          <summary id="guideMoreSummary">More features &amp; guides</summary>
           <table>
             <tr>
-              <td id="guideRow1K">3 首圣诞配乐</td>
-              <td id="guideRow1V">内置《铃儿响叮当》八音盒、《平安夜》星空竖琴与《圣诞颂歌》暖冬钟琴</td>
+              <td id="guideRow1K">3 holiday melodies</td>
+              <td id="guideRow1V">Crystal music-box Jingle Bells, starlight-harp Silent Night &amp; warm carillon Merry Wish</td>
             </tr>
             <tr>
-              <td id="guideRow2K">烫金贺卡封面</td>
-              <td id="guideRow2V">输入收件人昵称实时烫金压印，点开贺卡金色星尘升空长出圣诞树</td>
+              <td id="guideRow2K">Gilt card cover</td>
+              <td id="guideRow2V">Type a name and it is embossed in gold foil in real time; open the card and golden dust rises as the tree grows</td>
             </tr>
             <tr>
-              <td id="guideRow3K">双端纯净分离</td>
-              <td id="guideRow3V">送礼人自由定制并封存云端短链，收礼人打开为无编辑按钮的纯净礼物现场</td>
+              <td id="guideRow3K">Two pure views</td>
+              <td id="guideRow3V">Senders customize and seal a cloud link; recipients open a pure gift moment with no editing buttons</td>
             </tr>
             <tr>
-              <td id="guideRow4K">专属短链与海报</td>
-              <td id="guideRow4V">一键封存生成 /c/ 收礼短链与 9:16 带二维码纪念海报，也可一键回赠同款</td>
+              <td id="guideRow4K">Private link &amp; poster</td>
+              <td id="guideRow4V">Seal once to get a /c/ gift link and a 9:16 QR keepsake poster, or send one back in a tap</td>
             </tr>
           </table>
         </details>
-          <button type="button" class="guide-more-btn" id="guideMoreBtn">查看全部 4 个专题 →</button>
+          <button type="button" class="guide-more-btn" id="guideMoreBtn">View all 4 guides →</button>
       </aside>
       <div class="focus-nav" id="focusNav" hidden>
-        <button id="prev" aria-label="上一张">
+        <button id="prev" aria-label="Previous">
           <svg class="icon"><use href="#i-left" /></svg></button
-        ><button id="next" aria-label="下一张">
+        ><button id="next" aria-label="Next">
           <svg class="icon"><use href="#i-right" /></svg>
         </button>
         <div class="focus-meta">
           <span id="counter"></span
-          ><button id="unfocus" aria-label="放回照片" title="放回照片">
+          ><button id="unfocus" aria-label="Put photo back" title="Put photo back">
             <svg class="icon"><use href="#i-x" /></svg>
           </button>
         </div>
       </div>
       <form class="caption-form" id="captionForm" hidden>
-        <input id="caption" class="caption-input" maxlength="60" aria-label="照片说明，按回车保存" />
+        <input id="caption" class="caption-input" maxlength="60" aria-label="Photo caption, press Enter to save" />
       </form>
       <div id="feedback" class="feedback" aria-live="polite"></div>
       <div id="notice" class="notice" role="status"></div>
       <div id="payReturnToast" class="pay-return-toast" role="status" hidden></div>
-      <div id="dropMask" hidden>松开手指或鼠标，添加照片</div>
+      <div id="dropMask" hidden>Release to add photos</div>
       <input type="file" id="picker" multiple accept="image/*" hidden />
       <div id="cardModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="cardModalTitle">悦笺 · 分享贺卡</h2>
-            <button type="button" class="modal-close" id="closeCardModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+            <h2 id="cardModalTitle">Yayble · 9:16 Story Card</h2>
+            <button type="button" class="modal-close" id="closeCardModal" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <div class="card-preview-wrap">
-            <img id="cardPreviewImg" alt="圣诞贺卡预览" />
+            <img id="cardPreviewImg" alt="Christmas card preview" />
           </div>
-          <div class="preset-heading"><strong id="presetTitle">选择祝福语</strong><small id="presetHint">上下滑动，查看更多</small></div>
+          <div class="preset-heading"><strong id="presetTitle">Pick a wish</strong><small id="presetHint">Scroll for more</small></div>
           <div class="preset-chips" id="cardPresets" role="group" aria-labelledby="presetTitle" tabindex="0"></div>
           <div class="modal-actions">
-            <button type="button" class="primary" id="saveCardBtn"><svg class="icon"><use href="#i-card" /></svg>保存贺卡图片</button>
-            <button type="button" class="secondary" id="regenCardBtn">重新截取当前视角</button>
+            <button type="button" class="primary" id="saveCardBtn"><svg class="icon"><use href="#i-card" /></svg>Save 9:16 Story Image</button>
+            <button type="button" class="secondary" id="regenCardBtn">Recapture Current 3D Angle</button>
           </div>
-          <p class="modal-tip" id="cardSaveTip">也可长按贺卡图片保存</p>
+          <p class="modal-tip" id="cardSaveTip">Share to Instagram Stories, TikTok or WhatsApp Status with scannable QR</p>
         </div>
       </div>
 
-      <!-- 1. 极简一站式制卡抽屉（写祝福 → 挂照片 → 选配乐配色 → 生成链接） -->
-      <aside class="studio-drawer" id="studioDrawer" aria-label="定制贺卡工作台">
+      <!-- 1. All-in-one card studio drawer (write a wish → add photos → pick music & palette → create a link) -->
+      <aside class="studio-drawer" id="studioDrawer" aria-label="Card studio">
         <div class="drawer-head">
-          <h2 id="drawerTitle">✦ 定制悦笺贺卡</h2>
-          <button type="button" class="modal-close" id="closeStudioBtn" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+          <h2 id="drawerTitle">✦ Customize Yayble Card</h2>
+          <button type="button" class="modal-close" id="closeStudioBtn" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
         </div>
         <div class="drawer-body" id="studioBody">
-          <p class="studio-lead" id="studioLead">只需 3 步：写下祝福语 → 挂上照片 → 生成收礼链接，其余都可以直接用默认。</p>
+          <p class="studio-lead" id="studioLead">Just 3 steps: write a wish → add photos → create your link. Everything else works with defaults.</p>
 
           <div class="studio-step">
-            <div class="studio-step-title"><span class="studio-step-num">1</span><span id="lblStepTo">写给谁</span></div>
+            <div class="studio-step-title"><span class="studio-step-num">1</span><span id="lblStepTo">Who It's For</span></div>
             <div class="row-2 field-group" style="margin-bottom:10px">
               <div>
-                <div class="field-label"><span id="lblTo">收件人昵称 (To)</span></div>
-                <input type="text" class="pro-input" id="inpTo" maxlength="24" placeholder="林小满 / Sarah" />
+                <div class="field-label"><span id="lblTo">Recipient Name (To)</span></div>
+                <input type="text" class="pro-input" id="inpTo" maxlength="24" placeholder="Sarah" />
               </div>
               <div>
-                <div class="field-label"><span id="lblFrom">你的署名 (From)</span></div>
-                <input type="text" class="pro-input" id="inpFrom" maxlength="24" placeholder="阿泽 / Alex" />
+                <div class="field-label"><span id="lblFrom">Your Name (From)</span></div>
+                <input type="text" class="pro-input" id="inpFrom" maxlength="24" placeholder="Alex" />
               </div>
             </div>
             <div class="field-group" style="margin-bottom:0">
               <div class="field-label">
-                <span id="lblHeadline">主祝福语</span>
-                <small id="lblHeadlineTip">支持自由改写</small>
+                <span id="lblHeadline">Main Greeting</span>
+                <small id="lblHeadlineTip">Editable custom greeting</small>
               </div>
               <input type="text" class="pro-input" id="inpHeadline" maxlength="44" />
               <div class="mini-chips" id="studioHeadlineChips"></div>
@@ -4408,152 +4408,152 @@
           </div>
 
           <div class="studio-step" id="secPhotos">
-            <div class="studio-step-title"><span class="studio-step-num">2</span><span id="lblStepPhotos">挂上照片</span><small id="studioPhotoStat">当前：12 张插画</small></div>
+            <div class="studio-step-title"><span class="studio-step-num">2</span><span id="lblStepPhotos">Add Photos</span><small id="studioPhotoStat">Current: 12 illustrations</small></div>
             <div class="field-group" style="margin-bottom:8px">
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="primary" id="studioUploadBtn" style="flex:1;min-height:38px">
-                  <svg class="icon"><use href="#i-upload" /></svg><span id="studioUploadLabel">从相册选照片挂上树</span>
+                  <svg class="icon"><use href="#i-upload" /></svg><span id="studioUploadLabel">Select Photos for Tree</span>
                 </button>
                 <button type="button" class="secondary" id="studioResetPhotosBtn" style="min-height:38px">
-                  <span id="studioResetPhotosLabel">恢复默认插画</span>
+                  <span id="studioResetPhotosLabel">Restore Illustrations</span>
                 </button>
               </div>
               <p class="modal-tip" id="studioPhotoTip" style="text-align:left;margin-top:6px">
-                可选：一次多选 3～12 张照片（免费版最多发布 3 张，精致版 12 张），封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。
+                Optional: select 3–12 photos (free cards publish up to 3; Premium up to 12); auto-compressed to crisp WebP &amp; synced to cloud. Without photos, 12 winter illustrations are used.
               </p>
             </div>
             <details class="studio-details" id="photoCaptionDetails">
-              <summary id="lblCaptionList">给每张照片写一句手写配文（可选）</summary>
+              <summary id="lblCaptionList">Handwritten Polaroid Captions (Optional)</summary>
               <div class="caption-list" id="studioCaptionList" style="margin-top:8px"></div>
             </details>
           </div>
 
           <div class="studio-step" id="secLook">
-            <div class="studio-step-title"><span class="studio-step-num">3</span><span id="lblStepLook">配乐与配色</span></div>
+            <div class="studio-step-title"><span class="studio-step-num">3</span><span id="lblStepLook">Music &amp; Palette</span></div>
             <div class="field-group" style="margin-bottom:10px">
               <div class="field-label">
-                <span id="lblPickMusic">🎵 选择收礼背景音乐</span>
-                <small id="lblPickMusicSub">点击试听 · 打开贺卡自动响起</small>
+                <span id="lblPickMusic">🎵 Choose Background Melody</span>
+                <small id="lblPickMusicSub">Tap to preview · Plays when the card opens</small>
               </div>
               <div class="music-track-list" id="studioMusicList"></div>
             </div>
             <div class="field-group" style="margin-bottom:0">
-              <div class="field-label"><span id="lblPickTheme">🎨 选择圣诞树与封面配色</span></div>
+              <div class="field-label"><span id="lblPickTheme">🎨 Choose Tree &amp; Card Palette</span></div>
               <div class="studio-theme-grid" id="studioThemeGrid"></div>
             </div>
           </div>
 
           <details class="studio-details" id="letterDetails">
-            <summary id="lblLetter">💌 附一封火漆长信（可选）</summary>
+            <summary id="lblLetter">💌 Add a Wax-Seal Letter (Optional)</summary>
             <div class="field-group" style="margin-top:8px;margin-bottom:0">
               <div class="mini-chips" id="letterTplChips" style="margin-top:0;margin-bottom:6px"></div>
               <textarea class="pro-textarea" id="inpLetter" rows="4" maxlength="600"></textarea>
-              <p class="modal-tip" id="lblLetterTplHint" style="text-align:left;margin-top:5px">不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。</p>
+              <p class="modal-tip" id="lblLetterTplHint" style="text-align:left;margin-top:5px">Optional—templates for partner / friend / family are ready by default.</p>
             </div>
           </details>
           <div class="studio-credit-line" id="studioCreditLine">
-            <span id="studioCreditText">精致版：4 套主题 · 12 张照片 · 去角标</span>
-            <button type="button" id="studioCreditBuyBtn">购买</button>
+            <span id="studioCreditText">Premium: 4 themes · 12 photos · no badge</span>
+            <button type="button" id="studioCreditBuyBtn">Buy</button>
           </div>
         </div>
         <div class="drawer-foot">
-          <button type="button" class="secondary" id="previewRecipientBtn">👁️ 看收礼效果</button>
-          <button type="button" class="primary" id="sealShareBtn">✨ 生成收礼链接</button>
+          <button type="button" class="secondary" id="previewRecipientBtn">👁️ Recipient View</button>
+          <button type="button" class="primary" id="sealShareBtn">✨ Create Card Link</button>
         </div>
       </aside>
 
-      <!-- 2. 火漆羊皮信笺阅读弹窗 -->
+      <!-- 2. Wax-seal parchment letter modal -->
       <div id="letterModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card" style="background:transparent;border:0;box-shadow:none;padding:6px">
           <div class="letter-paper">
-            <button type="button" class="modal-close" id="closeLetterModal" aria-label="关闭" style="position:absolute;right:14px;top:14px;color:#5c222c;border-color:#c9a368">
+            <button type="button" class="modal-close" id="closeLetterModal" aria-label="Close" style="position:absolute;right:14px;top:14px;color:#5c222c;border-color:#c9a368">
               <svg class="icon"><use href="#i-x" /></svg>
             </button>
             <div class="wax-seal-badge">✦</div>
-            <div class="letter-salutation" id="letterSalutation">致 亲爱的你：</div>
+            <div class="letter-salutation" id="letterSalutation">Dearest you,</div>
             <div class="letter-content" id="letterBodyText"></div>
-            <div class="letter-sign" id="letterSignature">— 悦笺</div>
+            <div class="letter-sign" id="letterSignature">— Yayble</div>
             <div class="modal-actions" style="margin-top:16px">
-              <button type="button" class="primary" id="letterCloseBtn" style="min-height:38px">💌 收下这封信</button>
-              <button type="button" class="secondary" id="letterReplyBtn" style="min-height:38px;color:#5c222c;border-color:#c9a368;background:rgba(201,163,104,0.16)" hidden>💌 回赠一封给 Ta</button>
+              <button type="button" class="primary" id="letterCloseBtn" style="min-height:38px">💌 Keep This Letter</button>
+              <button type="button" class="secondary" id="letterReplyBtn" style="min-height:38px;color:#5c222c;border-color:#c9a368;background:rgba(201,163,104,0.16)" hidden>💌 Reply with a Card</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 3. 云端封存分享弹窗（优先调用 CF Worker /api/cards 生成 /c/短码，本地未部署时自动无缝回退离线链接） -->
+      <!-- 3. Cloud seal & share modal (calls the Worker /api/cards for a /c/ short link; falls back to an offline link when not deployed) -->
       <div id="sharePublishModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="shareModalTitle">✨ 悦笺贺卡已封存</h2>
-            <button type="button" class="modal-close" id="closeShareModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+            <h2 id="shareModalTitle">✨ Your Yayble Card Is Ready!</h2>
+            <button type="button" class="modal-close" id="closeShareModal" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
-          <div id="cloudStatusBadge" class="cloud-badge" hidden>☁️ 已同步至云端短链</div>
+          <div id="cloudStatusBadge" class="cloud-badge" hidden>☁️ Synced to cloud short link</div>
           <p class="modal-tip" id="shareModalSub" style="margin:0 0 10px;text-align:left">
-            复制下方专属收礼链接发给对方，对方打开看到的是隐藏一切编辑按钮的纯净礼物现场：
+            Copy the private gift link below and send it. When they open it, they see a pure gift moment with every editing button hidden:
           </p>
           <div class="share-qr-row">
             <div class="share-qr-box"><canvas id="shareQrCanvas" width="160" height="160"></canvas></div>
             <div style="min-width:0;flex:1">
-              <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px" id="shareQrLabel">📱 手机扫码或发送链接给收礼人</div>
+              <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px" id="shareQrLabel">📱 Scan the QR code or send the link to the recipient</div>
               <div class="secret-code-box" id="generatedShareUrlBox" style="font-size:11.5px;max-height:58px;overflow-y:auto;text-align:left;margin:0 0 6px;padding:8px 10px"></div>
-              <a id="openPreviewTabLink" href="#" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);text-decoration:underline">👁️ 在新标签页打开收礼效果 ↗</a>
+              <a id="openPreviewTabLink" href="#" target="_blank" rel="noopener" style="font-size:11px;color:var(--gold);text-decoration:underline">👁️ Open recipient view in a new tab ↗</a>
             </div>
           </div>
-          <div class="share-quick-row" id="shareQuickRow" aria-label="快速分享">
-            <button type="button" class="share-quick-btn" id="shareNativeBtn" hidden>📱 系统分享</button>
+          <div class="share-quick-row" id="shareQuickRow" aria-label="Quick share">
+            <button type="button" class="share-quick-btn" id="shareNativeBtn" hidden>📱 System share</button>
             <a class="share-quick-btn" id="shareWhatsAppBtn" target="_blank" rel="noopener">💬 WhatsApp</a>
             <a class="share-quick-btn" id="shareTelegramBtn" target="_blank" rel="noopener">✈️ Telegram</a>
-            <a class="share-quick-btn" id="shareEmailBtn">✉️ 邮件</a>
-            <a class="share-quick-btn" id="shareSmsBtn">💬 短信</a>
+            <a class="share-quick-btn" id="shareEmailBtn">✉️ Email</a>
+            <a class="share-quick-btn" id="shareSmsBtn">💬 SMS</a>
           </div>
           <div class="modal-actions" style="margin-top:10px">
-            <button type="button" class="primary" id="copyShareLinkBtn" style="flex:1">🔗 复制收礼短链接</button>
-            <button type="button" class="secondary" id="copyInviteMsgBtn" style="flex:1">💬 复制邀约文案+链接</button>
+            <button type="button" class="primary" id="copyShareLinkBtn" style="flex:1">🔗 Copy gift link</button>
+            <button type="button" class="secondary" id="copyInviteMsgBtn" style="flex:1">💬 Copy invite text + link</button>
           </div>
           <div class="modal-actions" style="margin-top:7px">
-            <button type="button" class="secondary" id="openPosterFromShareBtn" style="width:100%">🖼️ 生成 9:16 朋友圈/IG 扫码纪念海报</button>
+            <button type="button" class="secondary" id="openPosterFromShareBtn" style="width:100%">🖼️ Create a 9:16 QR story poster</button>
           </div>
         </div>
       </div>
 
-      <!-- 4. 收礼人欣赏完后的裂变转化弹窗 -->
+      <!-- 4. Reply-loop modal shown after the recipient finishes the card -->
       <div id="viralModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
         <div class="modal-card">
           <div class="modal-head">
-            <h2 id="viralModalTitle">💌 我也要寄一张悦笺贺卡</h2>
-            <button type="button" class="modal-close" id="closeViralModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+            <h2 id="viralModalTitle">💌 Create Your Own 3D Yayble Card</h2>
+            <button type="button" class="modal-close" id="closeViralModal" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <p class="modal-tip" id="viralModalDesc" style="margin:0 0 12px">
-            30 秒定制一张专属 3D 烫金贺卡送给重要的人：
+            Create your own 3D gilt greeting card for someone special in 30 seconds:
           </p>
           <div style="display:flex;flex-direction:column;gap:9px">
             <button type="button" class="primary viral-cta" id="viralReplySenderBtn" style="width:100%;justify-content:center" hidden>
-              💌 回赠一张给 Ta（自动填好收件人）
+              💌 Reply with a card to them (recipient pre-filled)
             </button>
             <button type="button" class="primary" id="viralStartGiftBtn" style="width:100%;justify-content:center">
-              ✨ 立即制作我的 3D 贺卡
+              ✨ Create my 3D card now
             </button>
             <button type="button" class="secondary" id="viralShareCurrentPosterBtn" style="width:100%;justify-content:center">
-              🖼️ 保存当前这棵树的 9:16 纪念海报晒朋友圈
+              🖼️ Save a 9:16 story poster of this tree
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 5. 专题玩法总入口：把 4 个 SEO 落地页集中成一个可发现的面板 -->
+      <!-- 5. Guides hub: all SEO landing pages in one discoverable panel -->
       <div id="guidesModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guidesTitle">
         <div class="modal-card guides-card">
           <div class="modal-head">
-            <h2 id="guidesTitle">❄ 冬日专题与玩法</h2>
-            <button type="button" class="modal-close" id="closeGuidesModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+            <h2 id="guidesTitle">❄ Yayble Guides</h2>
+            <button type="button" class="modal-close" id="closeGuidesModal" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
-          <p class="modal-tip" id="guidesModalTip" style="margin:0 0 4px;text-align:left">选一篇专题，看看不同玩法、横向对比与成品示例。</p>
+          <p class="modal-tip" id="guidesModalTip" style="margin:0 0 4px;text-align:left">Pick a guide to explore each format, compare features and see finished examples.</p>
           <div class="guides-group" id="guidesGroupZh">
-            <h3 id="guidesGroupZhTitle">中文专题</h3>
+            <h3 id="guidesGroupZhTitle">Chinese Guides</h3>
             <div class="guides-list">
-              <a class="guide-item" href="/zh/3d-christmas-card"><strong>3D 圣诞电子贺卡</strong><span>把照片、长信与配乐装进一张 3D 烫金贺卡</span></a>
-              <a class="guide-item" href="/zh/christmas-tree-album"><strong>圣诞树照片相册</strong><span>挂在松枝上的拍立得回忆，可 360° 旋转欣赏</span></a>
+              <a class="guide-item" href="/zh/3d-christmas-card"><strong>3D Christmas Card</strong><span>Photos, a letter &amp; music inside a 3D gilt card</span></a>
+              <a class="guide-item" href="/online-christmas-tree"><strong>Online Christmas Tree</strong><span>Polaroid memories hanging on pine branches, orbit 360°</span></a>
             </div>
           </div>
           <div class="guides-group" id="guidesGroupEn">
@@ -4564,17 +4564,17 @@
             </div>
           </div>
           <div class="modal-actions" style="margin-top:14px">
-            <button type="button" class="primary" id="guidesStartStudioBtn" style="width:100%">✨ 立即免费定制我的 3D 贺卡</button>
+            <button type="button" class="primary" id="guidesStartStudioBtn" style="width:100%">✨ Create My Free 3D Card Now</button>
           </div>
         </div>
       </div>
 
-      <!-- 6. 精致版付费墙：单张解锁 / 亲友包 5 张 / 节日包 10 张（免登录，额度按本机匿名身份记录，邮箱用于收据与找回） -->
+      <!-- 6. Premium paywall: single unlock / Friends Pack 5 / Holiday Pack 10 (no login; credits are tracked per anonymous device, email is used for receipts and recovery) -->
       <div id="paywallModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
         <div class="modal-card paywall-card">
           <div class="modal-head">
-            <h2 id="paywallTitle">✦ 解锁精致版贺卡</h2>
-            <button type="button" class="modal-close" id="closePaywallModal" aria-label="关闭"><svg class="icon"><use href="#i-x" /></svg></button>
+            <h2 id="paywallTitle">✦ Unlock Premium</h2>
+            <button type="button" class="modal-close" id="closePaywallModal" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
           </div>
           <p class="paywall-reason" id="paywallReason"></p>
           <ul class="paywall-perks" id="paywallPerks"></ul>
@@ -4583,7 +4583,7 @@
             <button type="button" class="primary" id="paywallUseCreditBtn"></button>
           </div>
           <div class="paywall-or" id="paywallOr" hidden></div>
-          <div class="paywall-plans" id="paywallPlans" role="radiogroup" aria-label="选择套餐">
+          <div class="paywall-plans" id="paywallPlans" role="radiogroup" aria-label="Choose a plan">
             <button type="button" class="paywall-plan" id="paywallPlanSingle" data-sku="single" role="radio" aria-checked="false">
               <span class="pp-radio" aria-hidden="true"></span>
               <span class="pp-name" id="ppSingleName"></span>
@@ -4614,7 +4614,7 @@
         </div>
       </div>
     </div>
-    <noscript>请开启浏览器的 JavaScript，以翻开圣诞记忆之书。</noscript>
+    <noscript>Please enable JavaScript to open this winter memory book.</noscript>
     <script type="module">
       // ── 配置与主题：两个运行库使用固定版本，照片和声音都在本地生成 ──
       const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -13482,7 +13482,8 @@
           setMeta('meta[name="twitter:description"]', seo.ogDesc);
         }
         if (updateUrl) {
-          const targetPath = currentLang === 'en' ? '/en' : '/zh';
+          // 英文首页的唯一规范地址是 `/`（/en 已 301 到 /），中文首页为 `/zh`
+          const targetPath = currentLang === 'en' ? '/' : '/zh';
           const canonical = `${location.origin}${targetPath}`;
           const can = document.head.querySelector('link[rel="canonical"]');
           if (can) can.setAttribute('href', canonical);
@@ -13720,7 +13721,7 @@
         cardState.theme = 0;
         if (themeIndex !== 0) chooseTheme(0);
         if (history.replaceState && ['http:', 'https:'].includes(location.protocol)) {
-          try { history.replaceState(null, '', currentLang === 'en' ? '/en' : '/zh'); } catch {}
+          try { history.replaceState(null, '', currentLang === 'en' ? '/' : '/zh'); } catch {}
         }
         const en = currentLang === 'en';
         cardState.to = '';
@@ -13967,6 +13968,8 @@
         if (!badge) return;
         const show = !!window.__isRecipientView && !currentCardIsPremium();
         badge.hidden = !show;
+        // 「我也做一张」入口按收礼语言跳到对应语言的首页，避免中文收礼人点进英文站
+        badge.href = currentLang === 'zh' ? '/zh' : '/';
         if (show) $('cardBrandBadgeText').textContent = payCopy().badge;
       }
 

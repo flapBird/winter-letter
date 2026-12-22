@@ -1,6 +1,6 @@
 /**
  * 《悦笺 · Yayble》全站 SEO 引擎
- * - 首页（/、/en、/zh）按语言动态输出纯英文或纯中文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD
+ * - 首页（/ 英文、/zh 中文）按语言输出纯英文或纯中文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD（/en 统一 301 到 /）
  * - 4 个高转化中英文 SEO 专题内页（SSR 秒开 + FAQPage / BreadcrumbList 结构化数据 + 一键直达 3D 制卡抽屉）
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
@@ -38,8 +38,8 @@ export const SEO_PAGES = {
     badge: '3D DIGITAL GREETING CARD · NO APP REQUIRED',
     h1: 'Interactive 3D Christmas Card You Can Send as a Link',
     lead: 'Skip postage delays and flat static ecards. Turn your photos, personal letter, and holiday melody into a gold-foil greeting card that unfolds into a glowing Christmas tree right in any browser.',
-    primaryCta: { label: '✨ Create Your 3D Christmas Card', href: '/en?mode=gift&openStudio=1&tab=cover' },
-    secondaryCta: { label: '👁️ Preview the 3D Card', href: '/en' },
+    primaryCta: { label: '✨ Create Your 3D Christmas Card', href: '/?mode=gift&openStudio=1&tab=cover' },
+    secondaryCta: { label: '👁️ Preview the 3D Card', href: '/' },
     highlights: [
       {
         icon: '🎴',
@@ -106,7 +106,7 @@ export const SEO_PAGES = {
     badge: 'PHOTO MEMORY TREE · 360° VIEW',
     h1: 'Online Photo Christmas Tree You Can Share With One Link',
     lead: 'Instead of a plain photo collage, hang your favorite memories as vintage Polaroids on a snow-dusted 3D pine tree. Rotate it 360°, tap any photo to zoom in, and send it to the people who matter.',
-    primaryCta: { label: '📷 Create My Photo Christmas Tree', href: '/en?mode=gift&openStudio=1&tab=photos' },
+    primaryCta: { label: '📷 Create My Photo Christmas Tree', href: '/?mode=gift&openStudio=1&tab=photos' },
     secondaryCta: { label: '📖 See the Full 3D Card', href: '/3d-christmas-card' },
     highlights: [
       {
@@ -326,7 +326,7 @@ export const HOME_SEO = {
 };
 
 /**
- * 为首页（/、/en、/zh）构建干净的纯语言 TDK + Canonical + Hreflang + WebApplication JSON-LD
+ * 为首页（/ 英文、/zh 中文）构建干净的纯语言 TDK + Canonical + Hreflang + WebApplication JSON-LD
  */
 export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
   const meta = HOME_SEO[lang === 'zh' ? 'zh' : 'en'];
@@ -375,7 +375,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
     <title>${esc(meta.title)}</title>
     <meta name="description" content="${esc(meta.description)}" />
     <link rel="canonical" href="${esc(canonicalUrl)}" />
-    <link rel="alternate" hreflang="en" href="${esc(origin)}/en" />
+    <link rel="alternate" hreflang="en" href="${esc(origin)}/" />
     <link rel="alternate" hreflang="zh-CN" href="${esc(origin)}/zh" />
     <link rel="alternate" hreflang="x-default" href="${esc(origin)}/" />
     <meta property="og:type" content="website" />
@@ -430,7 +430,7 @@ export function renderSeoLandingPage(pathname, origin) {
   if (!page) return null;
 
   const isEn = page.lang === 'en';
-  const homeHref = isEn ? '/en' : '/zh';
+  const homeHref = isEn ? '/' : '/zh';
   const canonicalUrl = `${origin}${pathname}`;
   const altUrl = `${origin}${page.altPath}`;
   const relatedPaths = Object.keys(SEO_PAGES).filter((p) => p !== pathname && SEO_PAGES[p].lang === page.lang);
@@ -1017,7 +1017,7 @@ const PRICING_COPY = {
           'Small “Made with Yayble” badge on the recipient page',
         ],
         cta: 'Start creating free',
-        href: '/en?mode=gift&openStudio=1&tab=cover',
+        href: '/?mode=gift&openStudio=1&tab=cover',
       },
       {
         id: 'single',
@@ -1036,7 +1036,7 @@ const PRICING_COPY = {
           'Unlocks never expire',
         ],
         cta: 'Create a card, unlock at publish',
-        href: '/en?mode=gift&openStudio=1&tab=cover',
+        href: '/?mode=gift&openStudio=1&tab=cover',
       },
       {
         id: 'pack5',
@@ -1055,7 +1055,7 @@ const PRICING_COPY = {
           'About 20% less than buying 5 single unlocks ($11.99 vs $14.95)',
         ],
         cta: 'Create a card, unlock at publish',
-        href: '/en?mode=gift&openStudio=1&tab=cover',
+        href: '/?mode=gift&openStudio=1&tab=cover',
       },
       {
         id: 'pack10',
@@ -1074,7 +1074,7 @@ const PRICING_COPY = {
           'About 40% less than buying 10 single unlocks ($17.99 vs $29.90)',
         ],
         cta: 'Create a card, unlock at publish',
-        href: '/en?mode=gift&openStudio=1&tab=cover',
+        href: '/?mode=gift&openStudio=1&tab=cover',
         featured: true,
       },
     ],
@@ -1915,7 +1915,7 @@ function infoFooterHtml(isZh) {
         [`mailto:${SUPPORT_EMAIL}`, SUPPORT_EMAIL],
       ]
     : [
-        ['/en', 'Home'],
+        ['/', 'Home'],
         ['/pricing', 'Pricing'],
         ['/terms', 'Terms of Service'],
         ['/privacy', 'Privacy Policy'],
@@ -1931,7 +1931,7 @@ function infoFooterHtml(isZh) {
 }
 
 function renderInfoShell({ isZh, title, description, canonicalUrl, altPath, origin, active, jsonLdList, ctaHref, mainHtml }) {
-  const homeHref = isZh ? '/zh' : '/en';
+  const homeHref = isZh ? '/zh' : '/';
   const enUrl = isZh ? `${origin}${altPath}` : canonicalUrl;
   const zhUrl = isZh ? canonicalUrl : `${origin}${altPath}`;
   const jsonLd = jsonLdList.map((o) => `<script type="application/ld+json">${safeLdJson(o)}</script>`).join('\n  ');
@@ -1996,8 +1996,8 @@ export function renderPricingPage(lang, origin) {
   const c = PRICING_COPY[isZh ? 'zh' : 'en'];
   const path = INFO_PATHS.pricing[isZh ? 'zh' : 'en'];
   const altPath = INFO_PATHS.pricing[isZh ? 'en' : 'zh'];
-  const homeHref = isZh ? '/zh' : '/en';
-  const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/en?mode=gift&openStudio=1&tab=cover';
+  const homeHref = isZh ? '/zh' : '/';
+  const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/?mode=gift&openStudio=1&tab=cover';
   const canonicalUrl = `${origin}${path}`;
 
   const plansHtml = c.plans
@@ -2130,8 +2130,8 @@ export function renderLegalPage(kind, lang, origin) {
   const c = LEGAL_COPY[k][isZh ? 'zh' : 'en'];
   const path = INFO_PATHS[k][isZh ? 'zh' : 'en'];
   const altPath = INFO_PATHS[k][isZh ? 'en' : 'zh'];
-  const homeHref = isZh ? '/zh' : '/en';
-  const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/en?mode=gift&openStudio=1&tab=cover';
+  const homeHref = isZh ? '/zh' : '/';
+  const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/?mode=gift&openStudio=1&tab=cover';
   const canonicalUrl = `${origin}${path}`;
 
   const sectionsHtml = c.sections
@@ -2195,8 +2195,8 @@ export function renderLegalPage(kind, lang, origin) {
 export function buildSitemapXml(origin) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
+    // 英文首页唯一地址为 /（/en 已 301 到 /），中文首页为 /zh
     { loc: '/', prio: '1.0', alts: true },
-    { loc: '/en', prio: '0.95', alts: true },
     { loc: '/zh', prio: '0.95', alts: true },
     ...Object.keys(SEO_PAGES).map((p) => ({ loc: p, prio: '0.85', alt: SEO_PAGES[p].altPath, lang: SEO_PAGES[p].lang })),
     { loc: INFO_PATHS.pricing.en, prio: '0.8', alt: INFO_PATHS.pricing.zh, lang: 'en' },
@@ -2211,7 +2211,7 @@ export function buildSitemapXml(origin) {
     .map((u) => {
       let links = '';
       if (u.alts) {
-        links = `\n    <xhtml:link rel="alternate" hreflang="en" href="${esc(origin)}/en" />\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${esc(origin)}/zh" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(origin)}/" />`;
+        links = `\n    <xhtml:link rel="alternate" hreflang="en" href="${esc(origin)}/" />\n    <xhtml:link rel="alternate" hreflang="zh-CN" href="${esc(origin)}/zh" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(origin)}/" />`;
       } else if (u.alt) {
         const myLang = u.lang === 'en' ? 'en' : 'zh-CN';
         const otherLang = u.lang === 'en' ? 'zh-CN' : 'en';

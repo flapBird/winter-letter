@@ -1,6 +1,8 @@
 /**
  * 《悦笺 · Yayble》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
- * - 首页（/、/en、/zh）：按语言自动输出纯净中/英文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD
+ * - 首页（/ 英文、/zh 中文）：按语言输出纯净中/英文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD；
+ *   静态壳默认英文，/zh 由服务端 localizeHomeHtml 换回中文正文（不执行 JS 也是纯中文）
+ * - /en、/en/* 统一 301 到无前缀的英文规范地址（英文首页唯一地址为 /）
  * - 4 个 SEO 专题内页：直接 SSR 吐出完整语义 HTML + FAQPage JSON-LD，点击按钮直达 3D 制卡台
  * - 自动生成 /sitemap.xml 与 /robots.txt（自动匹配你绑定的任何域名）
  * - 私人收礼短链 (/c/:id)：服务端预注入卡片数据 + 动态 OG 标题 + 强制 noindex 保护隐私
@@ -17,6 +19,7 @@ import {
   buildSitemapXml,
   buildRobotsTxt,
 } from './seo-pages.js';
+import { localizeHomeHtml } from './home-i18n.js';
 
 // 公开信息页（定价 / 服务条款 / 隐私政策）：免登录可访问，Waffo 店铺审核要求
 const INFO_ROUTES = {
@@ -27,11 +30,8 @@ const INFO_ROUTES = {
   '/privacy': { kind: 'privacy', lang: 'en' },
   '/zh/privacy': { kind: 'privacy', lang: 'zh' },
 };
-const INFO_ALIASES = {
-  '/en/pricing': '/pricing',
-  '/en/terms': '/terms',
-  '/en/privacy': '/privacy',
-};
+// 旧英文地址统一 301：/en → /，/en/<path> → /<path>（含 /en/pricing 等），不再保留两个英文首页
+const EN_PATH_RE = /^\/en(?:\/(.*))?$/i;
 
 const ID_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
 let schemaInitialized = false;
@@ -477,14 +477,6 @@ function injectSeoHead(html, seoHeadHtml, htmlLang, preloadScript = '') {
   return out;
 }
 
-function detectRequestLang(request, url, forcedLang = '') {
-  if (forcedLang === 'en' || forcedLang === 'zh') return forcedLang;
-  const qp = url.searchParams.get('lang');
-  if (qp === 'en' || qp === 'zh') return qp;
-  // 首页默认英文：不按浏览器 Accept-Language 自动切换，中文用户通过 /zh、?lang=zh 或顶栏语言按钮自行选择
-  return 'en';
-}
-
 async function loadCard(env, cardId, incrementView = false) {
   if (!env.DB) return null;
   await ensureSchema(env);
@@ -694,7 +686,7 @@ export default {
       });
     }
 
-    // ── 0.5 旧专题路径 301 到保留专题 ──
+    // ── 0.45 旧专题路径 301 到保留专题 ──
     const LEGACY_REDIRECTS = {
       '/deco-my-tree-alternative': '/3d-christmas-card',
       '/digital-gift-card-wrapper': '/3d-christmas-card',
@@ -704,10 +696,29 @@ export default {
       return Response.redirect(`${url.origin}${LEGACY_REDIRECTS[pathname]}`, 301);
     }
 
-    // ── 0.6 公开信息页：定价 / 服务条款 / 隐私政策（Waffo 审核要求免登录可见）──
-    if (request.method === 'GET' && INFO_ALIASES[pathname]) {
-      return Response.redirect(`${url.origin}${INFO_ALIASES[pathname]}`, 301);
+    // ── 0.5 旧英文地址 301 到规范地址：/en、/en/ → /，/en/<path> → /<path>（保留其余查询参数） ──
+    const enMatch = request.method === 'GET' ? pathname.match(EN_PATH_RE) : null;
+    if (enMatch) {
+      const target = enMatch[1] ? `/${enMatch[1].replace(/^\/+|\/+$/g, '')}` : '/';
+      return Response.redirect(`${url.origin}${target}${url.search}`, 301);
     }
+
+    // ── 0.55 统一 URL 形态：页面路径带尾斜杠（/zh/、/pricing/ 等）301 到无尾斜杠版本 ──
+    const isPageRoute = pathname === '/zh' || SEO_PAGES[pathname] || INFO_ROUTES[pathname];
+    if (request.method === 'GET' && isPageRoute && rawPath !== pathname) {
+      return Response.redirect(`${url.origin}${pathname}${url.search}`, 301);
+    }
+
+    // ── 0.6 首页语言参数收口：/?lang=zh → /zh、/?lang=en → /（首页本身不再按 ?lang= 输出另一语言） ──
+    if (request.method === 'GET' && pathname === '/' && url.searchParams.has('lang')) {
+      const lang = url.searchParams.get('lang');
+      if (lang === 'zh' || lang === 'en') {
+        url.searchParams.delete('lang');
+        return Response.redirect(`${url.origin}${lang === 'zh' ? '/zh' : '/'}${url.searchParams.toString() ? `?${url.searchParams}` : ''}`, 301);
+      }
+    }
+
+    // ── 0.7 公开信息页：定价 / 服务条款 / 隐私政策（Waffo 审核要求免登录可见）──
     const infoRoute = request.method === 'GET' ? INFO_ROUTES[pathname] : null;
     if (infoRoute) {
       const html =
@@ -735,15 +746,15 @@ export default {
       });
     }
 
-    // ── 2. 首页与语言专属首页（/、/en、/zh）—— 动态注入纯语言 TDK + Hreflang + JSON-LD ──
-    if (request.method === 'GET' && (pathname === '/' || pathname === '/en' || pathname === '/zh')) {
+    // ── 2. 首页：/ 为唯一英文首页（服务端直接输出英文正文），/zh 为中文首页（服务端换回中文正文）──
+    if (request.method === 'GET' && (pathname === '/' || pathname === '/zh')) {
       const assetReq = new Request(new URL('/index.html', url.origin), request);
       const assetRes = await env.ASSETS.fetch(assetReq);
       if (!assetRes.ok) return assetRes;
 
-      const forcedLang = pathname === '/en' ? 'en' : pathname === '/zh' ? 'zh' : '';
-      const lang = detectRequestLang(request, url, forcedLang);
-      const canonicalPath = forcedLang ? `/${forcedLang}` : '/';
+      // 语言只由路径决定：/ 恒英文、/zh 恒中文，不再按 ?lang= 在同一地址输出另一种语言
+      const lang = pathname === '/zh' ? 'zh' : 'en';
+      const canonicalPath = pathname === '/zh' ? '/zh' : '/';
       const seoHead = buildHomeSeoHead(url.origin, lang, canonicalPath);
       const initRoute = {
         lang,
@@ -757,7 +768,9 @@ export default {
       const preload = `<script>window.__INITIAL_ROUTE__=${safeJsonForScript(initRoute)};</script>`;
 
       const rawHtml = await assetRes.text();
-      const html = injectSeoHead(rawHtml, seoHead, lang === 'zh' ? 'zh-CN' : 'en', preload);
+      // 静态壳默认英文；中文页在服务端把正文换回中文，保证不执行 JS 抓到的也是纯中文
+      const localizedHtml = localizeHomeHtml(rawHtml, lang);
+      const html = injectSeoHead(localizedHtml, seoHead, lang === 'zh' ? 'zh-CN' : 'en', preload);
       return new Response(html, {
         status: 200,
         headers: {
@@ -1261,10 +1274,11 @@ export default {
       const record = await loadCard(env, cardId, true);
       if (!record) return assetRes;
 
+      const cardLang = record.data?.l === 'en' ? 'en' : 'zh';
       const rawHtml = await assetRes.text();
       const seoHead = buildRecipientSeoHead(url.origin, cardId, record.data);
       const preload = `<script>window.__PRELOADED_CARD__=${safeJsonForScript(record)};</script>`;
-      const html = injectSeoHead(rawHtml, seoHead, record.data?.l === 'en' ? 'en' : 'zh-CN', preload);
+      const html = injectSeoHead(localizeHomeHtml(rawHtml, cardLang), seoHead, cardLang === 'en' ? 'en' : 'zh-CN', preload);
 
       return new Response(html, {
         status: 200,

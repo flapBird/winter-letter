@@ -334,7 +334,7 @@ function startServer(port) {
   server.listen(port, () => {
     console.log('\n🎄 《悦笺 · Yayble》本地全栈服务已启动！');
     console.log(`👉 制卡首页（中文）：    http://127.0.0.1:${port}/zh`);
-    console.log(`👉 制卡首页（英文）：    http://127.0.0.1:${port}/en`);
+    console.log(`👉 制卡首页（英文）：    http://127.0.0.1:${port}/`);
     console.log(`👉 英文 SEO 专题示例：   http://127.0.0.1:${port}/3d-christmas-card`);
     console.log(`👉 照片树专题示例：      http://127.0.0.1:${port}/online-christmas-tree`);
     console.log(`👉 中文 SEO 专题示例：   http://127.0.0.1:${port}/zh/3d-christmas-card`);

@@ -10,9 +10,9 @@
 
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
-| `/` | 英文（默认） | 首页默认英文：输出英文 TDK / Canonical，不按浏览器语言自动跳转；用户可通过顶栏语言按钮或 `?lang=zh` 自行切中文（支付回跳保留原语言） |
-| `/en` | 英文 | 英文独立首页：`Yayble — Online 3D Greeting Cards with Music & Photos`（描述含 Christmas, New Year or any occasion，控制在 160 字符内） |
-| `/zh` | 中文 | 中文独立首页：`悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信` |
+| `/` | 英文（默认） | **唯一英文首页**：服务端直接输出完整英文正文（H1 / 按钮 / 三步玩法 / 亮点 / FAQ / 页脚，不依赖 JS），英文 TDK / Canonical 指向 `/`；语言只由路径决定，`?lang=zh`、`?lang=en` 均 301 收口到 `/zh`、`/`（支付回跳参数保留） |
+| `/zh` | 中文 | 中文独立首页：服务端把英文静态壳换回纯中文正文（词表 `src/home-i18n.js`），TDK `悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信` |
+| `/en`、`/en/`、`/en/*` | — | 301 到无 `/en` 前缀的英文规范地址（`/en` → `/`、`/en/pricing` → `/pricing`，保留其余查询参数） |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
 | `/online-christmas-tree` | 英文 | 照片树页：`Online Photo Christmas Tree`, `Photo Christmas Tree` |
 | `/zh/3d-christmas-card` | 中文 | 中文贺卡页：`3D 圣诞电子贺卡在线定制`、`3D 圣诞节电子贺卡` |
@@ -22,7 +22,6 @@
 | `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥19.9·$2.99 / 亲友包 5 张 ¥79·$11.99 / 节日包 ¥119·$17.99（一次性付费、不自动续费、额度不过期），含 Product/Offer + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
-| `/en/pricing`、`/en/terms`、`/en/privacy` | — | 301 到无 `/en` 前缀的英文规范地址 |
 | `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |
 | `/sitemap.xml` & `/robots.txt` | 自动 | 自动按当前域名动态输出全站 Sitemap（含 `xhtml:link hreflang`）并禁止收录 `/c/` 私人收礼页 |
 | `/c/:id` | 动态 | 私人收礼纯净短链（动态注入专属 OG 分享卡片 + `noindex, nofollow` 保护隐私） |
@@ -148,7 +147,7 @@ npx wrangler deploy
 
 - **GA4**：`https://www.googletagmanager.com/gtag/js?id=G-2M11Z5YRWH` + `dataLayer` / `gtag()` 初始化 + `gtag('config', 'G-2M11Z5YRWH')`（标准 gtag.js 直接上报 page_view，不依赖 GTM 容器；若日后要接 GTM 做其他标签，注意不要在容器里再配同一个 GA4 衡量 ID，否则 page_view 会重复计数）。
 - **pvuv.ai**：`https://www.pvuv.ai/f.js`，`data-site="uPQbiQb9"`、`data-api="https://in.pvuv.ai"`。
-- **注入位置**：首页与收礼短链页在 `public/index.html` 的 `<head>` 内（位于 `<!-- __CF_SEO_HEAD_START__ -->` 之前，因此 `/`、`/en`、`/zh`、`/c/:id` 的 SEO head 动态注入不会覆盖它）；SEO 专题页与定价/条款/隐私信息页由 `src/seo-pages.js` 导出的 `ANALYTICS_HEAD_HTML` 常量统一注入（`renderSeoLandingPage` 与 `renderInfoShell` 各引用一次）。改统计 ID 时这两处需同步。
+- **注入位置**：首页与收礼短链页在 `public/index.html` 的 `<head>` 内（位于 `<!-- __CF_SEO_HEAD_START__ -->` 之前，因此 `/`、`/zh`、`/c/:id` 的 SEO head 动态注入不会覆盖它）；SEO 专题页与定价/条款/隐私信息页由 `src/seo-pages.js` 导出的 `ANALYTICS_HEAD_HTML` 常量统一注入（`renderSeoLandingPage` 与 `renderInfoShell` 各引用一次）。改统计 ID 时这两处需同步。
 - **不注入的页面**：`/admin/feedback` 管理页与 `/pay/mock` 模拟收银台（均为 `noindex` 内部页面）。
 - **隐私政策**：`/privacy`、`/zh/privacy` 已同步披露 GA4 与 pvuv.ai 的统计用途、Cookie 说明与选择退出方式（最后更新日期 2026-12-20）。
 - **GA4 控制台**：确认已开启「增强型衡量 → 网页浏览量」与数据保留期；如需排除内部流量，在管理后台配置内部流量过滤规则。
