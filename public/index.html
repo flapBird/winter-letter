@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0a1824" />
+    <link rel="modulepreload" href="/runtime/three-0.170.0/build/three.module.js" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -2218,6 +2219,7 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(230, 199, 140, 0.32) transparent;
       }
+      body.home-first-paint .home-landing,
       .home-landing.is-visible {
         opacity: 1;
         visibility: visible;
@@ -3221,11 +3223,6 @@
           gap: 8px;
           margin-bottom: 9px;
         }
-        .hero-cta-btn {
-          min-height: 44px;
-          font-size: 12.5px;
-          padding: 0 8px;
-        }
         .hero-trust {
           font-size: 10.5px;
         }
@@ -3809,6 +3806,23 @@
     </script>
   </head>
   <body>
+    <script>
+      // 仅普通首页提前展示服务端正文，收礼、支付和编辑器深链由应用决定初始状态。
+      if (['/', '/zh'].includes(location.pathname) && !location.search && !location.hash) {
+        document.body.classList.add('landing-mode', 'home-first-paint');
+        // 正文可能先于主模块到达，保留用户在此期间的首次操作。
+        const rememberTap = (event) => {
+          const button = event.target.closest('#homeStartGiftBtn, #homeDemoRecipientBtn, #heroOpenCardBtn');
+          if (!button || button.onclick) return;
+          document.body.removeEventListener('click', rememberTap);
+          document.addEventListener('DOMContentLoaded', () => button.click(), { once: true });
+        };
+        document.body.addEventListener('click', rememberTap);
+        document.addEventListener('DOMContentLoaded', () => {
+          document.body.removeEventListener('click', rememberTap);
+        }, { once: true });
+      }
+    </script>
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="i-snow" viewBox="0 0 24 24">
@@ -3979,10 +3993,10 @@
           <button type="button" class="hero-card-hit" id="heroOpenCardBtn" aria-label="Tap to open the card preview"></button>
           <div class="hero-copy">
             <span class="home-badge" id="homeBadgeText">❄ Christmas Season · Winter Night Letters</span>
-            <h2 class="hero-title" id="homeIntroTitle">Send a Glowing 3D Gilt Greeting Card</h2>
-            <p class="hero-desc" id="homeIntroDesc">No sign-up, no app. Write a wish, add a few photos, pick a holiday melody and get a shareable link in 30 seconds. When they open the card, golden dust rises and a Polaroid-filled 3D Christmas tree lights up — they can even send one back.</p>
+            <h2 class="hero-title" id="homeIntroTitle">Send a 3D Greeting Card</h2>
+            <p class="hero-desc" id="homeIntroDesc">Add photos, music and a wish. Share one link and watch a 3D Christmas tree light up. No app or sign-up needed.</p>
             <div class="hero-actions">
-              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">✨ Create My Card Now</button>
+              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">✨ Create My Card</button>
               <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn">👁️ See Recipient View</button>
             </div>
             <div class="hero-trust" id="homeHeroTrust">No sign-up · Free to create · Tap the card to open</div>
@@ -4004,7 +4018,7 @@
             <ol class="how-steps" id="homeHowSteps">
               <li class="how-step">
                 <a class="how-step-art" href="/img/how-step1-en.webp" target="_blank" rel="noopener" aria-label="View a larger image of the studio editor">
-                  <img class="how-step-img" src="/img/how-step1-en.webp" alt="Real studio editor: recipient name, greeting and photos" width="900" height="630" loading="lazy" decoding="async" />
+                  <img class="how-step-img" src="/img/how-step1-en.webp" alt="Real studio editor: recipient name, greeting and photos" width="900" height="630" loading="lazy" fetchpriority="low" decoding="async" />
                 </a>
                 <span class="how-step-num">01</span>
                 <h4>Write a wish, add photos</h4>
@@ -4013,7 +4027,7 @@
               </li>
               <li class="how-step">
                 <a class="how-step-art" href="/img/how-step2-en.webp" target="_blank" rel="noopener" aria-label="View a larger image of the share dialog">
-                  <img class="how-step-img" src="/img/how-step2-en.webp" alt="Real share dialog: gift link, QR code and share buttons" width="900" height="630" loading="lazy" decoding="async" />
+                  <img class="how-step-img" src="/img/how-step2-en.webp" alt="Real share dialog: gift link, QR code and share buttons" width="900" height="630" loading="lazy" fetchpriority="low" decoding="async" />
                 </a>
                 <span class="how-step-num">02</span>
                 <h4>Seal it &amp; get a short link</h4>
@@ -4022,7 +4036,7 @@
               </li>
               <li class="how-step">
                 <a class="how-step-art" href="/img/how-step3-en.webp" target="_blank" rel="noopener" aria-label="View a larger image of the recipient page">
-                  <img class="how-step-img" src="/img/how-step3-en.webp" alt="Real recipient view: the 3D tree lit with hanging Polaroids" width="900" height="630" loading="lazy" decoding="async" />
+                  <img class="how-step-img" src="/img/how-step3-en.webp" alt="Real recipient view: the 3D tree lit with hanging Polaroids" width="900" height="630" loading="lazy" fetchpriority="low" decoding="async" />
                 </a>
                 <span class="how-step-num">03</span>
                 <h4>They open it &amp; light the tree</h4>
@@ -4177,7 +4191,7 @@
               <h3 id="homeFinalTitle">Send a glowing winter card tonight</h3>
               <p id="homeFinalDesc">Ready in 30 seconds, no sign-up, straight to their phone.</p>
               <div class="final-actions">
-                <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ Create My Card Now</button>
+                <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ Create My Card</button>
                 <button type="button" class="secondary home-cta-btn" id="homeFinalDemoBtn">👁️ See Recipient View</button>
               </div>
               <p class="final-pricing" id="homeFinalPricing">Free forever · Premium from $2.99 per card — <a href="/pricing">See pricing &amp; refunds →</a></p>
@@ -12386,7 +12400,7 @@
               next.update({ ...initialView, formation: 1, lights: 1, ornaments: 1, starPower: 1, lightAge:.45, scatterAge:100 });
             }
             next.update(initialView);
-            next.element.style.cssText = 'opacity:0;transition:opacity .45s ease';
+            next.element.style.opacity = '0';
             stage.append(next.element);
             observeContext(next.element);
             const previous = world;
@@ -12394,10 +12408,11 @@
             flatMode = false;
             clearTimeout(flatRevealTimer);
             requestAnimationFrame(() => {
+              // 两个封面构图不同，同帧切换，避免交叠重影。
               next.element.style.opacity = 1;
+              previous.dispose();
               revealStage();
             });
-            setTimeout(() => previous.dispose(), 500);
             resetBackendQuality();
             refresh();
           } catch (err) {
@@ -13016,9 +13031,9 @@
           },
           home: {
             badge: '❄ Christmas Season · Winter Night Letters',
-            title: 'Send a Glowing 3D Gilt Greeting Card',
-            desc: 'No sign-up, no app. Write a wish, add a few photos, pick a holiday melody and get a shareable link in 30 seconds. When they open the card, golden dust rises and a Polaroid-filled 3D Christmas tree lights up — they can even send one back.',
-            ctaGift: '✨ Create My Card Now',
+            title: 'Send a 3D Greeting Card',
+            desc: 'Add photos, music and a wish. Share one link and watch a 3D Christmas tree light up. No app or sign-up needed.',
+            ctaGift: '✨ Create My Card',
             ctaDemo: '👁️ See Recipient View',
             trust: 'No sign-up · Free to create · Tap the card to open',
             scrollCue: 'Scroll to see how it works',
@@ -15011,6 +15026,7 @@
           box.setAttribute('aria-hidden', String(!show));
         }
         document.body.classList.toggle('landing-mode', show);
+        document.body.classList.remove('home-first-paint');
         syncLandingScrolled();
         document.body.classList.toggle('studio-open', $('studioDrawer').classList.contains('open'));
         document.body.classList.toggle('is-strict-recipient', isStrictRecipientUrl);
@@ -15043,7 +15059,7 @@
         $('homeHowSteps').innerHTML = h.steps.map((s) => `
           <li class="how-step">
             <a class="how-step-art" href="${s.img}" target="_blank" rel="noopener" aria-label="${escapeHtml(s.imgAlt || s.t)}">
-              <img class="how-step-img" src="${s.img}" alt="${escapeHtml(s.imgAlt || s.t)}" width="900" height="630" loading="lazy" decoding="async" />
+              <img class="how-step-img" src="${s.img}" alt="${escapeHtml(s.imgAlt || s.t)}" width="900" height="630" loading="lazy" fetchpriority="low" decoding="async" />
             </a>
             <span class="how-step-num">${escapeHtml(s.n)}</span>
             <h4>${escapeHtml(s.t)}</h4>
