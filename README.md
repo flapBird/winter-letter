@@ -117,7 +117,9 @@ npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Pu
 npx wrangler deploy
 ```
 
-> 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
+> 若三个套餐共用一个商品，可用 `npx wrangler secret put WAFFO_PRODUCT_ID` 配置通用商品 ID。商户 ID 和店铺 ID 不能代替商品 ID。若 `POST /api/orders` 返回 `503 product_not_configured`，请检查所选套餐对应的商品 ID 或通用商品 ID。
+>
+> 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... WAFFO_PRODUCT_ID=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
 >
 > 注意：不配置任何支付密钥时，任何人访问 `/pay/mock` 都能免费「模拟支付成功」，**正式上线前务必配置 Waffo Pancake（或 Stripe）**。Waffo 收银台没有 `cancelUrl`，买家关闭收银台不会自动跳回，需要自己返回站点；付款成功后在收银台成功页点 **Done** 才会跳到 `successUrl`（`/?paid=1&order=...`），前端会轮询订单状态约 30 秒等待 Webhook 入账。本地 `npm run dev` 下订单与额度保存在 `.local-db/db.json`。
 

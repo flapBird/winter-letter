@@ -4622,9 +4622,9 @@
           <label class="paywall-email-label" for="paywallEmail" id="paywallEmailLabel"></label>
           <input type="email" class="pro-input" id="paywallEmail" inputmode="email" autocomplete="email" maxlength="120" />
           <button type="button" class="primary paywall-submit" id="paywallPayBtn"></button>
+          <p class="paywall-msg" id="paywallMsg" role="status" hidden></p>
           <p class="paywall-fine" id="paywallFine"></p>
           <p class="paywall-legal" id="paywallLegal"></p>
-          <p class="paywall-msg" id="paywallMsg" hidden></p>
         </div>
       </div>
     </div>
@@ -13854,6 +13854,7 @@
           fine: '一次性付费，不自动续费 · 免登录支付 · 邮箱仅用于发送收据与找回额度',
           paying: '正在创建订单，马上跳转支付…',
           invalidEmail: '请填写正确的邮箱地址',
+          unavailable: '该套餐暂未开放购买，请稍后再试。未扣款。',
           createFail: '创建订单失败，请稍后重试',
           uploadFail: '照片上传失败，请重试',
           paidToast: (n) => `支付成功，已到账！当前剩余 ${n} 次精致额度`,
@@ -13889,6 +13890,7 @@
           fine: 'One-time payment, no auto-renewal · No sign-up · Email is only used for your receipt and restoring unlocks',
           paying: 'Creating order, redirecting to checkout…',
           invalidEmail: 'Please enter a valid email address',
+          unavailable: 'This plan is currently unavailable. You have not been charged.',
           createFail: 'Could not create order. Please try again.',
           uploadFail: 'Photo upload failed, please retry.',
           paidToast: (n) => `Payment confirmed! ${n} premium unlock${n === 1 ? '' : 's'} available.`,
@@ -14046,7 +14048,6 @@
         $('paywallLegal').innerHTML = currentLang === 'en'
           ? 'See full <a href="/pricing" target="_blank" rel="noopener">pricing &amp; refund policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>'
           : '查看完整<a href="/zh/pricing" target="_blank" rel="noopener">定价与退款政策</a> · <a href="/zh/terms" target="_blank" rel="noopener">服务条款</a> · <a href="/zh/privacy" target="_blank" rel="noopener">隐私政策</a>';
-        $('paywallMsg').hidden = true;
       }
 
       function setPaywallBusy(busy, msg = '') {
@@ -14063,6 +14064,7 @@
         if (msg) {
           m.textContent = msg;
           m.hidden = false;
+          m.scrollIntoView({ block: 'nearest' });
         } else {
           m.hidden = true;
         }
@@ -14151,7 +14153,9 @@
           location.href = json.checkoutUrl;
         } catch (err) {
           clearPendingPublish();
-          setPaywallBusy(false, err?.message === 'upload_unavailable' ? c.uploadFail : c.createFail);
+          const message = err?.message === 'product_not_configured' ? c.unavailable
+            : err?.message === 'upload_unavailable' ? c.uploadFail : c.createFail;
+          setPaywallBusy(false, message);
         }
       }
 
@@ -14362,9 +14366,11 @@
       const selectPaywallPlan = (sku) => {
         if (!['single', 'pack5', 'pack10'].includes(sku) || selectedPaySku === sku) return;
         selectedPaySku = sku;
+        setPaywallBusy(false);
         renderPaywall();
       };
       const submitPaywallPlan = () => {
+        if ($('paywallPayBtn').disabled) return;
         const c = payCopy();
         const email = ($('paywallEmail').value || '').trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

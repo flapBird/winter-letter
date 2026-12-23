@@ -152,15 +152,15 @@ async function waffoRequest(env, method, path, body) {
   return { ok: res.ok, status: res.status, data };
 }
 
-async function createWaffoCheckout(env, order) {
+function waffoProductId(env, sku) {
   // 亲友包可单独配 WAFFO_PRODUCT_PACK5；未配置时回退到单张产品（金额仍由下方 priceSnapshot 锁定）
-  const productId =
-    (order.sku === 'pack10'
-      ? env.WAFFO_PRODUCT_PACK10
-      : order.sku === 'pack5'
-        ? env.WAFFO_PRODUCT_PACK5 || env.WAFFO_PRODUCT_SINGLE
-        : env.WAFFO_PRODUCT_SINGLE) || env.WAFFO_PRODUCT_ID || '';
-  if (!productId) return null;
+  const fallback = env.WAFFO_PRODUCT_ID || '';
+  if (sku === 'pack10') return env.WAFFO_PRODUCT_PACK10 || fallback;
+  if (sku === 'pack5' && env.WAFFO_PRODUCT_PACK5) return env.WAFFO_PRODUCT_PACK5;
+  return env.WAFFO_PRODUCT_SINGLE || fallback;
+}
+
+async function createWaffoCheckout(env, order, productId) {
   const payload = {
     productId,
     currency: String(order.currency || 'usd').toUpperCase(), // USD / CNY
@@ -891,6 +891,10 @@ export default {
       const orderId = 'ord_' + randomId(12);
       const now = Date.now();
       const provider = payProvider(env);
+      const productId = provider === 'waffo' ? waffoProductId(env, body.sku) : '';
+      if (provider === 'waffo' && !productId) {
+        return jsonResp({ error: 'product_not_configured' }, 503);
+      }
       await env.DB.prepare(
         'INSERT INTO orders (id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)',
       )
@@ -922,7 +926,7 @@ export default {
           email,
           lang,
           origin: url.origin,
-        });
+        }, productId);
         if (!session?.checkoutUrl) return jsonResp({ error: 'checkout_failed' }, 502);
         checkoutUrl = session.checkoutUrl;
         await env.DB.prepare('UPDATE orders SET provider_order_id = ?2 WHERE id = ?1')
