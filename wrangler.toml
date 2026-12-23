@@ -1,5 +1,7 @@
 name = "winter-letter"
 main = "src/worker.js"
+# 保留在 Cloudflare 控制台维护的普通变量（包括 Waffo 商品 ID 和环境）。
+keep_vars = true
 compatibility_date = "2025-12-01"
 
 # 单一 Cloudflare Worker 直接托管前端静态页面（无需再额外部署 Cloudflare Pages）
