@@ -156,6 +156,7 @@
       #app input,
       #app aside,
       #app .brand-home,
+      #app .new-year-link,
       .dock,
       .themes,
       .cam,
@@ -3789,6 +3790,61 @@
         text-align: center;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
       }
+      /* 圣诞封面保留定制和预览两个操作，配色与选曲留在编辑器里。 */
+      .new-year-link { display: none; }
+      body.landing-mode :is(#creatorRoleBar, #headerThemePicker, #musicMode, #help) { display: none; }
+      body.landing-mode .new-year-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 14px;
+        padding: 8px;
+        color: var(--gold);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      body.landing-mode .new-year-link:hover { text-decoration: underline; }
+      body.landing-mode .home-badge {
+        background: none;
+        padding: 0;
+        border: none;
+        font-size: 14px;
+        letter-spacing: .15em;
+      }
+      @media (min-width: 1081px) {
+        .landing-hero { padding-inline: 10vw; }
+        .hero-copy { width: min(40vw, 510px); }
+        .hero-title { font-size: clamp(42px, 5vw, 72px); line-height: 1.1; margin: 22px 0; text-wrap: balance; }
+        .hero-title:lang(zh) { max-width: 4.5em; line-height: 1.24; text-wrap: wrap; }
+        .hero-desc { max-width: 400px; font-size: 17px; margin-bottom: 28px; text-wrap: balance; }
+        .hero-actions { max-width: 380px; }
+        .hero-card-hit { left: 69%; }
+      }
+      @media (min-width: 541px) and (max-width: 1080px) and (orientation: landscape) {
+        .landing-hero { align-items: center; padding: 70px 6vw 36px; }
+        .landing-hero::before { display: block; }
+        .hero-card-hit { left: 69%; top: 50%; width: min(47vw, 54vh); height: 68vh; }
+        .hero-copy { margin: 0; width: 39vw; text-align: left; }
+        .hero-title { font-size: clamp(28px, 4.5vw, 48px); text-wrap: balance; }
+        .hero-title:lang(zh) { max-width: 4.5em; text-wrap: wrap; }
+        .hero-desc { text-wrap: balance; }
+        .hero-cue-inline { display: none; }
+      }
+      @media (min-width: 541px) and (orientation: landscape) and (max-height: 460px) {
+        .hero-title { font-size: clamp(25px, 8vh, 36px); }
+        body.landing-mode #guidesBtn { display: none; }
+      }
+      @media (max-width: 1080px) and (orientation: portrait) {
+        .hero-card-hit { top: 40%; width: min(76vw, 44vh); height: 52vh; }
+        .hero-title { font-size: clamp(23px, 7vw, 32px); text-wrap: balance; }
+        .hero-desc { font-size: 14px; text-wrap: balance; }
+        .hero-copy { margin-bottom: clamp(0px, 18vh - 130px, 38px); }
+      }
+      @media (max-width: 540px) {
+        body.landing-mode #guidesBtn { display: none; }
+        body.landing-mode .new-year-link { font-size: 13px; padding-inline: 2px; }
+        body.landing-mode .new-year-link .icon { display: none; }
+      }
     </style>
     <script type="importmap">
       {
@@ -3808,7 +3864,7 @@
   <body>
     <script>
       // 仅普通首页提前展示服务端正文，收礼、支付和编辑器深链由应用决定初始状态。
-      if (['/', '/zh'].includes(location.pathname) && !location.search && !location.hash) {
+      if (['/', '/zh'].includes(location.pathname) && location.search === '?theme=christmas' && !location.hash) {
         document.body.classList.add('landing-mode', 'home-first-paint');
         // 正文可能先于主模块到达，保留用户在此期间的首次操作。
         const rememberTap = (event) => {
@@ -3944,6 +4000,7 @@
             <img class="seal" src="/favicon.svg" alt="" width="42" height="42" decoding="async" />
             <h1 id="brandTitle" aria-label="Yayble · 3D Christmas Card">Yayble</h1>
           </a>
+          <a class="new-year-link" href="/" id="newYearLink"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>New Year</span></a>
           <!-- Creator / recipient view switch (auto-hidden on real gift links for a 100% pure recipient page) -->
           <div class="role-switch" id="creatorRoleBar">
             <button type="button" class="role-btn active" id="roleSenderBtn" title="Edit your card">
@@ -3992,14 +4049,14 @@
         <section class="landing-hero" id="landingHero" aria-label="Hero preview">
           <button type="button" class="hero-card-hit" id="heroOpenCardBtn" aria-label="Tap to open the card preview"></button>
           <div class="hero-copy">
-            <span class="home-badge" id="homeBadgeText">❄ Christmas Season · Winter Night Letters</span>
-            <h2 class="hero-title" id="homeIntroTitle">Send a 3D Greeting Card</h2>
-            <p class="hero-desc" id="homeIntroDesc">Add photos, music and a wish. Share one link and watch a 3D Christmas tree light up. No app or sign-up needed.</p>
+            <span class="home-badge" id="homeBadgeText">Winter Night Letters</span>
+            <h2 class="hero-title" id="homeIntroTitle">Light up a Christmas tree</h2>
+            <p class="hero-desc" id="homeIntroDesc">Hang your photos on a 3D tree. Add a song and a wish, then send them together in one link.</p>
             <div class="hero-actions">
-              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">✨ Create My Card</button>
-              <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn">👁️ See Recipient View</button>
+              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">Create a card</button>
+              <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn">Play preview</button>
             </div>
-            <div class="hero-trust" id="homeHeroTrust">No sign-up · Free to create · Tap the card to open</div>
+            <div class="hero-trust" id="homeHeroTrust">Free to start · No sign-up needed</div>
             <a class="hero-cue-inline" href="#how" id="homeCueInline">Scroll to see how it works ↓</a>
           </div>
           <a class="hero-scroll-cue" href="#how" aria-label="Scroll to see how it works">
@@ -4191,8 +4248,8 @@
               <h3 id="homeFinalTitle">Send a glowing winter card tonight</h3>
               <p id="homeFinalDesc">Ready in 30 seconds, no sign-up, straight to their phone.</p>
               <div class="final-actions">
-                <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">✨ Create My Card</button>
-                <button type="button" class="secondary home-cta-btn" id="homeFinalDemoBtn">👁️ See Recipient View</button>
+                <button type="button" class="primary home-cta-btn" id="homeFinalGiftBtn">Create a card</button>
+                <button type="button" class="secondary home-cta-btn" id="homeFinalDemoBtn">Play preview</button>
               </div>
               <p class="final-pricing" id="homeFinalPricing">Free forever · Premium from $2.99 per card — <a href="/pricing">See pricing &amp; refunds →</a></p>
             </div>
@@ -4629,6 +4686,7 @@
       </div>
     </div>
     <noscript>Please enable JavaScript to open this winter memory book.</noscript>
+    <script src="./qr.js"></script>
     <script type="module">
       // ── 配置与主题：两个运行库使用固定版本，照片和声音都在本地生成 ──
       const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -5003,32 +5061,33 @@
           const portrait = width <= 760 && height > width,
             landscape = height < 540 && width > height;
           // 相机在书展开时略微抬高，从书脊上方看见翻起的纸页，然后跟随树冠拉远。
-          const shiftY = portrait ? -0.058 : landscape ? -0.015 : -0.01;
+          const unfolding = Math.sin(v.open * Math.PI / 2);
+          const shiftY = portrait ? mix(-0.058, -0.01, unfolding) : landscape ? mix(-0.015, 0.01, unfolding) : -0.01;
           camera.setViewOffset(
             width,
             height,
-            0,
-            -height * shiftY * (1 - v.backdrop),
+            -width * v.coverShift,
+            height * (v.coverLift - shiftY * (1 - v.backdrop)),
             width,
             height,
           );
           const f = v.pan,
             ratio = width / height;
-          // 竖屏时给展开的两页都留出书角；横屏原有视野已能容下整本书。
-          const openBookWidth = mix(3.88, 5.5, v.open);
-          const bookDistance = portrait
-            ? Math.max(7.15, openBookWidth / (2 * Math.tan(Math.PI / 10) * ratio))
-            : landscape
-              ? 7.1
-              : 7.55;
+          // 翻起的一角比书脊更近。跟随翻页提前拉远，并按视口比例容纳展开的双页。
+          const openBookWidth = mix(3.88, 6.5, unfolding);
+          const bookDistance = Math.max(
+            mix(portrait ? 7.15 : landscape ? 7.1 : 7.55, 10.25, unfolding),
+            openBookWidth / (2 * Math.tan(Math.PI / 10) * ratio),
+          );
           const treeDistance = portrait
             ? Math.max(11.4, 4.88 / (2 * Math.tan(Math.PI / 10) * ratio))
             : landscape
               ? 11.45
               : 10.95;
-          const distance = mix(bookDistance, treeDistance, f) / mix(1, v.zoom, f);
+          const distance = mix(Math.max(bookDistance, v.coverDistance), treeDistance, f) / mix(1, v.zoom, f);
           const readingAngle = v.open * (1 - f);
-          const targetY = mix(1.64, 2.94, f) - readingAngle * 0.18;
+          const pageLift = Math.sin(v.open * Math.PI) * (1 - f);
+          const targetY = mix(1.64, 2.94, f) - readingAngle * 0.18 + pageLift * 0.48;
           const orbit=v.orbit||0;
           camera.position.set(
             Math.sin(orbit)*distance + 0.26 * (1 - f) + Math.sin(v.t * 0.23) * 0.025,
@@ -9903,7 +9962,7 @@
             h = blend(h0 * (1 - 0.48 * tilt), unit * 0.31, f);
           const centerX = blend(cx, project(0.51-(v.orbit||0), 0.74, 0.19).x, f) + w * 0.44 * ease(v.open);
           const centerY = blend(
-            height * (width > 760 ? 0.5 : 0.438) + h0 * 0.10 * tilt + Math.sin(v.t * 1.05) * 3 * (1 - tilt),
+            height * ((width > 760 ? 0.5 : 0.438) - v.coverLift) + h0 * 0.10 * tilt + Math.sin(v.t * 1.05) * 3 * (1 - tilt),
             floor - 0.068 * unit,
             f,
           );
@@ -11307,7 +11366,7 @@
           p = v.paletteHex;
           lastT = v.t;
           const portrait = width <= 760 && height > width;
-          cx = width * 0.5 + Math.sin(v.t * 0.32) * unit * 0.015;
+          cx = width * (0.5 + v.coverShift) + Math.sin(v.t * 0.32) * unit * 0.015;
           const bookFloor = portrait ? .731 : height < 510 ? .827 : .823;
           floor = height * blend(bookFloor, portrait ? .785 : .872, v.pan);
           const bookUnit = Math.min(height * (portrait ? .098 : .111), width * (portrait ? .181 : .149)) * 1.09;
@@ -12121,7 +12180,19 @@
         else notify('请等当前动画或照片处理结束后再添加。');
       });
       // ── 运行循环：可见性、平滑镜头、性能分档与网络/图形故障回退 ──
+      let coverShift = null, coverLift = null, coverDistance = null;
       function snapshot(dt) {
+        const landing = document.body.classList.contains('landing-mode');
+        // 与首屏排版同步。横屏为左侧文字留白，竖屏把书放在标题上方。
+        const columns = canvasW > 1080 || (canvasW > 540 && canvasW > canvasH);
+        const targetShift = landing && columns ? .19 : 0;
+        const targetLift = landing && !columns ? (canvasW <= 760 ? .048 : .103) : 0;
+        // 7.1 是播放镜头的最近距离。以它为下限，平板点开封面时不会突然放大。
+        const minDistance = !landing ? 7.1 : columns ? Math.max(7.2, 8.85 * canvasH / canvasW) : 10.5;
+        const follow = 1 - Math.exp(-dt * 9);
+        coverShift = mix(coverShift ?? targetShift, targetShift, follow);
+        coverLift = mix(coverLift ?? targetLift, targetLift, follow);
+        coverDistance = mix(coverDistance ?? minDistance, minDistance, follow);
         if (themeMotion) {
           const k = easeInOutCubic(t - themeMotion.start);
           weights = themeMotion.from.map((a, i) => mix(a, themeMotion.to[i], k));
@@ -12167,6 +12238,9 @@
         return {
           t,
           dt,
+          coverShift,
+          coverLift,
+          coverDistance,
           open: range(chapter, .006, .12),
           pages: 1,
           // 贺卡完全打开、露出内页后再随金尘隐去；树脚空出后小卡在树旁显现，合卡时沿原曲线返回。
@@ -12471,227 +12545,6 @@
           }
         },
       };
-      // 纯 JS 二维码矩阵生成器（Byte 模式 · ECC-L · Version 1–10 自动选版 + 自动最优掩码，离线零依赖）
-      // 已通过 jsQR 解码校验：短链 / 中文 / 最长 271 字节链接均可被微信与系统相机识别
-      function makeQrMatrix(text) {
-        const bytes = new TextEncoder().encode(text);
-        const TOTAL = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
-        const ECC_PER_BLOCK = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18];
-        const NUM_BLOCKS = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4];
-        const ALIGN = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
-
-        let ver = 0;
-        for (let v = 1; v <= 10; v++) {
-          const cap = (TOTAL[v] - ECC_PER_BLOCK[v] * NUM_BLOCKS[v]) * 8;
-          if (4 + (v <= 9 ? 8 : 16) + bytes.length * 8 <= cap) { ver = v; break; }
-        }
-        if (!ver) throw new RangeError('链接超出二维码容量');
-        const size = ver * 4 + 17;
-        const ccBits = ver <= 9 ? 8 : 16;
-
-        // ── 数据位流：Byte 模式 ──
-        const bits = [];
-        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
-        push(0b0100, 4);
-        push(bytes.length, ccBits);
-        for (const b of bytes) push(b, 8);
-        const dataCap = (TOTAL[ver] - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver]) * 8;
-        push(0, Math.min(4, dataCap - bits.length));
-        while (bits.length % 8) bits.push(0);
-        const data = [];
-        for (let i = 0; i < bits.length; i += 8) {
-          let v = 0;
-          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
-          data.push(v);
-        }
-        for (let pad = 0xec; data.length < dataCap / 8; pad ^= 0xec ^ 0x11) data.push(pad);
-
-        // ── Reed-Solomon 纠错（GF(256)）──
-        const gfExp = new Uint8Array(512), gfLog = new Uint8Array(256);
-        for (let i = 0, x = 1; i < 255; i++) {
-          gfExp[i] = x; gfLog[x] = i;
-          x <<= 1; if (x & 0x100) x ^= 0x11d;
-        }
-        for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
-        const mul = (a, b) => (a && b ? gfExp[gfLog[a] + gfLog[b]] : 0);
-        const eccLen = ECC_PER_BLOCK[ver];
-        const numBlocks = NUM_BLOCKS[ver];
-        const rawCodewords = TOTAL[ver];
-        const numShortBlocks = numBlocks - (rawCodewords % numBlocks);
-        const shortBlockLen = Math.floor(rawCodewords / numBlocks);
-        let div = [1];
-        for (let i = 0; i < eccLen; i++) {
-          const next = new Array(div.length + 1).fill(0);
-          for (let j = 0; j < div.length; j++) { next[j] ^= div[j]; next[j + 1] ^= mul(div[j], gfExp[i]); }
-          div = next;
-        }
-        const blocks = [];
-        let k = 0;
-        for (let i = 0; i < numBlocks; i++) {
-          const datLen = shortBlockLen - eccLen + (i < numShortBlocks ? 0 : 1);
-          const dat = data.slice(k, k + datLen); k += datLen;
-          const rem = new Uint8Array(eccLen);
-          for (const b of dat) {
-            const factor = b ^ rem[0];
-            rem.copyWithin(0, 1); rem[eccLen - 1] = 0;
-            for (let j = 0; j < eccLen; j++) rem[j] ^= mul(div[j + 1], factor);
-          }
-          blocks.push({ dat, rem });
-        }
-        const codewords = [];
-        for (let i = 0; i < shortBlockLen + 1; i++) for (const b of blocks) if (i < b.dat.length) codewords.push(b.dat[i]);
-        for (let i = 0; i < eccLen; i++) for (const b of blocks) codewords.push(b.rem[i]);
-
-        // ── 功能图形 ──
-        const modules = Array.from({ length: size }, () => new Uint8Array(size));
-        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
-        const setFn = (r, c, dark) => {
-          if (r < 0 || c < 0 || r >= size || c >= size) return;
-          modules[r][c] = dark ? 1 : 0; isFunc[r][c] = 1;
-        };
-        for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
-        const finder = (cr, cc) => {
-          for (let dr = -4; dr <= 4; dr++) for (let dc = -4; dc <= 4; dc++) {
-            const d = Math.max(Math.abs(dr), Math.abs(dc));
-            setFn(cr + dr, cc + dc, d !== 2 && d !== 4);
-          }
-        };
-        finder(3, 3); finder(3, size - 4); finder(size - 4, 3);
-        const pos = ALIGN[ver];
-        for (let i = 0; i < pos.length; i++) for (let j = 0; j < pos.length; j++) {
-          if ((i === 0 && j === 0) || (i === 0 && j === pos.length - 1) || (i === pos.length - 1 && j === 0)) continue;
-          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
-            setFn(pos[i] + dr, pos[j] + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
-          }
-        }
-        // 预留格式信息区域（左上 + 左下/右上两份）+ 固定暗模块
-        for (let i = 0; i < 9; i++) { if (i !== 6) { setFn(i, 8, false); setFn(8, i, false); } }
-        for (let i = 0; i < 7; i++) setFn(size - 1 - i, 8, false);
-        for (let i = 0; i < 8; i++) setFn(8, size - 1 - i, false);
-        setFn(size - 8, 8, true);
-        if (ver >= 7) {
-          let rem = ver;
-          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
-          const vbits = (ver << 12) | rem;
-          for (let i = 0; i < 18; i++) {
-            const bit = (vbits >>> i) & 1, a = size - 11 + (i % 3), b = Math.floor(i / 3);
-            setFn(a, b, bit); setFn(b, a, bit);
-          }
-        }
-
-        // ── 数据位按之字形填入 ──
-        let bitIdx = 0;
-        for (let right = size - 1; right >= 1; right -= 2) {
-          if (right === 6) right = 5;
-          for (let vert = 0; vert < size; vert++) {
-            for (let j = 0; j < 2; j++) {
-              const c = right - j;
-              const upward = ((right + 1) & 2) === 0;
-              const r = upward ? size - 1 - vert : vert;
-              if (!isFunc[r][c]) {
-                modules[r][c] = bitIdx < codewords.length * 8 ? (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1 : 0;
-                bitIdx++;
-              }
-            }
-          }
-        }
-
-        // ── 掩码 + 格式信息（自动挑选罚分最低的掩码）──
-        const applyMask = (mask) => {
-          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-            if (isFunc[r][c]) continue;
-            let inv;
-            switch (mask) {
-              case 0: inv = (r + c) % 2 === 0; break;
-              case 1: inv = r % 2 === 0; break;
-              case 2: inv = c % 3 === 0; break;
-              case 3: inv = (r + c) % 3 === 0; break;
-              case 4: inv = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; break;
-              case 5: inv = ((r * c) % 2) + ((r * c) % 3) === 0; break;
-              case 6: inv = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0; break;
-              default: inv = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0; break;
-            }
-            if (inv) modules[r][c] ^= 1;
-          }
-        };
-        const drawFormat = (mask) => {
-          const dataF = (1 << 3) | mask; // ECC-L = 01
-          let rem = dataF;
-          for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
-          const fb = ((dataF << 10) | rem) ^ 0x5412;
-          const g = (i) => (fb >>> i) & 1;
-          for (let i = 0; i < 6; i++) setFn(i, 8, g(i));
-          setFn(7, 8, g(6)); setFn(8, 8, g(7)); setFn(8, 7, g(8));
-          for (let i = 9; i < 15; i++) setFn(8, 14 - i, g(i));
-          for (let i = 0; i < 8; i++) setFn(8, size - 1 - i, g(i));
-          for (let i = 8; i < 15; i++) setFn(size - 15 + i, 8, g(i));
-          setFn(size - 8, 8, true);
-        };
-        const penalty = () => {
-          let score = 0;
-          for (let r = 0; r < size; r++) {
-            let runColor = 0, runLen = 0;
-            for (let c = 0; c < size; c++) {
-              if (modules[r][c] === runColor) { runLen++; if (runLen === 5) score += 3; else if (runLen > 5) score++; }
-              else { runColor = modules[r][c]; runLen = 1; }
-            }
-          }
-          for (let c = 0; c < size; c++) {
-            let runColor = 0, runLen = 0;
-            for (let r = 0; r < size; r++) {
-              if (modules[r][c] === runColor) { runLen++; if (runLen === 5) score += 3; else if (runLen > 5) score++; }
-              else { runColor = modules[r][c]; runLen = 1; }
-            }
-          }
-          for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
-            const v = modules[r][c];
-            if (v === modules[r][c + 1] && v === modules[r + 1][c] && v === modules[r + 1][c + 1]) score += 3;
-          }
-          const pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
-          const pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
-          const match = (get, start) => {
-            let a = true, b = true;
-            for (let i = 0; i < 11; i++) { const v = get(start + i); if (v !== pat1[i]) a = false; if (v !== pat2[i]) b = false; }
-            return a || b;
-          };
-          for (let r = 0; r < size; r++) for (let c = 0; c <= size - 11; c++) if (match((i) => modules[r][i], c)) score += 40;
-          for (let c = 0; c < size; c++) for (let r = 0; r <= size - 11; r++) if (match((i) => modules[i][c], r)) score += 40;
-          let dark = 0;
-          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += modules[r][c];
-          const total = size * size;
-          score += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
-          return score;
-        };
-        let bestMask = 0, bestScore = Infinity;
-        for (let m = 0; m < 8; m++) {
-          applyMask(m); drawFormat(m);
-          const s = penalty();
-          if (s < bestScore) { bestScore = s; bestMask = m; }
-          applyMask(m);
-        }
-        applyMask(bestMask); drawFormat(bestMask);
-        return modules;
-      }
-
-      // 把二维码矩阵绘制到 canvas（分享弹窗二维码）
-      function drawQrToCanvas(canvas, text) {
-        if (!canvas) return false;
-        const c = canvas.getContext('2d');
-        const size = canvas.width;
-        c.clearRect(0, 0, size, size);
-        let m;
-        try { m = makeQrMatrix(text); } catch { return false; }
-        const cell = Math.max(1, Math.floor(size / (m.length + 4)));
-        const offset = Math.floor((size - cell * m.length) / 2);
-        c.fillStyle = '#fffdf8';
-        c.fillRect(0, 0, size, size);
-        c.fillStyle = '#0e1d2b';
-        for (let r = 0; r < m.length; r++) for (let col = 0; col < m.length; col++) {
-          if (m[r][col] === 1) c.fillRect(offset + col * cell, offset + r * cell, cell, cell);
-        }
-        return true;
-      }
-
       // ── v2 双语商业裂变 + Cloudflare Workers 云端同步引擎 ──
       const THEME_DOTS = [
         'linear-gradient(135deg,#a84952 0 49%,#3b6658 50%)',
@@ -12807,12 +12660,12 @@
             tip: '朋友圈 / 小红书 / IG 无法直发外链时，发这张带专属码的海报即可扫码直达',
           },
           home: {
-            badge: '❄ 圣诞季 · 冬夜来信',
-            title: '送一张会发光的 3D 烫金贺卡',
-            desc: '免登录、免下载。写下祝福、传几张合照、选一首圣诞名曲，30 秒生成一条收礼短链；Ta 点开贺卡，金尘升起，挂满拍立得的 3D 圣诞树亮起，还能一键回赠。',
-            ctaGift: '✨ 立即定制我的贺卡',
-            ctaDemo: '👁️ 体验收礼人视角',
-            trust: '免登录 · 免费定制 · 轻点贺卡即可打开',
+            badge: '冬夜来信 · 圣诞限定',
+            title: '点亮一棵圣诞树',
+            desc: '把合照挂上圣诞树，选首歌，写封信。让对方打开链接，亲手点亮这棵树。',
+            ctaGift: '制作我的贺卡',
+            ctaDemo: '预览动画',
+            trust: '免费制作 · 无需注册',
             scrollCue: '下滑看玩法',
             howEyebrow: 'HOW IT WORKS',
             howTitle: '三步，做一张会被收藏的贺卡',
@@ -13030,12 +12883,12 @@
             tip: 'Share to Instagram Stories, TikTok or WhatsApp Status with scannable QR',
           },
           home: {
-            badge: '❄ Christmas Season · Winter Night Letters',
-            title: 'Send a 3D Greeting Card',
-            desc: 'Add photos, music and a wish. Share one link and watch a 3D Christmas tree light up. No app or sign-up needed.',
-            ctaGift: '✨ Create My Card',
-            ctaDemo: '👁️ See Recipient View',
-            trust: 'No sign-up · Free to create · Tap the card to open',
+            badge: 'Winter Night Letters',
+            title: 'Light up a Christmas tree',
+            desc: 'Hang your photos on a 3D tree. Add a song and a wish, then send them together in one link.',
+            ctaGift: 'Create a card',
+            ctaDemo: 'Play preview',
+            trust: 'Free to start · No sign-up needed',
             scrollCue: 'Scroll to see how it works',
             howEyebrow: 'HOW IT WORKS',
             howTitle: 'Three steps to a card worth keeping',
@@ -13383,6 +13236,8 @@
         document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
         window.__proStateCopy = window.__isRecipientView ? d.stateCopyRecipient : d.stateCopySender;
 
+        $('newYearLink').href = currentLang === 'zh' ? '/zh' : '/';
+        $('newYearLink').querySelector('span').textContent = currentLang === 'zh' ? '新年贺卡' : 'New Year';
         $('brandTitle').textContent = d.brand;
         $('brandTitle').setAttribute('aria-label', currentLang === 'en' ? 'Yayble · 3D Christmas Card' : '悦笺 · 3D 圣诞树互动贺卡');
         const brandHome = $('brandHome');
@@ -13736,7 +13591,7 @@
         cardState.theme = 0;
         if (themeIndex !== 0) chooseTheme(0);
         if (history.replaceState && ['http:', 'https:'].includes(location.protocol)) {
-          try { history.replaceState(null, '', currentLang === 'en' ? '/' : '/zh'); } catch {}
+          try { history.replaceState(null, '', (currentLang === 'en' ? '/' : '/zh') + '?theme=christmas'); } catch {}
         }
         const en = currentLang === 'en';
         cardState.to = '';
@@ -14168,6 +14023,7 @@
           const clean = new URL(location.href);
           clean.searchParams.delete('paid');
           clean.searchParams.delete('order');
+          clean.searchParams.set('theme','christmas');
           history.replaceState(null, '', clean.pathname + (clean.search || '') + clean.hash);
         } catch {}
 
@@ -14327,7 +14183,7 @@
         $('copyShareLinkBtn').textContent = en ? '🔗 Copy Gift Link' : '🔗 一键复制收礼链接';
         $('copyInviteMsgBtn').textContent = en ? '💬 Copy Invite Text + Link' : '💬 复制邀约文案+链接';
         $('openPosterFromShareBtn').textContent = en ? '🖼️ Generate 9:16 QR Story Poster' : '🖼️ 生成 9:16 朋友圈/IG 扫码海报';
-        const qrOk = drawQrToCanvas($('shareQrCanvas'), finalUrl);
+        const qrOk = window.drawQrToCanvas?.($('shareQrCanvas'), finalUrl);
         $('shareQrLabel').textContent = qrOk
           ? (en ? '📱 Scan QR on phone or send the link' : '📱 手机扫码或发送链接给收礼人')
           : (en ? '🔗 Link is long—copy it below to send' : '🔗 链接较长，请复制下方链接发送');
@@ -15413,12 +15269,12 @@
       const landingBox = $('homeLanding');
       landingBox.addEventListener('scroll', syncLandingScrolled, { passive: true });
 
-      // 点击左上角品牌图标/名称回到首页：已在首页时收起浮层并回到首屏顶部，其余情况走正常链接跳转
+      // 圣诞编辑和预览时先收起浮层，首页和收礼页则跳转至当季首页。
       $('brandHome').addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const rawPath = location.pathname.replace(/\/+$/, '') || '/';
         const onHome = ['/', '/en', '/zh'].includes(rawPath);
-        if (!onHome || isStrictRecipientUrl) return;
+        if (!onHome || isStrictRecipientUrl || isHomeContext()) return;
         e.preventDefault();
         closeAnyModal();
         if (isLocalPreviewingRecipient) {
@@ -15508,6 +15364,9 @@
       };
 
       applyLanguageAndState(false);
+      if (isHomeContext() && ['#homeFeedback', '#features'].includes(location.hash)) {
+        requestAnimationFrame(() => scrollLandingTo(location.hash));
+      }
       Promise.all([boot(), fetchCloudCardIfNeeded()])
         .then(async () => {
           if (cardState.theme && cardState.theme !== themeIndex) chooseTheme(cardState.theme);

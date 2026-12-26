@@ -1,6 +1,6 @@
 # 悦笺 · Yayble（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
 
-> **品牌**：主域 `yayble.com`，中文名「悦笺」，英文名 Yayble；**圣诞季主题名「冬夜来信 / Winter Night Letters」**（仅用于首页徽标、页脚季节标识与页面内文案，后续情人节、母亲节、生日等节日按同样方式加主题名，不改主品牌）。首页 TDK 只写「品牌 + 通用 3D 电子贺卡」，季节性大词由 `/3d-christmas-card` 等专题页承接，便于后续扩展新年、生日等场景。代码里的技术标识（Worker 名 `winter-letter`、D1 库名 `winter-letter-db`、`localStorage` 键 `winter-letter-*`）保持不变，不影响已部署资源与老用户数据。
+> 悦笺 Yayble 的默认首页为 2027 元旦烟花贺卡。导航栏保留「冬夜来信 / Winter Night Letters」圣诞照片树入口。两种贺卡共用 Worker `winter-letter`、D1 库 `winter-letter-db`、上传接口和本地制卡记录。
 >
 > **架构说明**：采用 Cloudflare 官方最新 **Workers + Static Assets (`run_worker_first`)** 单体架构——**只需部署这一个 Worker，无需再额外部署 Cloudflare Pages**。全站静态页、云端 API、短链预注入与全套双语 SEO 落地页全部在一个 Worker 内完成。
 
@@ -10,8 +10,9 @@
 
 | 路由路径 | 语言 | 定位与核心词 |
 | :--- | :--- | :--- |
-| `/` | 英文（默认） | **唯一英文首页**：服务端直接输出完整英文正文（H1 / 按钮 / 三步玩法 / 亮点 / FAQ / 页脚，不依赖 JS），英文 TDK / Canonical 指向 `/`；语言只由路径决定，`?lang=zh`、`?lang=en` 均 301 收口到 `/zh`、`/`（支付回跳参数保留） |
-| `/zh` | 中文 | 中文独立首页：服务端把英文静态壳换回纯中文正文（词表 `src/home-i18n.js`），TDK `悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信` |
+| `/` | 英文（默认） | 元旦烟花贺卡，服务端输出英文正文与 FAQ。旧地址 `/?lang=zh`、`/?lang=en` 301 至 `/zh`、`/` 并保留其他参数 |
+| `/zh` | 中文 | 元旦烟花贺卡，服务端输出中文正文与 FAQ |
+| `/?theme=christmas`、`/zh?theme=christmas` | 英/中 | 圣诞照片树。专题制卡、离线收礼和支付回跳参数仍进入圣诞应用 |
 | `/en`、`/en/`、`/en/*` | — | 301 到无 `/en` 前缀的英文规范地址（`/en` → `/`、`/en/pricing` → `/pricing`，保留其余查询参数） |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
 | `/online-christmas-tree` | 英文 | 照片树页：`Online Photo Christmas Tree`, `Photo Christmas Tree` |
@@ -24,7 +25,7 @@
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
 | `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |
 | `/sitemap.xml` & `/robots.txt` | 自动 | 自动按当前域名动态输出全站 Sitemap（含 `xhtml:link hreflang`）并禁止收录 `/c/` 私人收礼页 |
-| `/c/:id` | 动态 | 私人收礼纯净短链（动态注入专属 OG 分享卡片 + `noindex, nofollow` 保护隐私） |
+| `/c/:id` | 动态 | 按卡片数据选择收礼页。元旦链接预览显示通用封面，正文留在卡内。有效短链包含 `noindex, nofollow`，任何拿到链接的人均可查看 |
 
 ---
 
@@ -36,7 +37,9 @@
 npm run dev
 ```
 
-0.2 秒启动 `http://127.0.0.1:8787/`，完整运行 `src/worker.js` + `src/seo-pages.js`，本地即可直接验收全部 SEO 页面、动态 TDK、上传照片与 `/c/:id` 收礼短链！
+打开终端打印的本地地址（默认 `http://127.0.0.1:8787/zh` 为中文页），点击「预览动画」或「制作我的贺卡」。本地生成的链接与扫码海报指向本地服务器。对外分享时请在已部署的域名下制卡。
+
+运行 `node --test scripts/*.test.mjs` 检查双语首页、静态资源、短链、历史入口、SEO 与付费校验。
 
 ---
 
@@ -56,17 +59,16 @@ npx wrangler deploy
 
 ---
 
-## 四、 首页落地页与增长闭环
+## 四、两种贺卡的使用与维护
 
-- **可滚动首页（制卡人视角）**：首屏保留可点击的 3D 烫金贺卡，下滑时背景 3D 贺卡随滚动淡出、滚过首屏后隐藏画布并暂停渲染；下滑依次为「三步玩法」「玩法亮点」（金色线性图标 + 标题同行）「双向互寄闭环」「适用场景」「专题指南」「我制作的贺卡」「常见问题」「底部 CTA」「留言板 + 页脚」；真实收礼短链 `/c/:id`、开卡后、打开抽屉/弹窗时自动让位，保持纯净收礼页。
-- **三步玩法真实截图**：三张步骤图是真实界面截图（定制抽屉 / 封存分享弹窗 / 挂满拍立得的收礼页），按语言切换 `public/img/how-step{1,2,3}-{zh,en}.webp`（900×630，10:7），点击可看大图；重新生成脚本参考 `/tmp/pw/v3/cap-final.mjs`（Playwright 走真实上传→封存→收礼流程后裁切压缩）。
-- **底部导航**：三列精简为「探索（页内锚点）/ 专题指南 / 法务与定价（定价与套餐、服务条款、隐私政策）」，底栏仅保留版权与客服邮箱 `support@yayble.com`（移除重复的语言切换与重复 CTA）；底部 CTA 下方增加「查看定价与退款政策 →」入口。
-- **移动端**：单列步骤/FAQ、两列亮点/场景、吸顶窄导航（滚过首屏后隐藏视角切换）、无横向溢出；`375×667` 等矮屏自动收起首屏描述。
-- **增长细节**：分享弹窗新增「系统分享 / WhatsApp / Telegram / 邮件 / 短信」快捷分享；封存成功的贺卡会记入浏览器本地「我制作的贺卡」，丢链接可找回；收礼人一键回赠自动预填收件人与署名；首页 FAQ 同步输出 `FAQPage` JSON-LD。
+- **元旦首页**由 `src/new-year.js` 渲染，样式、插画和音频在 `public/new-year/`。首屏提供制作与预览，往下是制作步骤、本机最近 8 个链接（有记录时显示）和常见问题。`/zh#write` 与 `/#write` 可直达中英文元旦编辑器。
+- **动画**由 `app.js` 和 `night.js` 控制。轻点封面翻开贺卡，三秒倒数后烟花汇成 2027，祝福和署名逐行出现。点夜空可加放烟花，可暂停、静音和重播。系统开启减弱动效时直接显示祝福。页面隐藏、舞台离开视口或打开对话框时暂停绘制。
+- **制作与分享**由 `studio.js` 负责。可写 80 字祝福、600 字长信和添加至多 3 张照片，免费且无需登录。预览留在本机，生成链接时才上传照片和内容。可复制链接、保存 1080 × 1920 扫码海报，支持浏览器原生分享。收礼人读信、看照片后可回赠，浏览器允许时自动对调双方称呼。
+- **历史兼容**由 `src/worker.js` 按 `payload_json.occasion` 分流，只有 `ny2027` 使用元旦收礼页。没有该字段的卡继续使用 `public/index.html` 中的圣诞应用，中文静态文案由 `src/home-i18n.js` 提供。两端共用 `public/qr.js` 和 `winter-letter-my-cards`，无需迁移数据库。
 
 ---
 
-## 五、精致版付费（单张解锁 + 亲友包 5 张 + 节日包 10 张）
+## 五、圣诞照片树精致版付费（单张解锁 + 亲友包 5 张 + 节日包 10 张）
 
 围绕「精致版素材」设三档收费点：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。美元价按约 6.6 CNY/USD 汇率与人民币价对齐（$2.99 起）；5 张包是中间档（比单张省约 20%），10 张包是走量档（省约 40%），用价格锚定把用户往 10 张包引导。
 
@@ -127,7 +129,7 @@ npx wrangler deploy
 
 ## 六、首页留言板（反馈 / 问题上报）
 
-首页底部（底部 CTA 与页脚之间）内置上下结构的留言板：上方为留言表单，下方为公开留言列表，方便访客反馈问题与建议。
+从元旦首页页脚进入留言板（中文 `/zh?theme=christmas#homeFeedback`，英文 `/?theme=christmas#homeFeedback`）。圣诞页底部保留留言表单和公开留言列表。
 
 - **表单**：昵称（可选，≤20 字）、留言内容（2–300 字，带字数统计）、蜜罐字段；留言正文与昵称公开展示。不收集联系方式，也不做分类选择（表单只有昵称 + 内容两项）。
 - **接口**：`GET /api/feedback?limit=6&before=<createdAt>` 读取公开留言；`POST /api/feedback` 发布（服务端校验长度、拦截网址/域名、蜜罐、同一设备 10 分钟内最多 3 条，返回 `too_short / too_long / has_link / rate_limited`）。
@@ -149,7 +151,7 @@ npx wrangler deploy
 
 - **GA4**：`https://www.googletagmanager.com/gtag/js?id=G-2M11Z5YRWH` + `dataLayer` / `gtag()` 初始化 + `gtag('config', 'G-2M11Z5YRWH')`（标准 gtag.js 直接上报 page_view，不依赖 GTM 容器；若日后要接 GTM 做其他标签，注意不要在容器里再配同一个 GA4 衡量 ID，否则 page_view 会重复计数）。
 - **pvuv.ai**：`https://www.pvuv.ai/f.js`，`data-site="uPQbiQb9"`、`data-api="https://in.pvuv.ai"`。
-- **注入位置**：首页与收礼短链页在 `public/index.html` 的 `<head>` 内（位于 `<!-- __CF_SEO_HEAD_START__ -->` 之前，因此 `/`、`/zh`、`/c/:id` 的 SEO head 动态注入不会覆盖它）；SEO 专题页与定价/条款/隐私信息页由 `src/seo-pages.js` 导出的 `ANALYTICS_HEAD_HTML` 常量统一注入（`renderSeoLandingPage` 与 `renderInfoShell` 各引用一次）。改统计 ID 时这两处需同步。
+- **注入位置**在圣诞应用 `public/index.html` 的 `<head>` 和 `src/seo-pages.js` 的 `ANALYTICS_HEAD_HTML`。元旦首页、元旦收礼页、SEO 专题页与定价/条款/隐私页共用后者。改统计 ID 时这两处需同步。
 - **不注入的页面**：`/admin/feedback` 管理页与 `/pay/mock` 模拟收银台（均为 `noindex` 内部页面）。
 - **隐私政策**：`/privacy`、`/zh/privacy` 已同步披露 GA4 与 pvuv.ai 的统计用途、Cookie 说明与选择退出方式（最后更新日期 2026-12-20）。
 - **GA4 控制台**：确认已开启「增强型衡量 → 网页浏览量」与数据保留期；如需排除内部流量，在管理后台配置内部流量过滤规则。

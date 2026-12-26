@@ -5,7 +5,17 @@
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
 
-function socialImageTags(origin, isZh) {
+function socialImageTags(origin, isZh, newYear = false) {
+  if (newYear) {
+    const url = esc(`${origin}/new-year/share${isZh ? '-zh' : ''}.jpg`);
+    const alt = isZh ? '雪山湖畔的 2027 烫金烟花贺卡' : 'A gold 2027 fireworks card above a snowy mountain lake';
+    return `<meta property="og:image" content="${url}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${alt}" />
+    <meta name="twitter:image" content="${url}" />
+    <meta name="twitter:image:alt" content="${alt}" />`;
+  }
   const url = esc(`${origin}/img/how-step3-${isZh ? 'zh' : 'en'}.webp`);
   return `<meta property="og:image" content="${url}" />
     <meta property="og:image:width" content="900" />
@@ -26,7 +36,7 @@ function safeLdJson(obj) {
 }
 
 // 全站访问统计：GA4（gtag.js，衡量 ID G-2M11Z5YRWH）+ pvuv.ai。
-// 首页（public/index.html）内联同一段代码；SSR 专题页与信息页统一从常量注入，改统计 ID 时两处同步。
+// 圣诞应用（public/index.html）内联同一段代码。元旦页、专题页与信息页从常量注入。
 export const ANALYTICS_HEAD_HTML = `  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2M11Z5YRWH"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -318,25 +328,25 @@ export const HOME_SEO = {
     langAttr: 'en',
     title: 'Yayble — Online 3D Greeting Cards with Music & Photos',
     description:
-      'Make a glowing 3D greeting card in 30 seconds for Christmas, New Year or any occasion: add music, photos & a wax-seal letter, share one link. Free, no sign-up.',
+      'Send a New Year fireworks show or a 3D Christmas tree. Add photos, music and a personal note, then share your greeting card with one link. No account needed.',
     ogTitle: '✨ Yayble — 3D Greeting Cards with Music & Photos',
     ogDesc:
-      'Open the gilt card to reveal a glowing tree with Polaroid memories, a chosen melody & your personal letter — for Christmas, New Year or any occasion.',
+      'Send a sky full of fireworks for New Year or light up a 3D Christmas tree with photos and a letter.',
   },
   zh: {
     langAttr: 'zh-CN',
     title: '悦笺 Yayble｜3D 互动电子贺卡：音乐、照片与手写长信',
     description:
-      '在线定制 3D 互动电子贺卡，圣诞、新年或任何节日都能送：打开烫金贺卡点亮照片树，配治愈旋律与手写长信，30 秒生成收礼短链，免费免注册。',
+      '在线制作元旦烟花贺卡或 3D 圣诞照片树。写下祝福，附上照片与长信，生成专属链接，和朋友一起倒数迎新年。免费免注册。',
     ogTitle: '✨ 悦笺 · 3D 互动电子贺卡',
-    ogDesc: '打开烫金贺卡，点亮挂满拍立得回忆的照片树，配治愈旋律与手写长信，可送圣诞、新年或任何节日。',
+    ogDesc: '寄一场跨年烟花，或点亮一棵 3D 圣诞照片树。用音乐、照片和一封信，送出你的祝福。',
   },
 };
 
 /**
  * 为首页（/ 英文、/zh 中文）构建干净的纯语言 TDK + Canonical + Hreflang + WebApplication JSON-LD
  */
-export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
+export function buildHomeSeoHead(origin, lang, canonicalPath = '/', newYearFaq = null) {
   const meta = HOME_SEO[lang === 'zh' ? 'zh' : 'en'];
   const canonicalUrl = `${origin}${canonicalPath}`;
   const webAppLd = {
@@ -372,7 +382,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
   const faqLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqItems.map(([q, a]) => ({
+    mainEntity: (newYearFaq || faqItems).map(([q, a]) => ({
       '@type': 'Question',
       name: q,
       acceptedAnswer: { '@type': 'Answer', text: a },
@@ -390,7 +400,7 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
     <meta property="og:url" content="${esc(canonicalUrl)}" />
     <meta property="og:title" content="${esc(meta.ogTitle)}" />
     <meta property="og:description" content="${esc(meta.ogDesc)}" />
-    ${socialImageTags(origin, lang === 'zh')}
+    ${socialImageTags(origin, lang === 'zh', !!newYearFaq)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(meta.ogTitle)}" />
     <meta name="twitter:description" content="${esc(meta.ogDesc)}" />
@@ -404,17 +414,21 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/') {
  */
 export function buildRecipientSeoHead(origin, cardId, cardData) {
   const isEn = cardData?.l === 'en';
+  const newYear = cardData?.occasion === 'ny2027';
   const from = cardData?.f || (isEn ? 'Someone Special' : '好友');
   const to = cardData?.t || (isEn ? 'You' : '你');
-  const headline =
-    cardData?.h ||
-    (isEn
-      ? 'Tap to open the gilt 3D greeting card, listen to holiday music & light up the tree.'
-      : '轻点打开烫金贺卡，聆听专属治愈配乐并点亮圣诞树。');
+  // Keep the New Year wish a surprise until the fireworks reveal it.
+  const headline = newYear
+    ? (isEn ? 'A sky full of fireworks to welcome 2027.' : '一起倒数，点亮 2027 年的第一场烟花。')
+    : cardData?.h || (isEn
+        ? 'Tap to open the gilt 3D greeting card, listen to holiday music & light up the tree.'
+        : '轻点打开烫金贺卡，聆听专属治愈配乐并点亮圣诞树。');
 
-  const title = isEn
-    ? `✨ ${from} sent ${to} a 3D Yayble Card`
-    : `✨ ${from} 寄给 ${to} 一封 3D《悦笺》`;
+  const title = newYear
+    ? (isEn ? `${from} sent ${to} a New Year card · Yayble` : `${from} 给 ${to} 的新年烟花贺卡 · 悦笺`)
+    : isEn
+      ? `✨ ${from} sent ${to} a 3D Yayble Card`
+      : `✨ ${from} 寄给 ${to} 一封 3D《悦笺》`;
   const pageUrl = `${origin}/c/${cardId}`;
 
   return `<!-- __CF_SEO_HEAD_START__ -->
@@ -425,7 +439,7 @@ export function buildRecipientSeoHead(origin, cardId, cardData) {
     <meta property="og:url" content="${esc(pageUrl)}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(headline)}" />
-    ${socialImageTags(origin, !isEn)}
+    ${socialImageTags(origin, !isEn, newYear)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(headline)}" />
@@ -878,8 +892,8 @@ const PRICING_COPY = {
     description:
       '悦笺免费制作并发送 3D 互动贺卡；精致版单张解锁 ¥19.9（$2.99）、亲友包 5 张 ¥79（$11.99）、节日包 10 张 ¥119（$17.99），均为一次性付费、不自动续费，额度不过期。',
     badge: '定价 · 一次性付费 · 不自动续费',
-    h1: '定价：免费做贺卡，精致版按张解锁',
-    lead: '免费版就能完成一张完整的 3D 烫金贺卡并生成收礼短链。想要全部 4 套主题、最多 12 张照片和去角标，再按需买一次精致版解锁——一次性付费，不是订阅，不会自动续费。',
+    h1: '免费做贺卡，精致版按张解锁',
+    lead: '元旦烟花和经典圣诞照片树均可免费分享，能写一封信、放 3 张照片。精致版仅限圣诞照片树，可用 4 套主题，放最多 12 张照片，并去除品牌角标。',
     currencyNote: '价格以人民币（CNY）或美元（USD）结算，结算页会按适用规则计算并显示税费。',
     plans: [
       {
@@ -889,7 +903,7 @@ const PRICING_COPY = {
         price: '¥0',
         alt: 'Free · $0',
         cycle: '永久免费 · 无需绑卡',
-        desc: '一张完整的 3D 烫金贺卡，免费做、免费发。',
+        desc: '经典圣诞照片树，免费制作与分享。',
         features: [
           '经典红绿金主题',
           '每张贺卡最多发布 3 张照片',
@@ -898,7 +912,7 @@ const PRICING_COPY = {
           '专属 /c/ 收礼短链与 9:16 扫码海报',
           '收礼页底部显示「用 悦笺 制作」品牌角标',
         ],
-        cta: '免费开始制作',
+        cta: '制作免费圣诞贺卡',
         href: '/zh?mode=gift&openStudio=1&tab=cover',
       },
       {
@@ -1008,7 +1022,7 @@ const PRICING_COPY = {
       'Yayble is free to use. Unlock all 4 themes and up to 12 photos with a one-time Single Card unlock ($2.99), a Friends Pack of 5 unlocks ($11.99) or a Holiday Pack of 10 unlocks ($17.99). No subscription, no auto-renewal, unlocks never expire.',
     badge: 'PRICING · ONE-TIME PAYMENTS · NO AUTO-RENEWAL',
     h1: 'Simple pricing: free to create, pay once to unlock Premium',
-    lead: 'The free plan makes a complete 3D gilt greeting card with a private share link. When you want all 4 themes, up to 12 photos and no brand badge, add a Premium unlock — a one-time payment, never a subscription.',
+    lead: 'New Year fireworks and the classic Christmas tree are free, with a letter and up to 3 photos. Premium upgrades apply to Christmas trees only, adding all 4 themes, up to 12 photos and a badge-free card.',
     currencyNote: 'Prices are charged in US dollars (USD) or Chinese yuan (CNY). Taxes, where applicable, are calculated and shown at checkout.',
     plans: [
       {
@@ -1018,7 +1032,7 @@ const PRICING_COPY = {
         price: '$0',
         alt: '¥0 · free forever',
         cycle: 'Free forever · no card required',
-        desc: 'A complete 3D gilt greeting card, free to make and send.',
+        desc: 'A classic Christmas tree, free to make and send.',
         features: [
           'Classic Red & Gold theme',
           'Up to 3 photos per card',
@@ -1027,7 +1041,7 @@ const PRICING_COPY = {
           'Private /c/ gift link and 9:16 QR poster',
           'Small “Made with Yayble” badge on the recipient page',
         ],
-        cta: 'Start creating free',
+        cta: 'Make a free Christmas card',
         href: '/?mode=gift&openStudio=1&tab=cover',
       },
       {
@@ -1738,8 +1752,9 @@ const INFO_CSS = `
       color: #fff8ea;
       letter-spacing: 0.01em;
     }
+    .hero :is(h1, .lead, .currency-note) { text-wrap: balance; }
     .lead { max-width: 760px; margin: 0 auto 14px; font-size: clamp(15px, 1.5vw, 17px); color: var(--muted); }
-    .currency-note { max-width: 720px; margin: 0 auto; font-size: 12.5px; color: #93a7ac; }
+    .currency-note { max-width: 720px; margin: 14px auto 0; font-size: 12.5px; color: #93a7ac; }
     section { padding: 30px 0; }
     h2 {
       font: 600 clamp(21px, 2.6vw, 29px)/1.3 var(--serif);
@@ -2052,6 +2067,7 @@ export function renderPricingPage(lang, origin) {
       <div class="badge">${esc(c.badge)}</div>
       <h1>${esc(c.h1)}</h1>
       <p class="lead">${esc(c.lead)}</p>
+      <a class="btn btn-secondary" href="${homeHref}#write">${isZh ? '免费制作元旦烟花贺卡' : 'Make a free New Year card'}</a>
       <p class="currency-note">${esc(c.currencyNote)}</p>
     </section>
 

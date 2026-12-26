@@ -1,7 +1,7 @@
 /**
  * 《悦笺 · Yayble》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
  * - 首页（/ 英文、/zh 中文）：按语言输出纯净中/英文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD；
- *   静态壳默认英文，/zh 由服务端 localizeHomeHtml 换回中文正文（不执行 JS 也是纯中文）
+ *   元旦首页按语言直接渲染，圣诞卡静态壳由 localizeHomeHtml 换回中文正文
  * - /en、/en/* 统一 301 到无前缀的英文规范地址（英文首页唯一地址为 /）
  * - 4 个 SEO 专题内页：直接 SSR 吐出完整语义 HTML + FAQPage JSON-LD，点击按钮直达 3D 制卡台
  * - 自动生成 /sitemap.xml 与 /robots.txt（自动匹配你绑定的任何域名）
@@ -20,6 +20,7 @@ import {
   buildRobotsTxt,
 } from './seo-pages.js';
 import { localizeHomeHtml } from './home-i18n.js';
+import { newYearResponse } from './new-year.js';
 
 // 公开信息页（定价 / 服务条款 / 隐私政策）：免登录可访问，Waffo 店铺审核要求
 const INFO_ROUTES = {
@@ -470,6 +471,8 @@ function safeJsonForScript(obj) {
 
 function injectSeoHead(html, seoHeadHtml, htmlLang, preloadScript = '') {
   let out = html.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
+  // The standalone Christmas page also works via file://. Deep links need the root asset URL.
+  out = out.replace('src="./qr.js"', 'src="/qr.js"');
   out = out.replace(/<!-- __CF_SEO_HEAD_START__ -->[\s\S]*?<!-- __CF_SEO_HEAD_END__ -->/, seoHeadHtml);
   if (preloadScript) {
     out = out.replace('<!-- __CF_SSR_PRELOAD__ -->', preloadScript);
@@ -748,12 +751,26 @@ export default {
 
     // ── 2. 首页：/ 为唯一英文首页（服务端直接输出英文正文），/zh 为中文首页（服务端换回中文正文）──
     if (request.method === 'GET' && (pathname === '/' || pathname === '/zh')) {
+      const lang = pathname === '/zh' ? 'zh' : 'en';
+      const params = url.searchParams;
+      const cardId = params.get('id');
+      if (cardId && /^[a-z0-9_-]{4,24}$/i.test(cardId)) {
+        return Response.redirect(`${url.origin}/c/${cardId}`, 302);
+      }
+      // 圣诞专题入口、历史离线链接和支付回跳继续使用原来的制卡器。
+      const winter =
+        params.get('theme') === 'christmas' ||
+        params.get('mode') === 'gift' ||
+        params.get('openStudio') === '1' ||
+        params.get('view') === 'recipient' ||
+        params.has('paid');
+      if (!winter) return newYearResponse(url.origin, lang);
+
       const assetReq = new Request(new URL('/index.html', url.origin), request);
       const assetRes = await env.ASSETS.fetch(assetReq);
       if (!assetRes.ok) return assetRes;
 
       // 语言只由路径决定：/ 恒英文、/zh 恒中文，不再按 ?lang= 在同一地址输出另一种语言
-      const lang = pathname === '/zh' ? 'zh' : 'en';
       const canonicalPath = pathname === '/zh' ? '/zh' : '/';
       const seoHead = buildHomeSeoHead(url.origin, lang, canonicalPath);
       const initRoute = {
@@ -1179,7 +1196,11 @@ export default {
         return jsonResp({ error: 'Invalid JSON' }, 400);
       }
 
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return jsonResp({ error: 'Invalid card' }, 400);
+      }
       const clean = {
+        ...(body.occasion === 'ny2027' ? { occasion: 'ny2027' } : {}),
         l: body.l === 'en' ? 'en' : 'zh',
         t: String(body.t || '').slice(0, 32),
         f: String(body.f || '').slice(0, 32),
@@ -1273,9 +1294,12 @@ export default {
     const shortMatch = pathname.match(/^\/c\/([a-z0-9_-]{4,24})$/i);
     if (shortMatch && request.method === 'GET') {
       const cardId = shortMatch[1];
+      const record = await loadCard(env, cardId, true);
+      if (record?.data?.occasion === 'ny2027') {
+        return newYearResponse(url.origin, record.data.l, record);
+      }
       const assetReq = new Request(new URL('/index.html', url.origin), request);
       const assetRes = await env.ASSETS.fetch(assetReq);
-      const record = await loadCard(env, cardId, true);
       if (!record) return assetRes;
 
       const cardLang = record.data?.l === 'en' ? 'en' : 'zh';

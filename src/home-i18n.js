@@ -1,10 +1,9 @@
 /**
- * 首页静态壳（public/index.html）的服务端语言本地化
+ * 圣诞应用静态壳（public/index.html）的服务端语言本地化
  *
- * 约定：public/index.html 的静态正文默认是【英文】——不执行 JS 抓取源码时，
- * https://yayble.com/ 就是完整英文（H1 / 按钮 / 步骤 / 亮点 / FAQ / 页脚 / 内链文字）。
- * 中文首页（/zh）与中文贺卡收礼页（/c/:id 且卡片语言为 zh）由 Worker 在服务端
- * 按下方词表把英文静态文案换回中文，保证中文页源码同样是纯中文。
+ * 圣诞入口（/?theme=christmas）与旧收礼页使用英文静态壳。
+ * 中文入口（/zh?theme=christmas）与中文圣诞收礼页由 Worker 通过词表替换为中文。
+ * 元旦页由 src/new-year.js 直接输出对应语言。
  *
  * 词表只在 <script>/<style> 之外的区域生效，不会误伤内联 JS/CSS。
  * 每一项为 [en, zh]；匹配按 en 长度倒序执行，避免短词先命中破坏长句。
@@ -13,6 +12,8 @@
 
 export const HOME_MARKUP_I18N = [
   // ── 顶栏与舞台 ──
+  ['class="new-year-link" href="/"', 'class="new-year-link" href="/zh"'],
+  ['<span>New Year</span>', '<span>新年贺卡</span>'],
   ['Gilt greeting card and 3D Christmas tree interactive scene', '烫金贺卡与三维圣诞树互动场景'],
   ['Yayble — Back to home', '悦笺 — 回到首页'],
   ['title="Back to home"', 'title="回到首页"'],
@@ -41,12 +42,12 @@ export const HOME_MARKUP_I18N = [
   ['aria-label="About Yayble"', 'aria-label="悦笺玩法介绍"'],
   ['aria-label="Hero preview"', 'aria-label="首屏体验"'],
   ['aria-label="Tap to open the card preview"', 'aria-label="轻点打开贺卡预览"'],
-  ['❄ Christmas Season · Winter Night Letters', '❄ 圣诞季 · 冬夜来信'],
-  ['Send a 3D Greeting Card', '送一张会发光的 3D 烫金贺卡'],
-  ['Add photos, music and a wish. Share one link and watch a 3D Christmas tree light up. No app or sign-up needed.', '免登录、免下载。写下祝福、传几张合照、选一首圣诞名曲，30 秒生成一条收礼短链；Ta 点开贺卡，金尘升起，挂满拍立得的 3D 圣诞树亮起，还能一键回赠。'],
-  ['✨ Create My Card', '✨ 立即定制我的贺卡'],
-  ['👁️ See Recipient View', '👁️ 体验收礼人视角'],
-  ['No sign-up · Free to create · Tap the card to open', '免登录 · 免费定制 · 轻点贺卡即可打开'],
+  ['Winter Night Letters', '冬夜来信 · 圣诞限定'],
+  ['Light up a Christmas tree', '点亮一棵圣诞树'],
+  ['Hang your photos on a 3D tree. Add a song and a wish, then send them together in one link.', '把合照挂上圣诞树，选首歌，写封信。让对方打开链接，亲手点亮这棵树。'],
+  ['Create a card', '制作我的贺卡'],
+  ['Play preview', '预览动画'],
+  ['Free to start · No sign-up needed', '免费制作 · 无需注册'],
   ['Scroll to see how it works ↓', '下滑看玩法 ↓'],
   ['aria-label="Scroll to see how it works"', 'aria-label="下滑看玩法"'],
   ['>Scroll to see how it works</span>', '>下滑看玩法</span>'],

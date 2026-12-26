@@ -223,10 +223,12 @@ const MIME_MAP = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
 };
@@ -332,7 +334,7 @@ function startServer(port) {
     }
   });
 
-  server.listen(port, () => {
+  server.listen(port, process.env.HOST, () => {
     console.log('\n🎄 《悦笺 · Yayble》本地全栈服务已启动！');
     console.log(`👉 制卡首页（中文）：    http://127.0.0.1:${port}/zh`);
     console.log(`👉 制卡首页（英文）：    http://127.0.0.1:${port}/`);
