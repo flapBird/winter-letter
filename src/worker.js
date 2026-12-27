@@ -21,6 +21,7 @@ import {
 } from './seo-pages.js';
 import { localizeHomeHtml } from './home-i18n.js';
 import { pointsSku, pointUnit, maxUnits, fireworksCost } from './new-year-offer.js';
+import { currentWallet, handleWalletAuth, normalizeEmail, sameSiteJson } from './new-year-auth.js';
 import {
   nySchema, pointBalance, publishNamed, findReceipt, record, activity, attribution, metrics,
 } from './new-year-store.js';
@@ -390,7 +391,6 @@ function mockCheckoutHtml(order) {
 async function ensureSchema(env) {
   if (schemaInitialized || !env.DB) return;
   await env.DB.batch([
-    ...nySchema.map((sql) => env.DB.prepare(sql)),
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS cards (
         id TEXT PRIMARY KEY,
@@ -462,6 +462,7 @@ async function ensureSchema(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_card_unlocks_did ON card_unlocks (device_id)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_orders_did ON orders (device_id, created_at)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at)'),
+    ...nySchema.map((sql) => env.DB.prepare(sql)),
   ]);
   // 兼容已存在的旧库：补列（列已存在时 D1 会抛错，直接忽略）
   for (const sql of [
@@ -897,6 +898,12 @@ export default {
       const days = Number(url.searchParams.get('days'));
       return jsonResp(await metrics(env.DB, [1, 7, 30, 90].includes(days) ? days : 7));
     }
+    const authRoute = pathname.match(/^\/api\/ny\/(request-code|verify|logout)$/);
+    if (authRoute && request.method === 'POST') {
+      if (!env.DB) return jsonResp({ error: 'missing_db' }, 500);
+      await ensureSchema(env);
+      return handleWalletAuth(request, env, authRoute[1], jsonResp);
+    }
     if ((pathname === '/api/ny/wallet' && request.method === 'GET') ||
         (pathname === '/api/ny/event' && request.method === 'POST')) {
       if (!env.DB) return jsonResp({ error: 'missing_db' }, 500);
@@ -904,9 +911,12 @@ export default {
       const did = getDevice(request) || crypto.randomUUID();
       const headers = getDevice(request) ? {} : { 'Set-Cookie': deviceCookie(did, url) };
       if (pathname.endsWith('/wallet')) {
+        const wallet = await currentWallet(env.DB, request);
+        if (!wallet) return jsonResp({ points: null }, 200, headers);
         const key = request.headers.get('X-Publish-Key');
-        const receipt = /^[a-z0-9-]{16,64}$/i.test(key || '') ? await findReceipt(env.DB, did, key) : undefined;
-        return jsonResp({ points: await pointBalance(env.DB, did), receipt }, 200, headers);
+        const receipt = /^[a-z0-9-]{16,64}$/i.test(key || '') ? await findReceipt(env.DB, wallet.id, key) : undefined;
+        const points = await pointBalance(env.DB, wallet.id);
+        return jsonResp({ points, email: wallet.email, walletId: wallet.id, receipt }, 200, headers);
       }
       if (!request.headers.get('content-type')?.startsWith('application/json')) return jsonResp({}, 415);
       const ok = await activity(env.DB, did, await request.json().catch(() => null));
@@ -942,11 +952,19 @@ export default {
       }
       const sku = typeof body?.sku === 'string' && Object.hasOwn(SKUS, body.sku) && SKUS[body.sku];
       if (!sku) return jsonResp({ error: 'unknown_sku' }, 400);
-      const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+      const points = body.sku === pointsSku;
+      let email = String(body.email || '').trim().toLowerCase().slice(0, 120);
+      if (points) {
+        if (!sameSiteJson(request)) return jsonResp({ error: 'same_origin_json_required' }, 403);
+        const wallet = await currentWallet(env.DB, request);
+        if (!wallet) return jsonResp({ error: 'verification_required' }, 401);
+        if (wallet.id !== body.walletId || (body.email !== undefined && normalizeEmail(body.email) !== wallet.email))
+          return jsonResp({ error: 'wallet_changed' }, 403);
+        email = wallet.email;
+      }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonResp({ error: 'invalid_email' }, 400);
       const lang = body.lang === 'en' ? 'en' : 'zh';
       const currency = lang === 'en' ? 'usd' : 'cny';
-      const points = body.sku === pointsSku;
       const quantity = points ? body.quantity : 1;
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxUnits) return jsonResp({ error: 'invalid_quantity' }, 400);
       const amount = sku.price[currency] * quantity;
@@ -960,7 +978,6 @@ export default {
       const provider = payProvider(env);
       if (points && body.expectedAmount !== undefined && body.expectedAmount !== amount)
         return jsonResp({ error: 'price_changed' }, 409);
-      if (points && freshDid) return jsonResp({ error: 'cookies_required' }, 400);
       if (points && provider === 'mock' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
         return jsonResp({ error: 'payments_unavailable' }, 503);
       }
@@ -1020,7 +1037,7 @@ export default {
       return jsonResp({ orderId, checkoutUrl, credits, amount, currency }, 201, headers);
     }
 
-    // 查询订单状态（仅限下单设备）
+    // 元旦积分订单按已验证邮箱查询，圣诞额度沿用原下单设备。
     const orderMatch = pathname.match(/^\/api\/orders\/([a-z0-9_]{6,40})$/i);
     if (orderMatch && request.method === 'GET') {
       if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
@@ -1031,7 +1048,9 @@ export default {
       )
         .bind(orderMatch[1])
         .first();
-      if (!row || !did || row.device_id !== did) return jsonResp({ error: 'order_not_found' }, 404);
+      if (!row || (row.sku === pointsSku
+        ? (await currentWallet(env.DB, request))?.email !== normalizeEmail(row.email)
+        : !did || row.device_id !== did)) return jsonResp({ error: 'order_not_found' }, 404);
       return jsonResp({
         id: row.id,
         sku: row.sku,
@@ -1052,7 +1071,8 @@ export default {
       )
         .bind(orderId)
         .first();
-      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && row.device_id !== getDevice(request))) return new Response('Order not found', { status: 404 });
+      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && (await currentWallet(env.DB, request))?.email !== normalizeEmail(row.email)))
+        return new Response('Order not found', { status: 404 });
       if (row.status === 'paid') {
         return Response.redirect(checkoutReturn(url.origin, row.lang, row.sku, row.id), 303);
       }
@@ -1068,8 +1088,9 @@ export default {
       await ensureSchema(env);
       const params = new URLSearchParams(await request.text());
       const orderId = params.get('order') || '';
-      const row = await env.DB.prepare('SELECT id, provider, lang, sku, device_id FROM orders WHERE id = ?1').bind(orderId).first();
-      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && row.device_id !== getDevice(request))) return new Response('Order not found', { status: 404 });
+      const row = await env.DB.prepare('SELECT id, provider, lang, sku, device_id, email FROM orders WHERE id = ?1').bind(orderId).first();
+      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && (await currentWallet(env.DB, request))?.email !== normalizeEmail(row.email)))
+        return new Response('Order not found', { status: 404 });
       await markOrderPaid(env, orderId, '', 'mock');
       return Response.redirect(
         checkoutReturn(url.origin, row.lang, row.sku, orderId),
@@ -1284,22 +1305,26 @@ export default {
         if (!/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(clean.t) || clean.t.length > 24 ||
             clean.th || clean.ph.length > FREE_PHOTO_LIMIT)
           return jsonResp({ error: 'invalid_name_card' }, 400);
-        const did = getDevice(request);
-        if (!did) return jsonResp({ error: 'points_required' }, 402);
+        if (!sameSiteJson(request)) return jsonResp({ error: 'same_origin_json_required' }, 403);
+        const wallet = await currentWallet(env.DB, request);
+        if (!wallet) return jsonResp({ error: 'verification_required' }, 401);
+        if (wallet.id !== body.walletId) return jsonResp({ error: 'wallet_changed' }, 403);
+        const did = getDevice(request) || crypto.randomUUID();
         if (typeof body.requestId !== 'string' || !/^[a-z0-9-]{16,64}$/i.test(body.requestId))
           return jsonResp({ error: 'request_key_required' }, 400);
         clean.nameFireworks = true;
         // An older tab can recover a receipt, but must not spend at a different price.
         const priceChanged = body.expectedPoints !== undefined && body.expectedPoints !== fireworksCost;
         const id = priceChanged
-          ? await findReceipt(env.DB, did, body.requestId)
-          : await publishNamed(env.DB, did, body.requestId, randomId(10), clean, Date.now());
+          ? await findReceipt(env.DB, wallet.id, body.requestId)
+          : await publishNamed(env.DB, wallet, did, body.requestId, randomId(10), clean, Date.now());
         if (!id && priceChanged) return jsonResp({ error: 'points_cost_changed' }, 409);
         if (!id) return jsonResp({ error: 'points_required' }, 402);
         const [source, parent] = await attribution(env.DB, did, body.ref);
         await record(env.DB, 'create', id, did, source, parent);
         await record(env.DB, 'named', id, did, source, parent);
-        return jsonResp({ id, shareUrl: url.origin + '/c/' + id, premium: true, points: await pointBalance(env.DB, did) }, 201);
+        const headers = getDevice(request) ? {} : { 'Set-Cookie': deviceCookie(did, url) };
+        return jsonResp({ id, shareUrl: url.origin + '/c/' + id, premium: true, points: await pointBalance(env.DB, wallet.id) }, 201, headers);
       }
 
       // 精致版素材判定（服务端强制校验，不信任前端）：非经典主题 或 照片超过 3 张

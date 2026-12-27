@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webcrypto } from 'node:crypto';
 import worker from '../src/worker.js';
+import { devPoints } from './dev-points.mjs';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -36,15 +37,10 @@ store.cardUnlocks ||= [];
 store.mediaMeta ||= {};
 store.feedback ||= [];
 store.nyEvents ||= [];
-store.nySpends ||= [];
-
-function points(did) {
-  const paid = Object.values(store.orders)
-    .filter(o => o.device_id === did && o.sku === 'ny_points' && o.status === 'paid')
-    .reduce((sum, o) => sum + o.credits, 0);
-  return paid - store.nySpends.filter(s => s.device_id === did).reduce((sum, s) => sum + s.points, 0);
-}
+let batching = false;
+const walletDB = devPoints(store, persistStore);
 function persistStore() {
+  if (batching) return;
   fs.writeFileSync(DB_JSON, JSON.stringify(store, null, 2), 'utf8');
 }
 
@@ -58,17 +54,13 @@ const localDB = {
         this._args = args;
         return this;
       },
-      async run() {
+      async run() { return this.execute(); },
+      execute() {
         const a = this._args;
         const ok = (changes = 0) => ({ success: true, meta: { changes } });
         if (/^CREATE /i.test(norm) || /^ALTER /i.test(norm)) return ok();
-        if (norm.startsWith('INSERT INTO ny_spends')) {
-          const [device_id, request_id, card_id, cost, created_at] = a;
-          if (points(device_id) < cost || store.nySpends.some(s => s.device_id === device_id && s.request_id === request_id)) return ok();
-          store.nySpends.push({ device_id, request_id, card_id, points: cost, created_at });
-          persistStore();
-          return ok(1);
-        }
+        const changes = walletDB.run(norm, a);
+        if (changes !== undefined) return ok(changes);
         if (norm.startsWith('INSERT OR IGNORE INTO ny_events')) {
           const [kind, item_id, device_id, source, parent_id, created_at] = a;
           if (store.nyEvents.some(e => e.kind === kind && e.item_id === item_id && e.device_id === device_id && e.source === source)) return ok();
@@ -85,8 +77,8 @@ const localDB = {
           return ok(1);
         } else if (/^INSERT INTO cards/i.test(norm)) {
           const [id, mode, lang, sender, recipient, payload_json, premium, owner_did, created_at] = a;
-          if (norm.includes('FROM ny_spends') &&
-              !store.nySpends.some(s => s.device_id === owner_did && s.card_id === id && s.request_id === a[9])) return ok();
+          if (norm.includes('FROM ny_wallet_spends') &&
+              !store.nyWalletSpends.some(s => s.wallet_id === a[10] && s.card_id === id && s.request_id === a[9])) return ok();
           store.cards[id] = {
             id, mode, lang, sender, recipient, payload_json, views: 0,
             premium: premium ? 1 : 0, owner_did: owner_did || '', created_at,
@@ -175,9 +167,8 @@ const localDB = {
       },
       async first() {
         const a = this._args;
-        if (norm.endsWith('AS points')) return { points: points(a[0]) };
-        if (norm.startsWith('SELECT card_id FROM ny_spends'))
-          return store.nySpends.find(s => s.device_id === a[0] && s.request_id === a[1]);
+        const walletRow = walletDB.first(norm, a);
+        if (walletRow !== undefined) return walletRow;
         if (norm.startsWith('SELECT 1 AS ok FROM ny_events'))
           return store.nyEvents.find(e => e.kind === 'open' && e.item_id === a[0] && e.device_id === a[1]);
         if (norm.includes('AS newcomers')) {
@@ -265,9 +256,21 @@ const localDB = {
     };
   },
   async batch(stmts) {
-    const out = [];
-    for (const s of stmts) out.push(await s.run());
-    return out;
+    // Run checks and writes without yielding between statements, matching D1 batch().
+    if (stmts.every(s => s._args.length === 0)) return stmts.map(s => s.execute());
+    const snapshot = structuredClone(store);
+    batching = true;
+    try {
+      const result = stmts.map(s => s.execute());
+      batching = false;
+      persistStore();
+      return result;
+    } catch (error) {
+      Object.assign(store, snapshot);
+      throw error;
+    } finally {
+      batching = false;
+    }
   },
 };
 
@@ -304,7 +307,18 @@ const localAssets = {
   },
 };
 
-const env = { DB: localDB, ASSETS: localAssets };
+const env = {
+  DB: localDB,
+  ASSETS: localAssets,
+  // Terminal-only simulation. The deployed Worker has no local mail fallback.
+  NY_EMAIL_FROM: 'verify@notify.example.org',
+  NY_EMAIL: {
+    async send(message) {
+      const code = message.text.match(/\b\d{6}\b/)[0];
+      console.log('[悦笺 · 本地模拟邮件] %s  验证码 %s', message.to, code);
+    },
+  },
+};
 // 本地联调时透传可选的支付环境变量（如 Waffo Pancake 测试模式密钥）
 for (const k of [
   'PAY_PROVIDER',

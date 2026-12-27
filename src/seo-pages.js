@@ -895,7 +895,7 @@ const PRICING_COPY = {
       '悦笺免费制作并发送 3D 互动贺卡；精致版单张解锁 ¥19.9（$2.99）、亲友包 5 张 ¥79（$11.99）、节日包 10 张 ¥119（$17.99），均为一次性付费、不自动续费，额度不过期。',
     badge: '定价 · 一次性付费 · 不自动续费',
     h1: '免费做贺卡，精致版按张解锁',
-    lead: '元旦烟花和经典圣诞照片树均可免费分享，能写一封信、放 3 张照片。' + pointTerms.zh + '积分绑定当前浏览器，与圣诞额度分开，不自动续费。精致版仅限圣诞照片树，可用 4 套主题，放最多 12 张照片，并去除品牌角标。',
+    lead: '元旦烟花和经典圣诞照片树均可免费分享，能写一封信、放 3 张照片。' + pointTerms.zh + '元旦积分绑定验证过的邮箱，可跨设备使用，与圣诞额度分开，不自动续费。精致版仅限圣诞照片树，可用 4 套主题，放最多 12 张照片，并去除品牌角标。',
     currencyNote: '价格以人民币（CNY）或美元（USD）结算，结算页会按适用规则计算并显示税费。',
     plans: [
       {
@@ -995,7 +995,7 @@ const PRICING_COPY = {
       },
       {
         h: '收据与找回',
-        p: '下单时填写收据邮箱，Waffo 会把收据发到该邮箱；同一邮箱也可用于联系 support@yayble.com 协助找回额度。',
+        p: '元旦积分存入充值前验证的邮箱。圣诞贺卡下单时填写收据邮箱，如需协助找回圣诞额度，请联系 support@yayble.com。',
       },
       {
         h: '退款政策',
@@ -1008,7 +1008,7 @@ const PRICING_COPY = {
       ['1 次「额度」能解锁什么？', '1 次额度解锁 1 张精致版贺卡，在你点击「生成收礼链接」封存时扣 1 次。同一张卡改文案、换配乐重新发布，只要主题与照片没变，不重复扣额度。'],
       ['是订阅吗？会自动续费吗？', '不是订阅。单张解锁、亲友包和节日包都是一次性付费，不会自动续费，也不会产生任何周期性扣款。'],
       ['买多了用不完会过期吗？', '不会。额度不过期，可以留到情人节、母亲节、生日等下一次节日继续使用。'],
-      ['需要注册登录吗？换手机了怎么办？', '全程免登录。额度记在当前浏览器的匿名钱包里（第一方 Cookie 识别）；下单时填写的收据邮箱会收到收据，联系 support@yayble.com 可协助找回额度。'],
+      ['需要注册登录吗？换手机了怎么办？', '免费功能无需登录。换设备或清除 Cookie 后，在元旦首页点「积分」，用原充值邮箱接收验证码，即可找回余额。圣诞额度仍由浏览器识别，可凭收据邮箱联系客服。'],
       ['可以退款吗？', '未使用的额度自购买起 7 天内可申请全额退款；已消耗的额度或已生成的精致版贺卡不支持退款；重复扣款或计费错误会全额退回。请用收据邮箱发邮件至 support@yayble.com，附上订单号。'],
       ['支持哪些支付方式？', '美元（USD）订单支持银行卡、Apple Pay、Google Pay（也可使用微信支付 / 支付宝）；人民币（CNY）订单仅支持微信支付与支付宝。支付均由 Waffo Pancake 处理。'],
       ['价格包含税费吗？', '页面价格为未税价；结算页会根据适用规则计算并显示税费，最终支付金额以收银台显示为准。'],
@@ -1024,7 +1024,7 @@ const PRICING_COPY = {
       'Yayble is free to use. Unlock all 4 themes and up to 12 photos with a one-time Single Card unlock ($2.99), a Friends Pack of 5 unlocks ($11.99) or a Holiday Pack of 10 unlocks ($17.99). No subscription, no auto-renewal, unlocks never expire.',
     badge: 'PRICING · ONE-TIME PAYMENTS · NO AUTO-RENEWAL',
     h1: 'Simple pricing: free to create, pay once to unlock Premium',
-    lead: 'New Year fireworks and the classic Christmas tree are free, with a letter and up to 3 photos. ' + pointTerms.en + ' Points are tied to your browser, separate from Christmas unlocks, with no subscription. Premium upgrades apply to Christmas trees only, adding all 4 themes, up to 12 photos and a badge-free card.',
+    lead: 'New Year fireworks and the classic Christmas tree are free, with a letter and up to 3 photos. ' + pointTerms.en + ' Your verified email gives you access to New Year points on any device. They are separate from Christmas unlocks. No subscription. Premium upgrades apply to Christmas trees only, adding all 4 themes, up to 12 photos and a badge-free card.',
     currencyNote: 'Prices are charged in US dollars (USD) or Chinese yuan (CNY). Taxes, where applicable, are calculated and shown at checkout.',
     plans: [
       {
@@ -1124,7 +1124,7 @@ const PRICING_COPY = {
       },
       {
         h: 'Receipts & restore',
-        p: 'Enter a receipt email at checkout and Waffo will email your receipt. The same email helps us restore your unlocks when you contact support@yayble.com.',
+        p: 'New Year points go to the email verified before checkout. For help recovering Christmas unlocks, contact support@yayble.com from the email on your receipt.',
       },
       {
         h: 'Refund policy',
@@ -1137,7 +1137,7 @@ const PRICING_COPY = {
       ['What does one “unlock” cover?', 'One unlock covers one Premium card — it is used when you publish the card and generate its gift link. Re-editing the text or music of the same card and publishing again does not use another unlock while its theme and photos stay the same.'],
       ['Is this a subscription? Will I be charged again?', 'No. The Single Card unlock, Friends Pack and Holiday Pack are all one-time payments. There is no subscription, no auto-renewal and no recurring charge.'],
       ['Do unlocks expire if I do not use them all?', 'No. Unlocks never expire, so you can save them for Valentine’s Day, Mother’s Day, birthdays or next holiday season.'],
-      ['Do I need an account? What if I switch phones?', 'No sign-up is needed. Unlocks live in an anonymous wallet tied to your current browser via a first-party cookie. The receipt email you enter at checkout receives your receipt and can be used to ask support@yayble.com for help restoring unlocks.'],
+      ['Do I need an account? What if I switch phones?', 'Free features need no sign-in. After switching devices or clearing cookies, open Points on the New Year page and verify your original top-up email to recover your balance. Christmas unlocks stay with the browser. Contact support from your receipt email for help.'],
       ['Can I get a refund?', 'Unused unlocks can be fully refunded within 7 days of purchase. Unlocks already consumed or Premium gift links already generated are non-refundable. Duplicate or incorrect charges are refunded in full. Email support@yayble.com from your receipt email with your order number.'],
       ['Which payment methods are supported?', 'USD orders accept cards, Apple Pay and Google Pay (WeChat Pay / Alipay are also available where offered). CNY orders are paid with WeChat Pay or Alipay only. All payments are handled by Waffo Pancake.'],
       ['Are prices tax-inclusive?', 'Listed prices are exclusive of tax. Any applicable tax is calculated and shown on the checkout page, and the amount shown at checkout is the final amount charged.'],
@@ -1157,7 +1157,7 @@ const LEGAL_COPY = {
         '悦笺 Yayble 服务条款：服务说明、免费版与精致版额度、价格与计费（一次性付费、不自动续费）、支付、退款政策、用户内容与行为规范、免责声明与责任限制。',
       badge: '法律条款 · TERMS OF SERVICE',
       h1: '服务条款',
-      updated: '最后更新：2026 年 12 月 18 日',
+      updated: '最后更新：2026 年 12 月 27 日',
       intro:
         '欢迎使用悦笺（Yayble，以下简称“我们”或“本服务”）。本服务通过 https://yayble.com 提供在线 3D 互动电子贺卡的制作与分享。使用本服务或购买精致版额度，即表示你已阅读、理解并同意受本条款及《隐私政策》约束；如不同意，请停止使用本服务。',
       sections: [
@@ -1169,10 +1169,10 @@ const LEGAL_COPY = {
           ],
         },
         {
-          h: '2. 使用资格与匿名钱包',
+          h: '2. 使用资格、积分与额度',
           blocks: [
-            { p: '使用免费功能无需注册账号。为记录你的免费使用情况与已购买的解锁次数，我们通过第一方 Cookie（wl_did，随机匿名标识，HttpOnly，有效期 1 年）在你的浏览器中识别一个匿名钱包，并在服务端保存对应的额度与订单记录。' },
-            { p: '由于没有设置密码，已购买的额度与你当前使用的浏览器和设备绑定。下单时填写的收据邮箱用于接收收据，并可在你联系 support@yayble.com 时协助找回额度。请妥善保管你的设备与邮箱。' },
+            { p: '免费制作和预览无需登录。充值或使用元旦积分时，请通过邮箱验证码登录。我们按验证过的邮箱汇总已支付的元旦充值订单与积分消费，换设备后验证同一邮箱即可继续使用余额。请勿与他人分享验证码。' },
+            { p: '圣诞精致版额度仍与购买时的浏览器绑定。下单时填写的收据邮箱用于接收收据，并可在你联系 support@yayble.com 时协助找回额度。请妥善保管你的设备与邮箱。' },
             { ul: ['你应遵守适用于你的法律法规使用本服务；', '如你未满 18 周岁，请在监护人同意与指导下使用付费功能。'] },
           ],
         },
@@ -1291,7 +1291,7 @@ const LEGAL_COPY = {
         'Yayble Terms of Service: the service, free plan and Premium unlocks, pricing and billing (one-time payments, no auto-renewal), payment, refund policy, your content, acceptable use, disclaimers and liability.',
       badge: 'LEGAL · TERMS OF SERVICE',
       h1: 'Terms of Service',
-      updated: 'Last updated: December 18, 2026',
+      updated: 'Last updated: December 27, 2026',
       intro:
         'Welcome to Yayble (“Yayble”, “we”, “us” or “our”). Yayble provides an online service for creating and sharing interactive 3D greeting cards at https://yayble.com (the “Service”). By using the Service or purchasing Premium unlocks, you confirm that you have read, understood and agree to be bound by these Terms and our Privacy Policy. If you do not agree, please do not use the Service.',
       sections: [
@@ -1303,10 +1303,10 @@ const LEGAL_COPY = {
           ],
         },
         {
-          h: '2. Eligibility & anonymous wallet',
+          h: '2. Eligibility, points and unlocks',
           blocks: [
-            { p: 'You can use the free features without registering an account. To keep track of your free usage and purchased unlocks, we identify an anonymous wallet through a first-party cookie (wl_did, a random identifier, HttpOnly, valid for 1 year) and store the related unlock and order records on our servers.' },
-            { p: 'Because there is no password, access to purchased unlocks depends on the browser and device that hold the wallet cookie. The receipt email you enter at checkout is used to send your receipt and to help restore unlocks when you contact support@yayble.com. Keep your device and email account secure.' },
+            { p: 'Free cards and previews need no sign-in. To top up or spend New Year points, verify your email with a one-time code. We use the verified address to match your paid orders and spending. Verify the same address on a new device to use your balance. Keep verification codes private.' },
+            { p: 'Christmas Premium unlocks remain linked to the browser used at checkout. The receipt email you enter at checkout is used to send your receipt and to help restore unlocks when you contact support@yayble.com. Keep your device and email account secure.' },
             { ul: ['You must use the Service in compliance with the laws that apply to you.', 'If you are under 18, please use paid features only with the consent and supervision of a parent or guardian.'] },
           ],
         },
@@ -1438,6 +1438,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 '贺卡内容：收件人与发件人昵称、主祝福语、长信、选择的主题与配乐，以及你上传的照片。照片会在你的浏览器中压缩为 WebP 后再上传。',
+                '我们使用邮箱发送元旦积分验证码，并将验证过的邮箱与充值、扣分记录关联。为限制重复发信，系统记录邮箱和 IP 地址的摘要、请求时间及尝试次数。',
                 '订单信息：收据邮箱、商品（SKU）、金额、币种、订单状态与时间。支付由 Waffo Pancake 处理，我们不会接收或存储完整卡号或支付凭证。',
                 '客服沟通：你在申请帮助、退款或删除数据时发送给我们的邮件及其中信息。',
                 '留言板信息：你在首页留言板填写的昵称与留言内容。两者都会公开展示；如需私下联系我们，请发送邮件至 support@yayble.com。',
@@ -1446,7 +1447,7 @@ const LEGAL_COPY = {
             { p: '自动收集的信息：' },
             {
               ul: [
-                '匿名设备标识：名为 wl_did 的第一方 Cookie（随机 UUID，HttpOnly，SameSite=Lax，有效期 1 年），用于把额度余额与你的浏览器关联。我们不使用账号或密码。',
+                '第一方 Cookie wl_did 是随机的设备标识，有效期 1 年，用于识别圣诞额度和统计贺卡使用情况。',
                 '浏览器会在本机保存最近制作的贺卡记录和未发布的草稿。预览元旦贺卡时，姓名、祝福、长信和照片都留在本机。',
                 '我们按浏览器标识统计元旦贺卡预览、制卡、分享、拆封、转送、回赠与充值。记录包括操作时间、效果或来源渠道、相关贺卡或订单编号。统计日志不包含姓名、信件、照片或邮箱。',
                 '技术数据：IP 地址、浏览器类型、时间戳、请求地址等常规服务器日志，由托管服务商为安全、防滥用与稳定性目的处理。',
@@ -1466,9 +1467,9 @@ const LEGAL_COPY = {
             { p: '我们仅使用运行本服务所必需的 Cookie 与本地存储：' },
             {
               ul: [
-                'wl_did（严格必要，1 年）：识别你的匿名钱包，使购买与额度功能正常工作。禁用后购买与额度余额将无法使用。',
+                '元旦积分使用两个 HttpOnly Cookie。ny_challenge 用于核对验证码，10 分钟有效。ny_session 保存当前设备的登录状态，30 天有效。线上名称带有 __Host- 前缀。退出或清除 Cookie 后，可重新验证原邮箱找回余额。',
                 '以 winter-letter- 开头的 localStorage 键（功能性）：在你的设备上记住最近制作的贺卡与草稿，可随时在浏览器设置中清除。',
-                '元旦积分充值时，IndexedDB 会在本机暂存草稿及所附照片，正常返回并恢复草稿后删除。sessionStorage 用于在同一标签页恢复充值进度、找回已生成的链接、带入回赠或转送的署名。清除 Cookie 会失去对原积分余额的访问。',
+                '从编辑器验证邮箱或充值元旦积分时，IndexedDB 会在本机暂存草稿及所附照片。验证完成、关闭验证窗口或正常从收银台返回并恢复草稿后删除对应的副本。sessionStorage 用于在同一标签页恢复充值进度、找回已生成的链接、带入回赠或转送的署名。验证码发送后，同一标签页也会暂存待验证的邮箱和发送时间，便于从邮件应用切换回来。',
               ],
             },
             { p: '我们使用 Google Analytics 4（衡量 ID：G-2M11Z5YRWH）与 pvuv.ai 进行访问统计，以了解页面访问量、来源渠道、设备与浏览器类型及大致地区等汇总信息。这些工具可能设置或读取统计用 Cookie，并接收你的 IP 地址等技术数据；我们不会将其用于广告投放，也不会出售这些数据。你可以通过浏览器设置屏蔽 Cookie，或安装 Google Analytics 选择退出浏览器插件来拒绝统计。' },
@@ -1481,7 +1482,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 'Waffo Pancake（Merchant of Record 与支付处理方）：接收你的收据邮箱与订单信息，用于处理支付、发送收据、处理税费与退款，以及遵守支付网络规则。',
-                'Cloudflare（托管、内容分发与数据库）：代表我们处理贺卡内容、照片与技术日志，以运行本服务。',
+                'Cloudflare 提供托管、数据库和邮件发送服务，处理贺卡内容、照片、技术日志和发往你邮箱的验证码。',
                 'Google（Google Analytics 4）：接收页面访问、来源渠道、设备与浏览器类型、大致地区等技术数据，用于生成访问统计报告。',
                 'pvuv.ai（访问统计）：接收页面浏览与来源渠道等技术数据，用于统计访问量。',
                 'jsDelivr（开源 CDN）：当 3D 渲染库从 CDN 加载时，你的浏览器会连接 jsDelivr，其可能收到 IP 地址、浏览器类型等技术请求数据。',
@@ -1552,6 +1553,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 'Card content: recipient and sender names, headline, letter, chosen theme and music, and photos you upload. Photos are compressed in your browser to WebP before upload.',
+                'We use your email to deliver one-time codes and link your verified address to New Year top-ups and spending. To limit repeated requests we record hashes of email and IP addresses, request times and attempt counts.',
                 'Order information: receipt email, product (SKU), amount, currency, order status and timestamps. Payments are processed by Waffo Pancake; we never receive or store full card numbers or payment credentials.',
                 'Support communications: emails and information you send us when requesting help, a refund or a data deletion.',
                 'Feedback board: the nickname and message you submit in the homepage feedback box. Both are shown publicly; to contact us privately, email support@yayble.com.',
@@ -1560,7 +1562,7 @@ const LEGAL_COPY = {
             { p: 'Information collected automatically:' },
             {
               ul: [
-                'Anonymous device identifier: a first-party cookie named wl_did (random UUID, HttpOnly, SameSite=Lax, valid for 1 year) that keeps your unlock balance attached to your browser. We do not use accounts or passwords.',
+                'The wl_did first-party cookie holds a random browser identifier for one year. It connects Christmas unlocks to this browser and helps count card activity.',
                 'Your browser saves recent card details and unpublished drafts locally. Names, wishes, letters and photos stay on your device while you preview a New Year card.',
                 'We count New Year previews, cards created, shares, opens, forwards, replies and top-ups by browser identifier. We record the time, effect or channel and related card or order IDs. The activity log excludes names, letters, photos and email addresses.',
                 'Technical data: standard server logs such as IP address, browser type, timestamps and requested URLs, processed by our hosting provider for security, abuse prevention and reliability.',
@@ -1580,9 +1582,9 @@ const LEGAL_COPY = {
             { p: 'We use only the cookies and storage needed to run the Service:' },
             {
               ul: [
-                'wl_did (strictly necessary, 1 year): identifies your anonymous wallet so purchases and unlocks work. Disabling it will prevent purchases and unlock balances from working.',
+                'New Year points use two HttpOnly cookies. The ny_challenge cookie links a code to the requesting browser for 10 minutes. The ny_session cookie keeps you signed in for 30 days. On HTTPS their names start with __Host-. After signing out or clearing cookies, verify the same address to recover your balance.',
                 'localStorage keys starting with winter-letter- (functional): remember your recent cards and drafts on your device; you can clear them in your browser settings at any time.',
-                'During a New Year top-up, IndexedDB stores your draft and photos locally. We delete that copy after restoring the draft on a normal return from checkout. We use sessionStorage to resume checkout, recover a published link and fill in names when you reply or forward in the same tab. Clearing cookies removes access to your points balance.',
+                'When you verify your email from the editor or top up, IndexedDB temporarily stores your draft and photos on this device. We remove the relevant copy when verification completes, you close the verification dialog, or we restore your draft on a normal return from checkout. We use sessionStorage to resume checkout, recover a published link and fill in names when you reply or forward in the same tab. While verification is pending, this tab also remembers the email and request time so you can switch to your mail app and back.',
               ],
             },
             { p: 'We use Google Analytics 4 (measurement ID: G-2M11Z5YRWH) and pvuv.ai for visit analytics, so we can understand aggregate page views, referral sources, device and browser types and approximate region. These tools may set or read analytics cookies and receive technical data such as your IP address; we do not use them for advertising and do not sell this data. You can refuse analytics by blocking cookies in your browser or installing the Google Analytics opt-out browser add-on.' },
@@ -1595,7 +1597,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 'Waffo Pancake (Merchant of Record and payment processor): receives your receipt email and order details to process payments, send receipts, handle tax and refunds, and comply with payment network rules.',
-                'Cloudflare (hosting, content delivery and database): processes card content, photos and technical logs on our behalf to run the Service.',
+                'Cloudflare hosts the site and database and delivers verification emails. It processes card content, photos, technical logs, email addresses and verification messages on our behalf.',
                 'Google (Google Analytics 4): receives technical data such as page views, referral source, device and browser type and approximate region to produce visit analytics reports.',
                 'pvuv.ai (visit analytics): receives technical data such as page views and referral source to measure traffic.',
                 'jsDelivr (open-source CDN): when the 3D library is loaded from the CDN, your browser connects to jsDelivr, which may receive technical request data such as your IP address and browser type.',

@@ -1,5 +1,5 @@
-// One points wallet per anonymous browser. An order contributes to the
-// balance only when the payment provider has confirmed it.
+// Only confirmed purchases count. Old device debits are attributed once
+// when creating a wallet. All subsequent spending belongs to that wallet.
 import { pointsSku, fireworksCost } from './new-year-offer.js';
 
 export const nySchema = [
@@ -21,47 +21,83 @@ export const nySchema = [
     PRIMARY KEY(kind, item_id, device_id, source)
   )`,
   'CREATE INDEX IF NOT EXISTS idx_ny_events_time ON ny_events(created_at)',
+  `CREATE TABLE IF NOT EXISTS ny_wallets (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    legacy_debit INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS ny_wallet_spends (
+    wallet_id TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    card_id TEXT NOT NULL UNIQUE,
+    points INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY(wallet_id, request_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS ny_sessions (
+    token_hash TEXT PRIMARY KEY,
+    wallet_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS ny_codes (
+    id TEXT PRIMARY KEY,
+    address_hash TEXT NOT NULL,
+    ip_hash TEXT NOT NULL,
+    verifier TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    used INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_ny_order_email ON orders(lower(trim(email)), sku, status)`,
+  `CREATE INDEX IF NOT EXISTS idx_ny_sessions_expiry ON ny_sessions(expires_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_ny_codes_addr ON ny_codes(address_hash, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_ny_codes_ip ON ny_codes(ip_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_ny_codes_time ON ny_codes(created_at)`,
 ];
 
-const balanceSQL = `(SELECT COALESCE(SUM(credits), 0) FROM orders WHERE device_id = ?1 AND sku = '${pointsSku}' AND status = 'paid')
-  - (SELECT COALESCE(SUM(points), 0) FROM ny_spends WHERE device_id = ?1)`;
+const balanceSQL = `(SELECT COALESCE(SUM(credits), 0) FROM orders
+    WHERE lower(trim(email)) = (SELECT email FROM ny_wallets WHERE id = ?1) AND sku = '${pointsSku}' AND status = 'paid')
+  - (SELECT legacy_debit FROM ny_wallets WHERE id = ?1)
+  - (SELECT COALESCE(SUM(points), 0) FROM ny_wallet_spends WHERE wallet_id = ?1)`;
 
-export async function pointBalance(db, did) {
+export async function pointBalance(db, walletId) {
   const row = await db
     .prepare('SELECT ' + balanceSQL + ' AS points')
-    .bind(did)
+    .bind(walletId)
     .first();
   return row.points;
 }
 
-export async function findReceipt(db, did, key) {
+export async function findReceipt(db, walletId, key) {
   const spent = await db
-    .prepare('SELECT card_id FROM ny_spends WHERE device_id = ?1 AND request_id = ?2')
-    .bind(did, key)
+    .prepare('SELECT card_id FROM ny_wallet_spends WHERE wallet_id = ?1 AND request_id = ?2')
+    .bind(walletId, key)
     .first();
   return spent?.card_id;
 }
 
 // The conditional debit and publication commit together in D1. A lost HTTP
 // response can be retried with the same key, even after the balance hits zero.
-export async function publishNamed(db, did, key, id, card, now) {
+export async function publishNamed(db, wallet, did, key, id, card, now) {
   await db.batch([
     db
       .prepare(
-        `INSERT INTO ny_spends (device_id, request_id, card_id, points, created_at)
+        `INSERT INTO ny_wallet_spends (wallet_id, request_id, card_id, points, created_at)
       SELECT ?1, ?2, ?3, ?4, ?5 WHERE ${balanceSQL} >= ?4
-      ON CONFLICT(device_id, request_id) DO NOTHING`,
+        AND EXISTS (SELECT 1 FROM ny_sessions WHERE token_hash = ?6 AND wallet_id = ?1 AND expires_at > ?5)
+      ON CONFLICT(wallet_id, request_id) DO NOTHING`,
       )
-      .bind(did, key, id, fireworksCost, now),
+      .bind(wallet.id, key, id, fireworksCost, now, wallet.hash),
     db
       .prepare(
         `INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, premium, owner_did, created_at)
       SELECT ?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8, ?9
-      WHERE EXISTS (SELECT 1 FROM ny_spends WHERE device_id = ?8 AND card_id = ?1 AND request_id = ?10)`,
+      WHERE EXISTS (SELECT 1 FROM ny_wallet_spends WHERE wallet_id = ?11 AND card_id = ?1 AND request_id = ?10)`,
       )
-      .bind(id, 'gift', card.l, card.f, card.t, JSON.stringify(card), 1, did, now, key),
+      .bind(id, 'gift', card.l, card.f, card.t, JSON.stringify(card), 1, did, now, key, wallet.id),
   ]);
-  return findReceipt(db, did, key);
+  return findReceipt(db, wallet.id, key);
 }
 
 // No names, message text, emails, raw URLs or photos in the activity log.

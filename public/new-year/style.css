@@ -1730,6 +1730,82 @@ noscript {
 #wallet svg {
   width: 14px;
 }
+#checkout {
+  width: min(92%, 460px);
+}
+#checkout .fine,
+#emailStep p,
+#codeStep p,
+#walletLoading p {
+  color: var(--body);
+}
+#checkout .fine {
+  font-size: 13px;
+}
+#access .error:empty,
+#purchase .error:empty {
+  display: none;
+}
+#accessPrice {
+  margin-bottom: 0;
+}
+#walletCode {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-align: center;
+}
+#sentTo {
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+.wallet-user,
+.code-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--body);
+  font-size: 14px;
+  margin: -10px 0 12px;
+}
+.wallet-user {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.wallet-user svg {
+  width: 17px;
+  height: 17px;
+}
+#offerNote[title]:not([title='']) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#activeEmail {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  line-height: 1.45;
+}
+#signOut,
+#resend {
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--gold);
+  flex: none;
+}
+#resend:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+#walletLoading button {
+  min-height: 44px;
+  font-size: 14px;
+}
 .points-line {
   display: flex;
   align-items: baseline;
@@ -1741,6 +1817,8 @@ noscript {
 }
 #currentBalance {
   color: var(--gold);
+  font-size: 18px;
+  font-family: var(--serif);
 }
 .topup {
   margin: 20px auto;

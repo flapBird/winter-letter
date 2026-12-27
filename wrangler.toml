@@ -4,6 +4,11 @@ main = "src/worker.js"
 keep_vars = true
 compatibility_date = "2025-12-01"
 
+# 元旦积分验证码。线上需启用 Cloudflare Email Sending，并将已验证发信地址配置为 NY_EMAIL_FROM。
+# 本地 wrangler dev 仅模拟投递，无需设置 remote。
+[[send_email]]
+name = "NY_EMAIL"
+
 # 单一 Cloudflare Worker 直接托管前端静态页面（无需再额外部署 Cloudflare Pages）
 [assets]
 directory = "./public"

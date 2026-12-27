@@ -22,7 +22,7 @@
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
 | `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥19.9·$2.99 / 亲友包 5 张 ¥79·$11.99 / 节日包 ¥119·$17.99（一次性付费、不自动续费、额度不过期），含 Service/OfferCatalog（按页面主币种） + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
-| `/privacy`、`/zh/privacy` | 英/中 | 隐私政策：收集范围、Cookie（`wl_did`）、第三方共享（Waffo / Cloudflare / jsDelivr）、保留期限与数据权利 |
+| `/privacy`、`/zh/privacy` | 英/中 | 隐私政策，含邮箱验证、积分会话、设备标识、服务商、保留期限与数据权利 |
 | `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |
 | `/sitemap.xml` & `/robots.txt` | 自动 | 自动按当前域名动态输出全站 Sitemap（含 `xhtml:link hreflang`）并禁止收录 `/c/` 私人收礼页 |
 | `/c/:id` | 动态 | 按卡片数据选择收礼页。元旦链接预览显示通用封面，正文留在卡内。有效短链包含 `noindex, nofollow`，任何拿到链接的人均可查看 |
@@ -39,7 +39,7 @@ npm run dev
 
 打开终端打印的本地地址（默认 `http://127.0.0.1:8787/zh` 为中文页），点击「预览动画」或「制作我的贺卡」。本地生成的链接与扫码海报指向本地服务器。对外分享时请在已部署的域名下制卡。
 
-使用 Node.js 24 运行 `node --test scripts/*.test.mjs` 检查双语首页、静态资源、短链、历史入口、SEO、充值和扣分。积分测试通过内置的 `node:sqlite` 执行实际 SQL。
+使用 Node.js 24 运行 `node --test scripts/*.test.mjs` 检查双语首页、静态资源、短链、历史入口、SEO、邮箱验证、跨设备余额、充值和扣分。积分测试通过内置的 `node:sqlite` 执行实际 SQL。
 
 ---
 
@@ -72,10 +72,22 @@ npx wrangler deploy
 
 首页「预览动画」用示例姓名演示烟花。打开 `/zh#write`，填写收件人，选择「姓名烟花」即可免费预览自己的版本。从首页「积分」或编辑器的余额入口可查询和充值。收件人可以回赠，也可以点「我也送一场烟花」另做一张。转送只带入本人的署名，收件人、私信、照片和付费效果均不沿用。
 
-- 标准贺卡和收件人观看免费。姓名烟花每生成一个新链接消耗 10 积分。单次充值以 10 积分为单位，每份 ¥6.9 或 $0.99，可指定数量，无订阅。余额通过 `wl_did` Cookie 绑定浏览器，清除 Cookie 或换设备无法自动找回。
-- `GET /api/ny/wallet` 返回已支付的 `ny_points` 订单积分总和减去 `ny_spends`。充值回跳通过 `?points=订单号` 核对同设备订单，用 IndexedDB 还原本地草稿。生成链接需主动确认，`POST /api/cards` 以设备和请求编号去重，在 D1 事务中扣分并存卡。若扣分后网络中断，可原样重试或在同一标签页刷新，按请求编号找回已生成的链接。圣诞额度独立。
+- 标准贺卡和收件人观看免费。姓名烟花每生成一个新链接消耗 10 积分。单次充值以 10 积分为单位，每份 ¥6.9 或 $0.99，可指定数量，无订阅。
+- 在「积分」中用邮箱验证码登录（中文入口 `/zh#points`，英文入口 `/#points`）。换设备或清除 Cookie 后，验证原充值邮箱即可恢复余额。「退出」撤销当前浏览器的登录，其他设备可继续使用。验证期间会在本机临时保存编辑中的草稿和照片，便于切到邮件应用后返回。草稿、照片和本机制卡记录不会通过邮箱同步。圣诞额度保持独立。
+- 充值回跳通过 `?points=订单号` 核对已验证邮箱的订单，用 IndexedDB 还原本地草稿。生成链接需主动确认，`POST /api/cards` 以积分账户和请求编号去重，在 D1 事务中扣分并存卡。若扣分后网络中断，可原样重试或在同一标签页刷新，按请求编号找回已生成的链接。
 - 本机 localhost 或 127.0.0.1 可用 mock 测试。正式环境用 Waffo 时，除商户和回调密钥外，还需配置独立积分商品 `WAFFO_PRODUCT_POINTS`。Stripe 沿用支付和回调密钥。未配置支付服务时线上积分充值关闭。
 - 在 `/admin/ny2027` 输入现有 `FEEDBACK_ADMIN_KEY` 查看近 1、7、30 或 90 天汇总。可用请求头 `X-Admin-Key` 查询 `/api/ny/stats?days=7`。前端只上报预览类型和分享、拆封、回赠、转送操作，制卡与付款由服务端记录。仅主动打开计入收件人数，按匿名浏览器去重并排除发卡者，模拟订单单列。分享操作无法证明消息送达。
+
+#### 验证码邮件
+
+- 运行 `npm run dev` 后，验证码只显示在启动服务的终端。使用 `npx wrangler dev --local --var NY_EMAIL_FROM:verify@notify.example.org` 可测试实际 Worker 绑定，模拟邮件路径见 Wrangler 输出。两种方式均不寄出真实邮件。
+- 正式环境需在 [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) 启用发信域名。给任意用户投递验证码需要 Workers Paid，[免费计划只支持账户内已验证的收件地址](https://developers.cloudflare.com/email-service/)。在 Worker 环境变量中设置该域名下的 `NY_EMAIL_FROM` 发信地址。`wrangler.toml` 绑定名为 `NY_EMAIL`，使用 [Workers 发信接口](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/)。未配置发信地址或发送请求失败时返回 503，免费制卡不受影响。
+- `POST /api/ny/request-code` 接收 `email` 和 `lang`。`POST /api/ny/verify` 在发起请求的浏览器中核对邮箱和 6 位验证码。验证码 10 分钟有效，单次使用，最多尝试 5 次。未完成验证时重发间隔 60 秒，重发成功后本浏览器的旧码失效。每小时每个邮箱最多请求发送 5 次，每个 IP 最多 30 次，投递失败也计入限额。验证码和登录凭据仅以摘要入库。
+- `GET /api/ny/wallet` 登录前返回 `points: null`，登录后返回余额、邮箱及 `walletId`。登录会话最长 30 天，`POST /api/ny/logout` 可撤销本次会话。充值和生成姓名烟花链接都要传当前页面的 `walletId`，服务端核对登录身份以防切换账户后误扣。
+
+#### 旧余额归集
+
+服务器按去除首尾空格并转成小写后的邮箱汇总已支付的 `ny_points` 订单，再减去旧消费和新的 `ny_wallet_spends` 流水。首次验证时自动创建 `ny_wallets` 记录。旧版 `ny_spends` 只记录设备，若同一设备用过多个邮箱，则按付款先后抵扣，付款时间相同按订单号排序。归入各邮箱的旧消费只记入一次 `legacy_debit`，保留旧流水供核对。无需手动导入余额。
 
 ---
 

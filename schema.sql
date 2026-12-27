@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS media (
   created_at INTEGER NOT NULL
 );
 
--- 精致版订单（single = 单张解锁，pack5 = 亲友包 5 张，pack10 = 节日包 10 张）
+-- 订单（ny_points = 元旦积分，single / pack5 / pack10 = 圣诞精致版额度）
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   provider TEXT NOT NULL DEFAULT 'mock',        -- mock | stripe
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS feedback (
 
 CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at);
 
--- 2027 元旦积分流水与匿名转化统计
+-- 2027 元旦旧设备扣分流水仅供迁移，新消费写入 ny_wallet_spends
 CREATE TABLE IF NOT EXISTS ny_spends (
   device_id TEXT NOT NULL,
   request_id TEXT NOT NULL,
@@ -95,3 +95,42 @@ CREATE TABLE IF NOT EXISTS ny_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ny_events_time ON ny_events(created_at);
+
+-- 邮箱积分账户、扣分流水、登录凭据摘要及限流记录
+CREATE TABLE IF NOT EXISTS ny_wallets (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  legacy_debit INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ny_wallet_spends (
+  wallet_id TEXT NOT NULL,
+  request_id TEXT NOT NULL,
+  card_id TEXT NOT NULL UNIQUE,
+  points INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY(wallet_id, request_id)
+);
+
+CREATE TABLE IF NOT EXISTS ny_sessions (
+  token_hash TEXT PRIMARY KEY,
+  wallet_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ny_codes (
+  id TEXT PRIMARY KEY,
+  address_hash TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  verifier TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  used INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_ny_order_email ON orders(lower(trim(email)), sku, status);
+CREATE INDEX IF NOT EXISTS idx_ny_sessions_expiry ON ny_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_ny_codes_addr ON ny_codes(address_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_ny_codes_ip ON ny_codes(ip_hash);
+CREATE INDEX IF NOT EXISTS idx_ny_codes_time ON ny_codes(created_at);
