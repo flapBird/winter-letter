@@ -1,3 +1,5 @@
+import { makeSignature, drawSignature } from './signature.js';
+
 // Positions are evaluated from age, not frame count. A hidden tab, a paused
 // card and a slow screen all follow the same arcs, with no stale trail buffer.
 const TAU = 2 * Math.PI;
@@ -93,13 +95,15 @@ const falloff = Float32Array.from({ length: 3600 }, (_, i) => {
 function sparkBuffer() {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  let frame, data, w, h, scale;
+  let frame, data, w, h, scale, top, bottom;
   function resize(width, height, ratio) {
     scale = ratio;
     canvas.width = w = Math.round(width * scale);
     canvas.height = h = Math.round(height * scale);
     frame = ctx.createImageData(w, h);
     data = frame.data;
+    top = h;
+    bottom = -1;
   }
   function point(x, y, size, color, alpha) {
     if (alpha < 0.024) return;
@@ -111,6 +115,9 @@ function sparkBuffer() {
     const maxX = Math.min(w - 1, Math.floor(u + extent));
     const minY = Math.max(0, Math.ceil(v - extent));
     const maxY = Math.min(h - 1, Math.floor(v + extent));
+    if (minX > maxX || minY > maxY) return;
+    top = Math.min(top, minY);
+    bottom = Math.max(bottom, maxY);
     const tone = tones[color],
       inv = 1024 / (r * r);
     for (let j = minY; j <= maxY; j++) {
@@ -137,13 +144,17 @@ function sparkBuffer() {
     }
   }
   function paint(g) {
-    ctx.putImageData(frame, 0, 0);
+    if (bottom < top) return;
+    const rows = bottom - top + 1;
+    ctx.putImageData(frame, 0, 0, 0, top, w, rows);
     g.save();
     g.resetTransform();
     g.globalAlpha = 1;
-    g.drawImage(canvas, 0, 0);
+    g.drawImage(canvas, 0, top, w, rows, 0, top, w, rows);
     g.restore();
-    data.fill(0);
+    data.fill(0, top * w * 4, (bottom + 1) * w * 4);
+    top = h;
+    bottom = -1;
   }
   return { resize, point, paint };
 }
@@ -421,6 +432,7 @@ export function createNight(sky, dust, year) {
     motes = particles(286, 73),
     sparks = particles(300, 707);
   let w, h, lake, unit, small, scale, ratio, aim;
+  let shape, signature;
   let shells = [],
     seed = 1;
   function resize(width, height, geometry) {
@@ -657,31 +669,96 @@ export function createNight(sky, dust, year) {
     if (age >= 4.17 && age < 7.2) constellation(age, target);
     shells = shells.filter((s) => age - s.at < 3.1);
     for (const s of shells) burst(g, fog, buffer, s, age - s.at, w, h, lake, unit, scale);
-    if (age >= 6) {
+    if (age >= 6 && !target.stillName && (!shape || age < 6.5 || age > 10.6)) {
       for (let i = 0; i < 3; i++) {
         const glow = Math.max(0, Math.sin(age * 1.94 + i * 2.36)) ** 14;
         const p = points[i * 73];
         if (p)
-          star(g, w * 0.5 + (p.x * target.font) / 190, target.cy + (p.y * target.font) / 190, 12 * scale, glow);
+          star(
+            g,
+            w * 0.5 + (p.x * target.font) / 190,
+            target.cy + (p.y * target.font) / 190,
+            12 * scale,
+            glow,
+          );
       }
     }
-    if (fireFans || shells.length || (age >= 4.17 && age < 7.2)) buffer.paint(g);
-    if (age > 6.1)
+    const nameAge = age - 6.97;
+    const showingName = shape && nameAge >= -1.06 && nameAge < 4.5;
+    if (showingName) {
+      for (const c of [g, fog])
+        protectType(
+          c,
+          h * 0.398,
+          w * 0.44,
+          h * 0.24,
+          smooth((nameAge + 0.38) / 0.66) * smooth(3.9 - nameAge) * 0.93,
+        );
+      drawSignature({
+        g,
+        fog,
+        buffer,
+        glow,
+        star,
+        smooth,
+        waterLight,
+        lake,
+        motes,
+        scale,
+        shape,
+        t: nameAge,
+        w,
+        h,
+        unit,
+        mobile: aim.mobile,
+      });
+    }
+    // Composite the shells and the name in one high-resolution transfer.
+    if (showingName || fireFans || shells.length || (age >= 4.17 && age < 7.2)) buffer.paint(g);
+    const reveal = shape ? age - 4.4 : age;
+    if (reveal > 6.1)
       for (const c of [g, fog]) {
-        protectType(c, target.cy, target.font * 1.55, target.font * 0.68, smooth((age - 6.1) / 0.64) * 0.85);
+        protectType(
+          c,
+          target.cy,
+          target.stillName ? w * 0.52 : target.font * 1.55,
+          target.font * 0.68,
+          smooth((reveal - 6.1) / 0.64) * 0.85,
+        );
         protectType(
           c,
           target.textY,
           target.textW * 0.78 + 30,
           target.textH * 0.9 + 12,
-          smooth((age - 6.26) / 0.95) * 0.96,
+          smooth((reveal - 6.26) / 0.95) * 0.96,
         );
       }
+    if (age > 0 && shape && target.stillName) {
+      const { tile, points: embers } = shape;
+      const s = Math.min((w * 0.73) / tile.width, (target.font * 1.04) / tile.height);
+      g.globalAlpha = 1;
+      g.drawImage(
+        tile,
+        (w - tile.width * s) / 2,
+        target.cy - (tile.height * s) / 2,
+        tile.width * s,
+        tile.height * s,
+      );
+      for (let i = 0; i < embers.length; i += 4) {
+        const p = embers[i];
+        glow(g, w / 2 + p.x * s, target.cy + p.y * s, scale * (3 + 3 * p.z), 1, Math.min(0.72, s * 2.2));
+      }
+    }
   }
   return {
     resize,
     draw,
     launch,
+    setName(name) {
+      if (signature === name) return;
+      signature = name;
+      shape = name ? makeSignature(name, randomStream(2027)) : null;
+    },
     reset() {
       shells = [];
       seed = 1;

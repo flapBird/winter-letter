@@ -35,6 +35,15 @@ store.creditGrants ||= [];
 store.cardUnlocks ||= [];
 store.mediaMeta ||= {};
 store.feedback ||= [];
+store.nyEvents ||= [];
+store.nySpends ||= [];
+
+function points(did) {
+  const paid = Object.values(store.orders)
+    .filter(o => o.device_id === did && o.sku === 'ny_points' && o.status === 'paid')
+    .reduce((sum, o) => sum + o.credits, 0);
+  return paid - store.nySpends.filter(s => s.device_id === did).reduce((sum, s) => sum + s.points, 0);
+}
 function persistStore() {
   fs.writeFileSync(DB_JSON, JSON.stringify(store, null, 2), 'utf8');
 }
@@ -53,6 +62,20 @@ const localDB = {
         const a = this._args;
         const ok = (changes = 0) => ({ success: true, meta: { changes } });
         if (/^CREATE /i.test(norm) || /^ALTER /i.test(norm)) return ok();
+        if (norm.startsWith('INSERT INTO ny_spends')) {
+          const [device_id, request_id, card_id, cost, created_at] = a;
+          if (points(device_id) < cost || store.nySpends.some(s => s.device_id === device_id && s.request_id === request_id)) return ok();
+          store.nySpends.push({ device_id, request_id, card_id, points: cost, created_at });
+          persistStore();
+          return ok(1);
+        }
+        if (norm.startsWith('INSERT OR IGNORE INTO ny_events')) {
+          const [kind, item_id, device_id, source, parent_id, created_at] = a;
+          if (store.nyEvents.some(e => e.kind === kind && e.item_id === item_id && e.device_id === device_id && e.source === source)) return ok();
+          store.nyEvents.push({ kind, item_id, device_id, source, parent_id, created_at });
+          persistStore();
+          return ok(1);
+        }
         if (/^INSERT INTO media/i.test(norm)) {
           const [key, mime, buf, createdAt] = a;
           const bytes = buf instanceof ArrayBuffer ? Buffer.from(buf) : Buffer.from(buf);
@@ -62,6 +85,8 @@ const localDB = {
           return ok(1);
         } else if (/^INSERT INTO cards/i.test(norm)) {
           const [id, mode, lang, sender, recipient, payload_json, premium, owner_did, created_at] = a;
+          if (norm.includes('FROM ny_spends') &&
+              !store.nySpends.some(s => s.device_id === owner_did && s.card_id === id && s.request_id === a[9])) return ok();
           store.cards[id] = {
             id, mode, lang, sender, recipient, payload_json, views: 0,
             premium: premium ? 1 : 0, owner_did: owner_did || '', created_at,
@@ -150,6 +175,21 @@ const localDB = {
       },
       async first() {
         const a = this._args;
+        if (norm.endsWith('AS points')) return { points: points(a[0]) };
+        if (norm.startsWith('SELECT card_id FROM ny_spends'))
+          return store.nySpends.find(s => s.device_id === a[0] && s.request_id === a[1]);
+        if (norm.startsWith('SELECT 1 AS ok FROM ny_events'))
+          return store.nyEvents.find(e => e.kind === 'open' && e.item_id === a[0] && e.device_id === a[1]);
+        if (norm.includes('AS newcomers')) {
+          const seen = new Set(), forwards = new Set(store.nyEvents.filter(e => e.kind === 'create' && e.source === 'forward').map(e => e.item_id));
+          let newcomers = 0;
+          for (const e of store.nyEvents) {
+            if (e.kind !== 'open' || seen.has(e.device_id)) continue;
+            seen.add(e.device_id);
+            if (e.created_at >= a[0] && forwards.has(e.item_id)) newcomers++;
+          }
+          return { newcomers };
+        }
         if (/FROM media/i.test(norm)) {
           const key = a[0];
           const meta = store.mediaMeta[key];
@@ -166,7 +206,7 @@ const localDB = {
         if (/^SELECT email FROM orders/i.test(norm)) {
           const did = a[0];
           const list = Object.values(store.orders)
-            .filter((o) => o.device_id === did)
+            .filter((o) => o.device_id === did && o.sku !== 'ny_points')
             .sort((x, y) => y.created_at - x.created_at);
           return list[0] ? { email: list[0].email } : null;
         }
@@ -184,6 +224,20 @@ const localDB = {
       },
       async all() {
         const a = this._args;
+        if (norm.includes('FROM ny_events')) {
+          const groups = new Map();
+          for (const { kind, source: channel, created_at, device_id } of store.nyEvents) {
+            if (created_at < a[0]) continue;
+            for (const source of [channel, 'all']) {
+              const key = kind + '/' + source;
+              if (!groups.has(key)) groups.set(key, { kind, source, actions: 0, devices: new Set() });
+              const row = groups.get(key);
+              row.actions++;
+              row.devices.add(device_id);
+            }
+          }
+          return { results: [...groups.values()].map(({ devices, ...row }) => ({ ...row, people: devices.size })) };
+        }
         if (/FROM feedback WHERE status = 'visible'/i.test(norm)) {
           const [before, limit] = a;
           const results = store.feedback
@@ -259,6 +313,7 @@ for (const k of [
   'WAFFO_MERCHANT_ID',
   'WAFFO_PRIVATE_KEY',
   'WAFFO_PRODUCT_ID',
+  'WAFFO_PRODUCT_POINTS',
   'WAFFO_PRODUCT_SINGLE',
   'WAFFO_PRODUCT_PACK5',
   'WAFFO_PRODUCT_PACK10',

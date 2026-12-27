@@ -1,3 +1,4 @@
+import { fireworksCost, maxUnits, pointUnit, pointTerms, pointsSku } from './new-year-offer.js';
 import { ANALYTICS_HEAD_HTML, buildHomeSeoHead, buildRecipientSeoHead } from './seo-pages.js';
 
 const paths = {
@@ -79,24 +80,56 @@ function studio(t, close) {
     ${close}
     <form id="create">
       <span class="kicker">2027 · ${t('元旦', 'NEW YEAR')}</span>
-      <h2 id="editorTitle">${t('写一张新年贺卡', 'Write a New Year card')}</h2>
+      <h2 id="editorTitle">${t('写一张新年贺卡', 'New Year card')}</h2>
+      <p role="status" id="notice"></p>
       <div class="pair">
-        <label>${t('收件人', 'To')}<input name="to" maxlength="24" placeholder="${t('亲爱的你', 'Someone special')}" autofocus></label>
+        <label>${t('收件人', 'To')}<input name="to" maxlength="24" placeholder="${t('亲爱的你', 'Name')}" autofocus></label>
         <label>${t('署名', 'From')}<input name="from" maxlength="24" placeholder="${t('你的名字', 'Your name')}"></label>
       </div>
+      <label id="nameOption">
+        ${icon('spark')}<span>${t('姓名烟花', 'Name in fireworks')}<small>${t('让收件人的名字在夜空绽放', 'Light up the sky with their name')}</small></span>
+        <strong>${fireworksCost + t(' 积分', ' pts')}</strong><input id="named" type="checkbox" role="switch" aria-label="${t('姓名烟花', 'Name in fireworks')}">
+      </label>
       <label>${t('新年祝福', 'Your wish')}<textarea name="wish" rows="3" maxlength="80" required>${t('新年快乐！愿新的一年，我们常见面，常欢笑。', 'Happy New Year! Here’s to more late nights talking and more mornings together.')}</textarea></label>
       <div class="meta"><button type="button" id="inspire">${icon('replay')}${t('换一句', 'Try another wish')}</button><span id="count"></span></div>
       <details id="extra">
-        <summary>${icon('mail')}${t('附上长信或照片（选填）', 'Add a letter or photos (optional)')}${icon('down')}</summary>
+        <summary>${icon('mail')}<span id="attachments">${t('附上长信或照片（选填）', 'Add a letter or photos (optional)')}</span>${icon('down')}</summary>
         <label>${t('写封信', 'Letter')}<textarea name="letter" rows="4" maxlength="600" placeholder="${t('还有一些话，想悄悄说给你听……', 'Something just for you…')}"></textarea></label>
         <div id="thumbnails"></div>
         <input id="photos" type="file" accept="image/*" multiple hidden>
         <button type="button" id="choose">${icon('image')}${t('添加照片 · 最多 3 张', 'Add up to 3 photos')}</button>
       </details>
-      <p class="fine">${t('免费制作，无需注册。生成链接时才上传内容。', 'Free, no sign-up. Uploaded only when you create a link.')}</p>
+      <div id="offer"><span>${t('标准版免费 · 预览免费', 'Free standard card & previews')}</span>
+        <button type="button" id="wallet">${t('积分余额', 'Points')}${icon('arrow')}</button></div>
       <p class="error" role="alert"></p>
-      <div class="actions"><button type="button" id="preview">${icon('play')}${t('预览', 'Preview')}</button><button class="primary" type="submit">${icon('link')}<span>${t('生成分享链接', 'Create link')}</span></button></div>
+      <div class="actions"><button type="button" id="preview">${icon('play')}${t('免费预览', 'Free preview')}</button><button class="primary" type="submit">${icon('link')}<span>${t('生成分享链接', 'Create link')}</span></button></div>
     </form>
+  </dialog>
+  <dialog id="checkout" aria-labelledby="checkoutTitle">
+    ${close}
+    <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
+        data-price="${pointUnit.price[t('cny','usd')]}" data-limit="${maxUnits}">
+      <span class="kicker">${icon('spark')} 2027</span>
+      <h2 id="checkoutTitle">${t('元旦积分', 'New Year points')}</h2>
+      <p class="points-line"><span id="currentBalance" aria-live="polite"></span>
+        <span>${t('姓名烟花每张 ', 'Name fireworks · ') + fireworksCost + t(' 积分', ' pts')}</span>
+      </p>
+      <div class="topup">
+        <div><strong id="quantity"></strong><small id="cardCount"></small></div>
+        <button type="button" id="less" aria-label="${t('减少 ' + pointUnit.credits + ' 积分', 'Remove ' + pointUnit.credits + ' points')}">−</button>
+        <button type="button" id="more" aria-label="${t('增加 ' + pointUnit.credits + ' 积分', 'Add ' + pointUnit.credits + ' points')}">+</button>
+      </div>
+      <label>${t('收据邮箱', 'Receipt email')}<input type="email" name="email" maxlength="120" autocomplete="email" required></label>
+      <p class="fine">${t('仅生成姓名烟花链接时扣分，预览免费。单次充值，不自动续费。积分绑定当前浏览器，清除 Cookie 后将无法使用原余额。', 'Only name fireworks links cost points. Preview for free. One-time payment, no subscription. Clearing cookies removes access to your balance.')}</p>
+      <p role="alert" class="error"></p>
+      <div class="actions"><button type="button" id="backEdit">${t('返回编辑', 'Edit card')}</button><button type="submit" class="primary"><span id="payLabel"></span></button></div>
+    </form>
+  </dialog>
+  <dialog id="confirming" aria-labelledby="confirmTitle">
+    ${close}
+    <h2 id="confirmTitle">${t('姓名烟花', 'Name fireworks')}</h2>
+    <p role="status"></p>
+    <div class="actions"><button id="retry" class="primary">${t('重新查询', 'Check again')}</button></div>
   </dialog>
   <dialog id="share" aria-labelledby="shareTitle">
     ${close}
@@ -121,8 +154,8 @@ export function newYearResponse(origin, lang, record = null) {
     [
       t('这张贺卡免费吗？', 'Is the New Year card free?'),
       t(
-        '元旦烟花贺卡、长信和最多 3 张照片都免费。圣诞照片树另有付费配色和照片扩容选项。',
-        'The fireworks card includes a letter and up to three photos for free. The Christmas tree also offers paid themes and larger albums.',
+        '元旦烟花贺卡、长信和最多 3 张照片都免费。' + pointTerms.zh + '收件人打开和观看均免费。',
+        'The fireworks card includes a letter and up to three photos for free. ' + pointTerms.en + ' Viewing is always free.',
       ),
     ],
     [
@@ -177,7 +210,7 @@ export function newYearResponse(origin, lang, record = null) {
       <a href="${home}" aria-current="page">${t('新年贺卡', 'New Year')}</a>
       <a href="${home}?theme=christmas">${t('圣诞贺卡', 'Christmas')}</a>
       <a href="#how">${t('制作指南', 'How it works')}</a>
-      <a href="${root}/pricing">${t('定价', 'Pricing')}</a>
+      <button id="pointsMenu" aria-haspopup="dialog" aria-controls="checkout">${t('积分', 'Points')}</button>
       <a id="history" hidden href="#myCards">${t('我的贺卡', 'My cards')}</a>
     </nav>`
     }
@@ -199,7 +232,7 @@ export function newYearResponse(origin, lang, record = null) {
             : `<div class="intro">
           <div class="edition">${icon('star')}${t('2027 元旦限定', 'NEW YEAR’S EDITION · 2027')}</div>
           <h1>${t('送你一场', 'Send a little')}<br><em>${t('新年烟花', 'midnight magic')}</em></h1>
-          <p>${t('把祝福和照片藏进一张动态贺卡。<br>分享一个链接，和想念的人一起倒数迎新年。', 'Turn a wish and your favorite photos into a New Year’s fireworks show. Send it with a single link.')}</p>
+          <p>${t('让名字在夜空绽放，把祝福和照片藏进贺卡。<br>分享一个链接，和想念的人一起倒数迎新年。', 'Light up the sky with their name. Send your wish and favorite photos in a single link.')}</p>
           <div class="actions"><button class="primary" data-write>${icon('pen')}${t('制作我的贺卡', 'Create a card')}</button>
           <button id="demo"><span>${icon('play')}</span>${t('预览动画', 'Play preview')}</button></div>
         </div>`
@@ -233,6 +266,8 @@ export function newYearResponse(origin, lang, record = null) {
             <button id="replay" class="round" aria-label="${t('重播', 'Replay')}">${icon('replay')}</button>
             <button id="read" hidden>${icon('mail')}<span></span></button>
             <button id="reply" class="primary">${icon('pen')}<span></span></button>
+            ${card ? `<button id="forward">${icon('send')}${t('我也送一场烟花', 'Send to a friend')}</button>` : ''}
+            ${card ? '' : `<button id="unlock" hidden class="primary"></button>`}
           </div>
         </div>
       </div>

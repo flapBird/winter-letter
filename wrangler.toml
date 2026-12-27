@@ -32,11 +32,12 @@ database_id = "3d539dd4-0637-4d9e-8bf0-4dabc88ccd75"
 #
 # ── Waffo Pancake（推荐，MoR 支付，支持卡 / Apple Pay / Google Pay / 微信 / 支付宝等）──
 # 在 Waffo Dashboard → API & Development 创建 API Key，拿到 Merchant ID 与 RSA 私钥；
-# 在 Products 建三个一次性产品（单张解锁、亲友包 5 张、节日包 10 张，币种可只填 USD，实际扣款金额由服务端 priceSnapshot 锁定），
+# 在 Products 建一次性产品（元旦积分充值，以及圣诞单张解锁、亲友包 5 张、节日包 10 张，实际扣款金额由服务端 priceSnapshot 锁定），
 # 在 Settings → Webhooks 添加 HTTP Webhook：https://yayble.com/api/webhooks/waffo ，勾选 order.completed，
 # 并复制 Dashboard 上的 Webhook Public Key（测试 / 生产各一把）。
 #   npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
 #   npx wrangler secret put WAFFO_PRIVATE_KEY          # PEM 私钥（-----BEGIN PRIVATE KEY----- 整段）
+#   npx wrangler secret put WAFFO_PRODUCT_POINTS       # 元旦积分充值专用商品
 #   npx wrangler secret put WAFFO_PRODUCT_SINGLE       # 单张解锁产品 PROD_...（也可只配通用 WAFFO_PRODUCT_ID）
 #   npx wrangler secret put WAFFO_PRODUCT_PACK5        # 亲友包 5 张产品 PROD_...（可选，未配置时回退单张产品）
 #   npx wrangler secret put WAFFO_PRODUCT_PACK10       # 节日包产品 PROD_...

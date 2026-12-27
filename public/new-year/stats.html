@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>元旦贺卡统计 · 悦笺</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font:
+        15px/1.65 system-ui,
+        sans-serif;
+      background: #070f23;
+      color: #f7f2e5;
+      --gold: #f5d391;
+    }
+    body {
+      max-width: 840px;
+      margin: auto;
+      padding: clamp(24px, 6vw, 64px) 20px;
+    }
+    h1,
+    h2 {
+      font-family: Georgia, 'Songti SC', serif;
+      font-weight: 500;
+      margin: 6px 0 18px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 32px 0 0;
+    }
+    small,
+    strong,
+    output {
+      color: var(--gold);
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    input,
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #334060;
+      border-radius: 10px;
+      background: #0d1935;
+      color: inherit;
+      padding: 9px 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 130px;
+    }
+    button {
+      cursor: pointer;
+      background: var(--gold);
+      color: #130f09;
+      font-weight: 600;
+    }
+    p,
+    th {
+      color: #b8c4d9;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #26324b;
+      padding: 10px 0;
+      width: 27%;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      width: 46%;
+    }
+    td:last-child {
+      color: var(--gold);
+    }
+    output {
+      display: block;
+      margin: 24px auto;
+      font-size: 18px;
+    }
+  </style>
+  <small>悦笺　/　2027</small>
+  <h1>元旦贺卡统计</h1>
+  <form>
+    <input type="password" placeholder="管理员密钥" aria-label="管理员密钥" required autocomplete="off" />
+    <select aria-label="统计时间">
+      <option value="1">近 24 小时</option>
+      <option value="7" selected>近 7 天</option>
+      <option value="30">近 30 天</option>
+      <option value="90">近 90 天</option>
+    </select>
+    <button>查看统计</button>
+  </form>
+  <output></output>
+  <main hidden>
+    <div id="tables"></div>
+    <p>
+      按匿名浏览器去重。打开仅统计主动拆封，排除制作者自查。转送新访客指首次拆封的贺卡来自转送的设备。分享统计复制链接、保存海报和系统分享操作，无法确认是否送达。
+    </p>
+    <p>同一设备对同一贺卡在每个渠道只记录一次操作。预览每天按效果去重。模拟充值单列，未计入真实付款。</p>
+  </main>
+  <script>
+    const form = document.querySelector('form'),
+      main = document.querySelector('main');
+    const statusLine = document.querySelector('output');
+    const sections = [
+      [
+        '制卡与分享',
+        [
+          ['首页示范', 'preview', 'demo'],
+          ['标准版预览', 'preview', 'standard'],
+          ['自填姓名预览', 'preview', 'name'],
+          ['生成贺卡', 'create'],
+          ['其中使用姓名烟花', 'named'],
+          ['复制链接', 'share', 'link'],
+          ['保存海报', 'share', 'qr'],
+          ['系统分享', 'share', 'native'],
+        ],
+      ],
+      [
+        '打开与转送',
+        [
+          ['主动拆封', 'open'],
+          ['复制的链接', 'open', 'link'],
+          ['扫码', 'open', 'qr'],
+          ['系统分享', 'open', 'native'],
+          ['其他链接', 'open', 'direct'],
+          ['点击转送', 'start', 'forward'],
+          ['制成转送贺卡', 'create', 'forward'],
+          ['点击回赠', 'start', 'reply'],
+          ['制成回赠贺卡', 'create', 'reply'],
+        ],
+      ],
+      [
+        '积分充值',
+        [
+          ['发起充值', 'checkout'],
+          ['支付成功', 'paid'],
+          ['模拟下单', 'test_checkout'],
+          ['模拟成功', 'test_paid'],
+        ],
+      ],
+    ];
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      main.hidden = true;
+      form.querySelector('button').disabled = true;
+      statusLine.textContent = '正在查询…';
+      try {
+        const response = await fetch('/api/ny/stats?days=' + form.querySelector('select').value, {
+          headers: { 'X-Admin-Key': form.querySelector('input').value },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        const { rows, newcomers } = await response.json();
+        const find = (kind, source = 'all') =>
+          rows.find((r) => r.kind === kind && r.source === source) || { actions: 0, people: 0 };
+        const opens = find('open').people;
+        statusLine.textContent = opens + ' 个收件设备 · 转送带来 ' + newcomers + ' 个新访客';
+        const tables = document.getElementById('tables');
+        tables.replaceChildren();
+        for (const [title, entries] of sections) {
+          const h = document.createElement('h2');
+          h.textContent = title;
+          const table = document.createElement('table');
+          table.innerHTML = '<thead><tr><th>事件</th><th>次数</th><th>设备数</th></tr></thead>';
+          const body = table.createTBody();
+          for (const [label, kind, source] of entries) {
+            const metric = find(kind, source),
+              tr = body.insertRow();
+            for (const value of [label, metric.actions, metric.people]) tr.insertCell().textContent = value;
+          }
+          tables.append(h, table);
+        }
+        main.hidden = false;
+      } catch (err) {
+        statusLine.textContent =
+          err.message === '403' ? '无法访问，请检查管理员密钥。' : '查询失败，请稍后重试。';
+      } finally {
+        form.querySelector('button').disabled = false;
+      }
+    };
+  </script>
+</html>

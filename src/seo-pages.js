@@ -5,6 +5,8 @@
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
 
+import { pointTerms } from './new-year-offer.js';
+
 function socialImageTags(origin, isZh, newYear = false) {
   if (newYear) {
     const url = esc(`${origin}/new-year/share${isZh ? '-zh' : ''}.jpg`);
@@ -893,7 +895,7 @@ const PRICING_COPY = {
       '悦笺免费制作并发送 3D 互动贺卡；精致版单张解锁 ¥19.9（$2.99）、亲友包 5 张 ¥79（$11.99）、节日包 10 张 ¥119（$17.99），均为一次性付费、不自动续费，额度不过期。',
     badge: '定价 · 一次性付费 · 不自动续费',
     h1: '免费做贺卡，精致版按张解锁',
-    lead: '元旦烟花和经典圣诞照片树均可免费分享，能写一封信、放 3 张照片。精致版仅限圣诞照片树，可用 4 套主题，放最多 12 张照片，并去除品牌角标。',
+    lead: '元旦烟花和经典圣诞照片树均可免费分享，能写一封信、放 3 张照片。' + pointTerms.zh + '积分绑定当前浏览器，与圣诞额度分开，不自动续费。精致版仅限圣诞照片树，可用 4 套主题，放最多 12 张照片，并去除品牌角标。',
     currencyNote: '价格以人民币（CNY）或美元（USD）结算，结算页会按适用规则计算并显示税费。',
     plans: [
       {
@@ -1022,7 +1024,7 @@ const PRICING_COPY = {
       'Yayble is free to use. Unlock all 4 themes and up to 12 photos with a one-time Single Card unlock ($2.99), a Friends Pack of 5 unlocks ($11.99) or a Holiday Pack of 10 unlocks ($17.99). No subscription, no auto-renewal, unlocks never expire.',
     badge: 'PRICING · ONE-TIME PAYMENTS · NO AUTO-RENEWAL',
     h1: 'Simple pricing: free to create, pay once to unlock Premium',
-    lead: 'New Year fireworks and the classic Christmas tree are free, with a letter and up to 3 photos. Premium upgrades apply to Christmas trees only, adding all 4 themes, up to 12 photos and a badge-free card.',
+    lead: 'New Year fireworks and the classic Christmas tree are free, with a letter and up to 3 photos. ' + pointTerms.en + ' Points are tied to your browser, separate from Christmas unlocks, with no subscription. Premium upgrades apply to Christmas trees only, adding all 4 themes, up to 12 photos and a badge-free card.',
     currencyNote: 'Prices are charged in US dollars (USD) or Chinese yuan (CNY). Taxes, where applicable, are calculated and shown at checkout.',
     plans: [
       {
@@ -1425,7 +1427,7 @@ const LEGAL_COPY = {
         '悦笺 Yayble 隐私政策：我们收集哪些信息（贺卡内容、照片、订单邮箱、匿名设备 Cookie）、如何使用与共享（Cloudflare、Waffo Pancake）、保留期限与你的数据权利。',
       badge: '隐私政策 · PRIVACY POLICY',
       h1: '隐私政策',
-      updated: '最后更新：2026 年 12 月 20 日',
+      updated: '最后更新：2026 年 12 月 27 日',
       intro:
         '悦笺（Yayble，以下简称“我们”）通过 https://yayble.com 提供 3D 互动电子贺卡服务（“本服务”）。本隐私政策说明我们收集哪些信息、如何使用与共享，以及你享有的权利。数据控制者为悦笺运营者，任何隐私请求均可发送至 support@yayble.com。',
       sections: [
@@ -1445,7 +1447,8 @@ const LEGAL_COPY = {
             {
               ul: [
                 '匿名设备标识：名为 wl_did 的第一方 Cookie（随机 UUID，HttpOnly，SameSite=Lax，有效期 1 年），用于把额度余额与你的浏览器关联。我们不使用账号或密码。',
-                '浏览器本地存储：最近制作的贺卡、未发布的草稿等保存在你浏览器的 localStorage 中；这些数据留在你的设备上，只有你发布贺卡时才会发送给我们。',
+                '浏览器会在本机保存最近制作的贺卡记录和未发布的草稿。预览元旦贺卡时，姓名、祝福、长信和照片都留在本机。',
+                '我们按浏览器标识统计元旦贺卡预览、制卡、分享、拆封、转送、回赠与充值。记录包括操作时间、效果或来源渠道、相关贺卡或订单编号。统计日志不包含姓名、信件、照片或邮箱。',
                 '技术数据：IP 地址、浏览器类型、时间戳、请求地址等常规服务器日志，由托管服务商为安全、防滥用与稳定性目的处理。',
               ],
             },
@@ -1465,6 +1468,7 @@ const LEGAL_COPY = {
               ul: [
                 'wl_did（严格必要，1 年）：识别你的匿名钱包，使购买与额度功能正常工作。禁用后购买与额度余额将无法使用。',
                 '以 winter-letter- 开头的 localStorage 键（功能性）：在你的设备上记住最近制作的贺卡与草稿，可随时在浏览器设置中清除。',
+                '元旦积分充值时，IndexedDB 会在本机暂存草稿及所附照片，正常返回并恢复草稿后删除。sessionStorage 用于在同一标签页恢复充值进度、找回已生成的链接、带入回赠或转送的署名。清除 Cookie 会失去对原积分余额的访问。',
               ],
             },
             { p: '我们使用 Google Analytics 4（衡量 ID：G-2M11Z5YRWH）与 pvuv.ai 进行访问统计，以了解页面访问量、来源渠道、设备与浏览器类型及大致地区等汇总信息。这些工具可能设置或读取统计用 Cookie，并接收你的 IP 地址等技术数据；我们不会将其用于广告投放，也不会出售这些数据。你可以通过浏览器设置屏蔽 Cookie，或安装 Google Analytics 选择退出浏览器插件来拒绝统计。' },
@@ -1537,7 +1541,7 @@ const LEGAL_COPY = {
         'Yayble Privacy Policy: what we collect (card content, photos, receipt email, anonymous device cookie), how we use and share it (Cloudflare, Waffo Pancake), retention and your data rights.',
       badge: 'PRIVACY · PRIVACY POLICY',
       h1: 'Privacy Policy',
-      updated: 'Last updated: December 20, 2026',
+      updated: 'Last updated: December 27, 2026',
       intro:
         'Yayble (“we”, “us” or “our”) provides interactive 3D greeting cards at https://yayble.com (the “Service”). This Privacy Policy explains what information we collect, how we use and share it, and the rights you have. The data controller is the operator of Yayble, reachable at support@yayble.com for any privacy request.',
       sections: [
@@ -1557,7 +1561,8 @@ const LEGAL_COPY = {
             {
               ul: [
                 'Anonymous device identifier: a first-party cookie named wl_did (random UUID, HttpOnly, SameSite=Lax, valid for 1 year) that keeps your unlock balance attached to your browser. We do not use accounts or passwords.',
-                'Local browser storage: recent cards, unpublished drafts and similar preferences are stored in your browser’s localStorage. They stay on your device and are not sent to us unless you publish a card.',
+                'Your browser saves recent card details and unpublished drafts locally. Names, wishes, letters and photos stay on your device while you preview a New Year card.',
+                'We count New Year previews, cards created, shares, opens, forwards, replies and top-ups by browser identifier. We record the time, effect or channel and related card or order IDs. The activity log excludes names, letters, photos and email addresses.',
                 'Technical data: standard server logs such as IP address, browser type, timestamps and requested URLs, processed by our hosting provider for security, abuse prevention and reliability.',
               ],
             },
@@ -1577,6 +1582,7 @@ const LEGAL_COPY = {
               ul: [
                 'wl_did (strictly necessary, 1 year): identifies your anonymous wallet so purchases and unlocks work. Disabling it will prevent purchases and unlock balances from working.',
                 'localStorage keys starting with winter-letter- (functional): remember your recent cards and drafts on your device; you can clear them in your browser settings at any time.',
+                'During a New Year top-up, IndexedDB stores your draft and photos locally. We delete that copy after restoring the draft on a normal return from checkout. We use sessionStorage to resume checkout, recover a published link and fill in names when you reply or forward in the same tab. Clearing cookies removes access to your points balance.',
               ],
             },
             { p: 'We use Google Analytics 4 (measurement ID: G-2M11Z5YRWH) and pvuv.ai for visit analytics, so we can understand aggregate page views, referral sources, device and browser types and approximate region. These tools may set or read analytics cookies and receive technical data such as your IP address; we do not use them for advertising and do not sell this data. You can refuse analytics by blocking cookies in your browser or installing the Google Analytics opt-out browser add-on.' },

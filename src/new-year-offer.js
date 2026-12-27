@@ -1,0 +1,14 @@
+// All prices are in the smallest currency unit. One top-up may include
+// several units. Spending points and buying them are separate actions.
+export const pointsSku = 'ny_points';
+export const fireworksCost = 10;
+export const maxUnits = 50;
+export const pointUnit = {
+  credits: 10,
+  price: { cny: 690, usd: 99 },
+  name: { zh: '悦笺 · 元旦积分充值', en: 'Yayble · New Year points' },
+};
+export const pointTerms = {
+  zh: `姓名烟花可免费预览，生成链接每张消耗 ${fireworksCost} 积分，¥${pointUnit.price.cny / 100} 可充 ${pointUnit.credits} 积分。`,
+  en: `Preview name fireworks for free. Each link uses ${fireworksCost} points ($${(pointUnit.price.usd / 100).toFixed(2)} for ${pointUnit.credits} points).`,
+};

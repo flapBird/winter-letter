@@ -1,5 +1,7 @@
+import { setupPoints } from './points.js';
 const $ = (id) => document.getElementById(id);
 const historyKey = 'winter-letter-my-cards';
+const pendingPublish = 'yayble-name-publish';
 
 async function photo(file) {
   const image = new Image();
@@ -31,7 +33,7 @@ async function post(path, body, type = 'application/json') {
       body,
       signal: controller.signal,
     });
-    if (!res.ok) throw new Error('publish');
+    if (!res.ok) throw Object.assign(new Error('publish'), { status: res.status });
     return await res.json();
   } finally {
     clearTimeout(timer);
@@ -83,6 +85,7 @@ export function setupStudio(t, preview) {
   const error = form.querySelector('.error'),
     label = form.querySelector('[type=submit] span');
   const readyLabel = label.textContent;
+  const emptyAttachments = $('attachments').textContent;
   const photos = [];
   const presets = [
     fields.wish.value,
@@ -129,7 +132,8 @@ export function setupStudio(t, preview) {
         copy.textContent = t('复制链接', 'Copy link');
         copy.onclick = async () => {
           try {
-            await navigator.clipboard.writeText(a.href);
+            await navigator.clipboard.writeText(item.ny ? a.href + '?via=link' : a.href);
+            if (item.ny) track('share', item.id, 'link');
             copy.textContent = t('已复制', 'Copied');
             setTimeout(() => (copy.textContent = t('复制链接', 'Copy link')), 1800);
           } catch {
@@ -143,7 +147,7 @@ export function setupStudio(t, preview) {
   }
   function remember(card, id) {
     const cards = [
-      { id, to: card.t, from: card.f, at: Date.now() },
+      { id, ny: true, to: card.t, from: card.f, at: Date.now() },
       ...loadCards().filter((item) => item.id !== id),
     ].slice(0, 8);
     try {
@@ -151,18 +155,82 @@ export function setupStudio(t, preview) {
     } catch {}
     renderCards(cards);
   }
-  function open() {
+  let ref, request, publishedId;
+  const wallet = setupPoints(t, {
+    post,
+    open,
+    update,
+    // Browsers can back a Blob from IndexedDB with the old record's file.
+    // Snapshot its bytes so cancelling and opening checkout again is safe.
+    async save() {
+      const card = draft();
+      card.ph = [];
+      const files = await Promise.all(
+        photos.map(async ({ blob }) => ({
+          type: blob.type,
+          bytes: await blob.arrayBuffer(),
+        })),
+      );
+      return { card, files };
+    },
+    restore({ card, files }) {
+      ref = card.ref;
+      fields.to.value = card.t;
+      fields.from.value = card.f;
+      fields.wish.value = card.h;
+      fields.letter.value = card.lt;
+      $('named').checked = card.nameFireworks;
+      $('extra').open = false;
+      for (const p of photos) URL.revokeObjectURL(p.url);
+      photos.length = 0;
+      for (const file of files) {
+        const blob = new Blob([file.bytes], { type: file.type });
+        photos.push({ blob, url: URL.createObjectURL(blob) });
+      }
+      thumbs();
+      update();
+    },
+  });
+  function open(notice = '') {
+    $('notice').textContent = typeof notice === 'string' ? notice : '';
+    wallet.refresh();
     editor.showModal();
     editor.scrollTop = 0;
     fields.to.focus({ preventScroll: true });
   }
   function update() {
+    const named = $('named').checked;
+    fields.to.setCustomValidity(
+      named && !/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(fields.to.value)
+        ? t('请填写要在夜空中绽放的名字。', 'Enter a name for the fireworks.')
+        : '',
+    );
+    const attached = [];
+    if (fields.letter.value.trim()) attached.push(t('长信', 'Letter'));
+    if (photos.length)
+      attached.push(
+        t(photos.length + ' 张照片', photos.length + (photos.length === 1 ? ' photo' : ' photos')),
+      );
+    $('attachments').textContent = attached.length
+      ? t('已附', '') + attached.join(t('、', ' + '))
+      : emptyAttachments;
+    const same = request && request.local === JSON.stringify(draft());
+    let action = t('生成 · ', 'Create · ') + wallet.costLabel;
+    if (same) action = request.sent ? t('查看链接', 'View link') : t('重试生成', 'Retry');
+    else if (!Number.isInteger(wallet.points)) action = t('查询积分', 'Check points');
+    else if (wallet.points < wallet.cost) action = t('充值 · ', 'Top up · ') + wallet.price;
+    $('unlock').textContent = action;
+    if (!busy) label.textContent = named ? action : readyLabel;
     $('count').textContent = fields.wish.value.length + '/80';
-    fields.wish.setCustomValidity(fields.wish.value.trim() ? '' : t('请写一句祝福。', 'Please write a wish.'));
+    fields.wish.setCustomValidity(
+      fields.wish.value.trim() ? '' : t('请写一句祝福。', 'Please write a wish.'),
+    );
   }
   function draft() {
     return {
       occasion: 'ny2027',
+      ref,
+      nameFireworks: $('named').checked,
       l: t('zh', 'en'),
       t: fields.to.value.trim(),
       f: fields.from.value.trim(),
@@ -176,7 +244,7 @@ export function setupStudio(t, preview) {
     form.setAttribute('aria-busy', String(on));
     for (const el of fields) el.disabled = on;
     editor.querySelector('.close').disabled = on;
-    if (!on) label.textContent = readyLabel;
+    if (!on) update();
   }
   function thumbs() {
     $('thumbnails').replaceChildren(
@@ -198,6 +266,7 @@ export function setupStudio(t, preview) {
       }),
     );
     $('choose').hidden = photos.length === 3;
+    update();
   }
   $('choose').onclick = () => $('photos').click();
   $('photos').onchange = async (e) => {
@@ -225,52 +294,147 @@ export function setupStudio(t, preview) {
     fields.wish.value = presets[++index % presets.length];
     update();
   };
-  fields.wish.oninput = update;
+  fields.letter.oninput =
+    fields.from.oninput =
+    fields.wish.oninput =
+    fields.to.oninput =
+    $('named').onchange =
+      update;
+  form.addEventListener('input', () => {
+    $('notice').textContent = '';
+  });
   update();
   editor.addEventListener('cancel', (e) => {
     if (busy) e.preventDefault();
   });
   $('preview').onclick = () => {
     if (!form.reportValidity()) return;
+    track('preview', '', $('named').checked ? 'name' : 'standard');
     editor.close();
     preview(draft());
   };
+  function showLink(card, id, shareUrl, notice = '') {
+    published = card;
+    publishedId = id;
+    $('check').href = shareUrl;
+    $('url').value = shareUrl + '?via=link';
+    $('qr').hidden = !window.drawQrToCanvas?.($('qr'), shareUrl + '?via=qr');
+    $('poster').hidden = $('qr').hidden;
+    $('shareMessage').textContent = $('qr').hidden
+      ? t('将下方链接发给对方，收到链接的人都能查看。', 'Anyone with the link can open your card.')
+      : t(
+          '扫码或发送下方链接，收到链接的人都能查看。',
+          'Scan or share the link. Anyone with it can open the card.',
+        );
+    $('native').hidden = !navigator.share;
+    status.textContent = notice;
+    if (editor.open) editor.close();
+    share.showModal();
+  }
+  function clearPending() {
+    try {
+      sessionStorage.removeItem(pendingPublish);
+    } catch {}
+  }
+  // An interrupted POST can commit before the browser sees the response.
+  // Only look up its receipt on reload. Never re-submit a paid action.
+  async function recoverLink() {
+    if (busy) return;
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(pendingPublish));
+      if (!pending?.key) return;
+      const res = await fetch('/api/ny/wallet', { headers: { 'X-Publish-Key': pending.key } });
+      if (!res.ok) return;
+      const { receipt: id, points } = await res.json();
+      if (!id || JSON.parse(sessionStorage.getItem(pendingPublish))?.key !== pending.key) return;
+      remember(pending, id);
+      clearPending();
+      wallet.set(points);
+      if (!document.querySelector('dialog[open]') && !document.body.classList.contains('playing')) {
+        showLink(
+          pending,
+          id,
+          location.origin + '/c/' + id,
+          t('已找回上次生成的链接，没有重复扣分。', 'Recovered your last link. No extra points were used.'),
+        );
+      }
+    } catch {}
+  }
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (busy) return;
     const card = draft();
+    if (card.nameFireworks && request?.sent && request.local === JSON.stringify(card)) {
+      editor.close();
+      share.showModal();
+      return;
+    }
+    const local = JSON.stringify(card);
     lock(true);
     label.textContent = t('生成中…', 'Creating…');
     error.textContent = '';
     try {
+      if (card.nameFireworks) {
+        const canSpend = wallet.points >= wallet.cost;
+        const balance = await wallet.refresh();
+        if (!Number.isInteger(balance)) throw new Error('balance');
+        if (balance < wallet.cost && request?.local !== local) return wallet.topup();
+        // Don't spend if a different tab just paid and this button still said “Top up”.
+        if (!canSpend && balance >= wallet.cost && request?.local !== local) return;
+      }
       card.ph = [];
       for (const p of photos) {
         if (!p.remote) p.remote = (await post('upload', p.blob, p.blob.type)).url;
         if (!p.remote) throw new Error('upload');
         card.ph.push({ url: p.remote });
       }
-      const { id, shareUrl } = await post('cards', JSON.stringify(card));
+      if (card.nameFireworks) {
+        const fingerprint = JSON.stringify(card);
+        if (fingerprint !== request?.fingerprint) {
+          if (wallet.points < wallet.cost) return wallet.topup();
+          request = { fingerprint, key: crypto.randomUUID(), local };
+        }
+        card.requestId = request.key;
+        card.expectedPoints = wallet.cost;
+        try {
+          sessionStorage.setItem(pendingPublish, JSON.stringify({ key: request.key, t: card.t, f: card.f }));
+        } catch {}
+      }
+      const { id, shareUrl, points } = await post('cards', JSON.stringify(card));
       if (!id || !shareUrl) throw new Error('link');
-      published = card;
+      if (card.nameFireworks) {
+        request.sent = true;
+        wallet.set(points);
+      } else request = null;
       remember(card, id);
-      $('url').value = $('check').href = shareUrl;
-      $('qr').hidden = !window.drawQrToCanvas?.($('qr'), shareUrl);
-      $('poster').hidden = $('qr').hidden;
-      $('shareMessage').textContent = $('qr').hidden
-        ? t('将下方链接发给对方，收到链接的人都能查看。', 'Anyone with the link can open your card.')
+      if (card.nameFireworks) clearPending();
+      showLink(card, id, shareUrl, card.nameFireworks ? wallet.receipt : '');
+    } catch (err) {
+      if (err.status === 402 && card.nameFireworks) {
+        clearPending();
+        request = null;
+        await wallet.refresh();
+        return wallet.topup();
+      }
+      if (err.status === 409 && card.requestId) {
+        clearPending();
+        request = null;
+        error.textContent = t(
+          '所需积分已变动，本次未扣分。请保存文案并刷新页面。',
+          'The points cost changed. No points were spent. Save your text and refresh.',
+        );
+        editor.scrollTop = editor.scrollHeight;
+        return;
+      }
+      error.textContent = card.requestId
+        ? t(
+            '未收到生成结果。请保持内容不变并重试，不会重复扣分。',
+            'No response yet. Retry without editing to avoid spending twice.',
+          )
         : t(
-            '扫码或发送下方链接，收到链接的人都能查看。',
-            'Scan or share the link. Anyone with it can open the card.',
+            '没有生成链接。内容还在，请检查网络后重试。',
+            'Link not created. Your work is here. Check your connection and try again.',
           );
-      $('native').hidden = !navigator.share;
-      status.textContent = '';
-      editor.close();
-      share.showModal();
-    } catch {
-      error.textContent = t(
-        '没有生成链接。内容还在，请检查网络后重试。',
-        'Link not created. Your work is here. Check your connection and try again.',
-      );
       editor.scrollTop = editor.scrollHeight;
     } finally {
       lock(false);
@@ -279,6 +443,7 @@ export function setupStudio(t, preview) {
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText($('url').value);
+      track('share', publishedId, 'link');
       status.textContent = t('链接已复制', 'Link copied');
     } catch {
       $('url').focus();
@@ -288,7 +453,11 @@ export function setupStudio(t, preview) {
   };
   $('native').onclick = async () => {
     try {
-      await navigator.share({ title: t('新年快乐 · 悦笺', 'Happy New Year · Yayble'), url: $('url').value });
+      await navigator.share({
+        title: t('新年快乐 · 悦笺', 'Happy New Year · Yayble'),
+        url: $('check').href + '?via=native',
+      });
+      track('share', publishedId, 'native');
     } catch (err) {
       if (err.name !== 'AbortError')
         status.textContent = t('请改用复制链接。', 'Try copying the link instead.');
@@ -297,17 +466,23 @@ export function setupStudio(t, preview) {
   $('poster').onclick = async () => {
     try {
       await poster(t, published);
+      track('share', publishedId, 'qr');
     } catch {
       status.textContent = t('海报生成失败，请稍后再试。', 'Couldn’t create the poster. Please try again.');
     }
   };
-  for (const b of document.querySelectorAll('[data-write]')) b.onclick = open;
+  for (const b of document.querySelectorAll('[data-write]')) b.onclick = () => open();
+  window.addEventListener('focus', () => {
+    if (editor.open && !busy) wallet.refresh();
+  });
   renderCards(loadCards());
-  if (location.hash === '#reply' || location.hash === '#write') {
+  recoverLink();
+  if (!wallet.resume() && (location.hash === '#reply' || location.hash === '#write')) {
     if (location.hash === '#reply') {
       try {
         const reply = JSON.parse(sessionStorage.getItem('yayble-reply'));
         sessionStorage.removeItem('yayble-reply');
+        ref = reply?.ref;
         fields.to.value = reply?.t || '';
         fields.from.value = reply?.f || '';
       } catch {}
@@ -315,5 +490,21 @@ export function setupStudio(t, preview) {
     history.replaceState(null, '', location.pathname + location.search);
     open();
   }
-  return { open };
+  return {
+    open,
+    submit: () => form.requestSubmit(),
+    selectNameEffect() {
+      $('named').checked = true;
+      update();
+    },
+  };
+}
+
+export function track(kind, id, source) {
+  fetch('/api/ny/event', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind, id, source }),
+  }).catch(() => {});
 }

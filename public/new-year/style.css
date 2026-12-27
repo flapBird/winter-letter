@@ -174,9 +174,13 @@ nav {
   font-size: 15px;
   color: #d8deec;
 }
-nav a {
+nav a,
+#pointsMenu {
   position: relative;
   padding: 12px 0;
+}
+#pointsMenu {
+  justify-content: flex-start;
 }
 nav [aria-current] {
   color: var(--gold);
@@ -447,7 +451,8 @@ body:not(.playing) .book {
 .inside {
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, #fff5cf 0%, #c8975e7a 5%, #12234999 33%, #040e26 72%), #091637;
+  background:
+    radial-gradient(ellipse at center, #fff5cf 0%, #c8975e7a 5%, #12234999 33%, #040e26 72%), #091637;
   box-shadow:
     0 1px #edce95,
     0 3px #483920,
@@ -693,6 +698,7 @@ body:not(.playing) .book {
   line-height: 1.36;
   margin: 0.35em auto;
   white-space: pre-line;
+  text-wrap: balance;
 }
 #salute::before,
 #salute::after {
@@ -1644,5 +1650,267 @@ noscript {
   *::before,
   *::after {
     transition: none !important;
+  }
+}
+
+/* The optional effect and wallet live inside the composer. */
+#nameOption,
+#offer,
+.topup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#nameOption {
+  cursor: pointer;
+  padding: 5px 0 14px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+#nameOption:has(:checked),
+#nameOption .icon,
+#nameOption strong,
+#wallet,
+.topup strong {
+  color: var(--gold);
+}
+#nameOption span,
+.topup > div {
+  flex: 1;
+}
+#nameOption small,
+.topup small {
+  display: block;
+  color: var(--body);
+  font-size: 12px;
+}
+#nameOption strong {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#named {
+  appearance: none;
+  background: #283857;
+  margin: 0;
+  padding: 3px;
+  width: 40px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+#named::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--paper);
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+#named:checked {
+  background: var(--gold);
+}
+#named:checked::before {
+  transform: translateX(16px);
+  background: #182035;
+}
+#offer {
+  font-size: 13px;
+  justify-content: space-between;
+  color: var(--body);
+  margin-top: 4px;
+}
+#wallet {
+  padding: 10px 0;
+  gap: 4px;
+  font-size: inherit;
+  flex-shrink: 0;
+}
+#wallet svg {
+  width: 14px;
+}
+.points-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--body);
+  font-size: 13px;
+}
+#currentBalance {
+  color: var(--gold);
+}
+.topup {
+  margin: 20px auto;
+  padding: 14px 20px;
+  background: #09142caa;
+  border-radius: 12px;
+}
+.topup strong {
+  font: 24px var(--serif);
+}
+.topup button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 20px;
+}
+.topup button:disabled {
+  opacity: 0.4;
+}
+#checkout .actions {
+  margin-top: 20px;
+}
+#forward,
+#unlock {
+  border-radius: 28px;
+  padding: 0 20px;
+  min-height: 48px;
+}
+#forward {
+  color: var(--gold);
+  text-shadow:
+    0 1px 6px #000,
+    0 0 12px #08122b;
+  background: radial-gradient(ellipse, #03091dc7 15%, transparent 72%);
+}
+#notice {
+  color: var(--gold);
+}
+#notice:empty {
+  display: none;
+}
+#offer button:focus-visible {
+  outline-offset: 0;
+}
+@media (max-height: 680px) {
+  #checkout,
+  #share {
+    padding-block: 20px;
+  }
+  #checkout h2,
+  #share h2 {
+    margin: 4px 0 12px;
+  }
+  #checkout p,
+  #share p {
+    margin-block: 10px;
+  }
+  #checkout p:empty,
+  #share p:empty {
+    display: none;
+  }
+  #checkout .topup {
+    margin: 12px auto;
+    padding: 10px 14px;
+  }
+  #checkout .actions {
+    margin-top: 14px;
+  }
+  #checkout .fine {
+    font-size: 13px;
+  }
+  #qr {
+    width: 134px;
+  }
+  #share .actions + .actions {
+    margin-top: 10px;
+  }
+  #url {
+    margin-bottom: 12px;
+  }
+  #editor h2 {
+    font-size: 23px;
+    margin: 4px 0 14px;
+  }
+  #editor label {
+    margin-bottom: 9px;
+  }
+  #editor input:not(#named),
+  #editor textarea {
+    padding: 8px 10px;
+  }
+  #editor #nameOption {
+    padding: 4px 0 10px;
+  }
+  #editor textarea[name='wish'] {
+    height: 72px;
+  }
+}
+@media (max-width: 760px) {
+  #forward,
+  #unlock {
+    font-size: 14px;
+    padding: 0 11px;
+    min-height: 44px;
+  }
+  .playing #motion {
+    position: static;
+  }
+  #show.attached:has(#forward, #unlock:not([hidden])) #launch {
+    display: none;
+  }
+  #show.attached #forward,
+  #show.attached #unlock {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-height: 39px;
+  }
+  #show.attached #unlock {
+    padding: 0 32px;
+  }
+  #show.attached .actions:has(#forward, #unlock:not([hidden])) {
+    display: grid;
+    grid-template-columns: auto auto auto;
+  }
+}
+@media (max-width: 480px) {
+  #nameOption {
+    gap: 8px;
+  }
+  #reply:has(~ #forward) svg {
+    display: none;
+  }
+  #offer {
+    font-size: 12px;
+  }
+  #finale .actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  #nameOption .icon,
+  #show:not(.attached) #forward .icon,
+  #show:has(#unlock:not([hidden])) #reply svg {
+    display: none;
+  }
+  #forward,
+  #unlock,
+  #reply {
+    padding: 0 9px;
+  }
+  #show.attached #read,
+  #show.attached #reply {
+    padding: 0 8px;
+  }
+  #show.attached #reply,
+  #show.attached #read,
+  #forward {
+    font-size: 13px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  #show.attached .actions:has(#forward, #unlock:not([hidden])) {
+    display: flex;
+  }
+  #show.attached #unlock {
+    padding: 0 14px;
+  }
+  #show.attached #read,
+  #show.attached #reply {
+    padding: 0 14px;
   }
 }

@@ -20,6 +20,10 @@ import {
   buildRobotsTxt,
 } from './seo-pages.js';
 import { localizeHomeHtml } from './home-i18n.js';
+import { pointsSku, pointUnit, maxUnits, fireworksCost } from './new-year-offer.js';
+import {
+  nySchema, pointBalance, publishNamed, findReceipt, record, activity, attribution, metrics,
+} from './new-year-store.js';
 import { newYearResponse } from './new-year.js';
 
 // 公开信息页（定价 / 服务条款 / 隐私政策）：免登录可访问，Waffo 店铺审核要求
@@ -44,9 +48,10 @@ function randomId(len = 8) {
   return out;
 }
 
-// ── 收费点（三个 SKU）：单张精致版解锁 / 亲友包 5 张 / 节日包 10 张 ──
+// 元旦积分仅按已支付订单累加，不写入圣诞精致版额度。
 // 美元价按汇率约 6.6 CNY/USD 与人民币价对齐（¥19.9≈$2.99、¥79≈$11.99、¥119≈$17.99）
 const SKUS = {
+  [pointsSku]: pointUnit,
   single: {
     credits: 1,
     price: { cny: 1990, usd: 299 },
@@ -69,12 +74,12 @@ const DEVICE_COOKIE = 'wl_did';
 const DEVICE_MAX_AGE = 31536000; // 1 年
 
 function publicSkus() {
-  return Object.entries(SKUS).map(([id, s]) => ({ id, credits: s.credits, price: s.price }));
+  return Object.entries(SKUS).filter(([id]) => id !== pointsSku).map(([id, s]) => ({ id, credits: s.credits, price: s.price }));
 }
 
 function formatMoney(amount, currency) {
   if (currency === 'usd') return '$' + (amount / 100).toFixed(2);
-  return '¥' + (amount % 100 === 0 ? String(amount / 100) : (amount / 100).toFixed(1));
+  return '¥' + String(amount / 100);
 }
 
 function getDevice(request) {
@@ -153,7 +158,13 @@ async function waffoRequest(env, method, path, body) {
   return { ok: res.ok, status: res.status, data };
 }
 
+function checkoutReturn(origin, lang, sku, id, cancel = false) {
+  if (sku === pointsSku) return origin + (lang === 'en' ? '/' : '/zh') + '?points=' + encodeURIComponent(id) + (cancel ? '&cancel=1' : '');
+  return origin + '/?lang=' + lang + (cancel ? '' : '&paid=1&order=' + encodeURIComponent(id));
+}
+
 function waffoProductId(env, sku) {
+  if (sku === pointsSku) return env.WAFFO_PRODUCT_POINTS || '';
   // 亲友包可单独配 WAFFO_PRODUCT_PACK5；未配置时回退到单张产品（金额仍由下方 priceSnapshot 锁定）
   const fallback = env.WAFFO_PRODUCT_ID || '';
   if (sku === 'pack10') return env.WAFFO_PRODUCT_PACK10 || fallback;
@@ -165,7 +176,7 @@ async function createWaffoCheckout(env, order, productId) {
   const payload = {
     productId,
     currency: String(order.currency || 'usd').toUpperCase(), // USD / CNY
-    successUrl: `${order.origin}/?lang=${order.lang}&paid=1&order=${order.orderId}`,
+    successUrl: checkoutReturn(order.origin, order.lang, order.sku, order.orderId),
     metadata: { orderId: order.orderId, sku: order.sku },
     orderMerchantExternalId: order.orderId,
     language: order.lang === 'en' ? 'en' : 'zh-Hans',
@@ -233,14 +244,23 @@ async function walletCredits(env, did) {
 }
 
 // 幂等入账：订单从 pending → paid 只生效一次；额度发放以 order_id 为主键去重
-async function markOrderPaid(env, orderId, providerOrderId = '') {
+async function markOrderPaid(env, orderId, providerOrderId = '', provider, payment) {
   if (!orderId) return false;
+  const purchase = await env.DB.prepare('SELECT provider, provider_order_id, device_id, sku, amount, currency FROM orders WHERE id = ?1').bind(orderId).first();
+  if (!purchase || purchase.provider !== provider) return false;
+  if (purchase.sku === pointsSku && provider === 'stripe' &&
+      (payment?.payment_status !== 'paid' || payment.id !== purchase.provider_order_id ||
+       payment.currency !== purchase.currency || payment.amount_total !== purchase.amount)) return false;
   const now = Date.now();
   const upd = await env.DB.prepare(
     "UPDATE orders SET status = 'paid', paid_at = ?2, provider_order_id = CASE WHEN ?3 != '' THEN ?3 ELSE provider_order_id END WHERE id = ?1 AND status = 'pending'",
   )
     .bind(orderId, now, String(providerOrderId || ''))
     .run();
+  if (purchase.sku === pointsSku) {
+    await record(env.DB, provider === 'mock' ? 'test_paid' : 'paid', orderId, purchase.device_id, provider);
+    return true;
+  }
   await env.DB.prepare(
     "INSERT OR IGNORE INTO credit_grants (order_id, device_id, credits, created_at) SELECT id, device_id, credits, ?2 FROM orders WHERE id = ?1 AND status = 'paid'",
   )
@@ -252,8 +272,8 @@ async function markOrderPaid(env, orderId, providerOrderId = '') {
 async function createStripeCheckout(env, order) {
   const params = new URLSearchParams();
   params.set('mode', 'payment');
-  params.set('success_url', `${order.origin}/?lang=${order.lang}&paid=1&order=${order.orderId}`);
-  params.set('cancel_url', `${order.origin}/?lang=${order.lang}`);
+  params.set('success_url', checkoutReturn(order.origin, order.lang, order.sku, order.orderId));
+  params.set('cancel_url', checkoutReturn(order.origin, order.lang, order.sku, order.orderId, true));
   params.set('customer_email', order.email);
   params.set('client_reference_id', order.orderId);
   params.set('metadata[order_id]', order.orderId);
@@ -317,7 +337,7 @@ function mockCheckoutHtml(order) {
   const esc = (s) =>
     String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const title = en ? 'Mock Checkout · Yayble' : '模拟收银台 · 悦笺';
-  const cancelHref = `/?lang=${order.lang}`;
+  const cancelHref = checkoutReturn('', order.lang, order.sku, order.id, true);
   return `<!DOCTYPE html>
 <html lang="${en ? 'en' : 'zh-CN'}">
 <head>
@@ -353,7 +373,7 @@ function mockCheckoutHtml(order) {
     <h1>${en ? 'Confirm your order' : '确认支付订单'}</h1>
     <p class="sub">${en ? 'This is the built-in mock checkout used when no payment provider is configured.' : '当前未配置真实支付通道，使用内置模拟收银台完成流程测试。'}</p>
     <div class="row"><span>${en ? 'Item' : '商品'}</span><strong>${esc(sku.name[order.lang] || sku.name.zh)}</strong></div>
-    <div class="row"><span>${en ? 'Premium unlocks' : '精致额度'}</span><strong>× ${sku.credits}</strong></div>
+    <div class="row"><span>${order.sku === pointsSku ? (en ? 'Points' : '积分') : (en ? 'Premium unlocks' : '精致额度')}</span><strong>× ${order.credits}</strong></div>
     <div class="row"><span>${en ? 'Receipt email' : '收据邮箱'}</span><strong>${esc(order.email)}</strong></div>
     <div class="row total"><span>${en ? 'Total' : '合计'}</span><span>${price}</span></div>
     <form class="actions" method="POST" action="/api/pay/mock/confirm">
@@ -370,6 +390,7 @@ function mockCheckoutHtml(order) {
 async function ensureSchema(env) {
   if (schemaInitialized || !env.DB) return;
   await env.DB.batch([
+    ...nySchema.map((sql) => env.DB.prepare(sql)),
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS cards (
         id TEXT PRIMARY KEY,
@@ -867,6 +888,31 @@ export default {
 
     // ── 4.5 精致版付费：钱包 / 订单 / 模拟收银台 / Stripe Webhook ──
 
+    if (pathname === '/admin/ny2027' && request.method === 'GET')
+      return env.ASSETS.fetch(new Request(new URL('/new-year/stats.html', url.origin)));
+    if (pathname === '/api/ny/stats' && request.method === 'GET') {
+      if (!env.FEEDBACK_ADMIN_KEY || request.headers.get('X-Admin-Key') !== env.FEEDBACK_ADMIN_KEY)
+        return jsonResp({ error: 'forbidden' }, 403);
+      await ensureSchema(env);
+      const days = Number(url.searchParams.get('days'));
+      return jsonResp(await metrics(env.DB, [1, 7, 30, 90].includes(days) ? days : 7));
+    }
+    if ((pathname === '/api/ny/wallet' && request.method === 'GET') ||
+        (pathname === '/api/ny/event' && request.method === 'POST')) {
+      if (!env.DB) return jsonResp({ error: 'missing_db' }, 500);
+      await ensureSchema(env);
+      const did = getDevice(request) || crypto.randomUUID();
+      const headers = getDevice(request) ? {} : { 'Set-Cookie': deviceCookie(did, url) };
+      if (pathname.endsWith('/wallet')) {
+        const key = request.headers.get('X-Publish-Key');
+        const receipt = /^[a-z0-9-]{16,64}$/i.test(key || '') ? await findReceipt(env.DB, did, key) : undefined;
+        return jsonResp({ points: await pointBalance(env.DB, did), receipt }, 200, headers);
+      }
+      if (!request.headers.get('content-type')?.startsWith('application/json')) return jsonResp({}, 415);
+      const ok = await activity(env.DB, did, await request.json().catch(() => null));
+      return jsonResp({ ok }, ok ? 200 : 400, headers);
+    }
+
     // 读取当前匿名设备的精致额度（首次访问下发 HttpOnly 设备 Cookie）
     if (pathname === '/api/wallet' && request.method === 'GET') {
       if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
@@ -876,7 +922,7 @@ export default {
       if (!did) did = freshDid;
       const credits = await walletCredits(env, did);
       const emailRow = await env.DB.prepare(
-        'SELECT email FROM orders WHERE device_id = ?1 ORDER BY created_at DESC LIMIT 1',
+        "SELECT email FROM orders WHERE device_id = ?1 AND sku != 'ny_points' ORDER BY created_at DESC LIMIT 1",
       )
         .bind(did)
         .first();
@@ -894,13 +940,17 @@ export default {
       } catch {
         return jsonResp({ error: 'Invalid JSON' }, 400);
       }
-      const sku = SKUS[body.sku];
+      const sku = typeof body?.sku === 'string' && Object.hasOwn(SKUS, body.sku) && SKUS[body.sku];
       if (!sku) return jsonResp({ error: 'unknown_sku' }, 400);
       const email = String(body.email || '').trim().toLowerCase().slice(0, 120);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonResp({ error: 'invalid_email' }, 400);
       const lang = body.lang === 'en' ? 'en' : 'zh';
       const currency = lang === 'en' ? 'usd' : 'cny';
-      const amount = sku.price[currency];
+      const points = body.sku === pointsSku;
+      const quantity = points ? body.quantity : 1;
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxUnits) return jsonResp({ error: 'invalid_quantity' }, 400);
+      const amount = sku.price[currency] * quantity;
+      const credits = sku.credits * quantity;
       let did = getDevice(request);
       const freshDid = did ? '' : crypto.randomUUID();
       if (!did) did = freshDid;
@@ -908,6 +958,15 @@ export default {
       const orderId = 'ord_' + randomId(12);
       const now = Date.now();
       const provider = payProvider(env);
+      if (points && body.expectedAmount !== undefined && body.expectedAmount !== amount)
+        return jsonResp({ error: 'price_changed' }, 409);
+      if (points && freshDid) return jsonResp({ error: 'cookies_required' }, 400);
+      if (points && provider === 'mock' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+        return jsonResp({ error: 'payments_unavailable' }, 503);
+      }
+      if (points && ((provider === 'waffo' && !env.WAFFO_WEBHOOK_PUBLIC_KEY) ||
+                     (provider === 'stripe' && !env.STRIPE_WEBHOOK_SECRET)))
+        return jsonResp({ error: 'webhook_not_configured' }, 503);
       const productId = provider === 'waffo' ? waffoProductId(env, body.sku) : '';
       if (provider === 'waffo' && !productId) {
         return jsonResp({ error: 'product_not_configured' }, 503);
@@ -915,7 +974,7 @@ export default {
       await env.DB.prepare(
         'INSERT INTO orders (id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)',
       )
-        .bind(orderId, provider, '', did, email, body.sku, amount, currency, sku.credits, 'pending', lang, now)
+        .bind(orderId, provider, '', did, email, body.sku, amount, currency, credits, 'pending', lang, now)
         .run();
 
       let checkoutUrl = '';
@@ -954,7 +1013,11 @@ export default {
       }
 
       const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
-      return jsonResp({ orderId, checkoutUrl, credits: sku.credits, amount, currency }, 201, headers);
+      if (points) {
+        const [source, parent] = await attribution(env.DB, did, body.ref);
+        await record(env.DB, provider === 'mock' ? 'test_checkout' : 'checkout', orderId, did, source, parent);
+      }
+      return jsonResp({ orderId, checkoutUrl, credits, amount, currency }, 201, headers);
     }
 
     // 查询订单状态（仅限下单设备）
@@ -989,9 +1052,9 @@ export default {
       )
         .bind(orderId)
         .first();
-      if (!row || row.provider !== 'mock') return new Response('Order not found', { status: 404 });
+      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && row.device_id !== getDevice(request))) return new Response('Order not found', { status: 404 });
       if (row.status === 'paid') {
-        return Response.redirect(`${url.origin}/?lang=${row.lang}&paid=1&order=${encodeURIComponent(row.id)}`, 303);
+        return Response.redirect(checkoutReturn(url.origin, row.lang, row.sku, row.id), 303);
       }
       return new Response(mockCheckoutHtml(row), {
         status: 200,
@@ -1005,11 +1068,11 @@ export default {
       await ensureSchema(env);
       const params = new URLSearchParams(await request.text());
       const orderId = params.get('order') || '';
-      const row = await env.DB.prepare('SELECT id, provider, lang FROM orders WHERE id = ?1').bind(orderId).first();
-      if (!row || row.provider !== 'mock') return new Response('Order not found', { status: 404 });
-      await markOrderPaid(env, orderId);
+      const row = await env.DB.prepare('SELECT id, provider, lang, sku, device_id FROM orders WHERE id = ?1').bind(orderId).first();
+      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && row.device_id !== getDevice(request))) return new Response('Order not found', { status: 404 });
+      await markOrderPaid(env, orderId, '', 'mock');
       return Response.redirect(
-        `${url.origin}/?lang=${row.lang === 'en' ? 'en' : 'zh'}&paid=1&order=${encodeURIComponent(orderId)}`,
+        checkoutReturn(url.origin, row.lang, row.sku, orderId),
         303,
       );
     }
@@ -1030,7 +1093,7 @@ export default {
       const session = evt?.data?.object || {};
       if (evt?.type === 'checkout.session.completed' || evt?.type === 'checkout.session.async_payment_succeeded') {
         const orderId = session?.metadata?.order_id || session?.client_reference_id || '';
-        if (orderId) await markOrderPaid(env, orderId, session?.id || '');
+        if (orderId) await markOrderPaid(env, orderId, session?.id || '', 'stripe', session);
       }
       return jsonResp({ received: true });
     }
@@ -1057,7 +1120,7 @@ export default {
       if (evt?.eventType === 'order.completed') {
         const d = evt.data || {};
         const orderId = d.orderMetadata?.orderId || d.orderMerchantExternalId || '';
-        if (orderId) await markOrderPaid(env, orderId, d.orderId || evt.eventId || '');
+        if (orderId) await markOrderPaid(env, orderId, d.orderId || evt.eventId || '', 'waffo');
       }
       return jsonResp({ received: true });
     }
@@ -1216,8 +1279,33 @@ export default {
           : [],
       };
 
+      if (clean.occasion && body.nameFireworks === true) {
+        clean.t = clean.t.trim();
+        if (!/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(clean.t) || clean.t.length > 24 ||
+            clean.th || clean.ph.length > FREE_PHOTO_LIMIT)
+          return jsonResp({ error: 'invalid_name_card' }, 400);
+        const did = getDevice(request);
+        if (!did) return jsonResp({ error: 'points_required' }, 402);
+        if (typeof body.requestId !== 'string' || !/^[a-z0-9-]{16,64}$/i.test(body.requestId))
+          return jsonResp({ error: 'request_key_required' }, 400);
+        clean.nameFireworks = true;
+        // An older tab can recover a receipt, but must not spend at a different price.
+        const priceChanged = body.expectedPoints !== undefined && body.expectedPoints !== fireworksCost;
+        const id = priceChanged
+          ? await findReceipt(env.DB, did, body.requestId)
+          : await publishNamed(env.DB, did, body.requestId, randomId(10), clean, Date.now());
+        if (!id && priceChanged) return jsonResp({ error: 'points_cost_changed' }, 409);
+        if (!id) return jsonResp({ error: 'points_required' }, 402);
+        const [source, parent] = await attribution(env.DB, did, body.ref);
+        await record(env.DB, 'create', id, did, source, parent);
+        await record(env.DB, 'named', id, did, source, parent);
+        return jsonResp({ id, shareUrl: url.origin + '/c/' + id, premium: true, points: await pointBalance(env.DB, did) }, 201);
+      }
+
       // 精致版素材判定（服务端强制校验，不信任前端）：非经典主题 或 照片超过 3 张
       const needsPremium = clean.th > 0 || clean.ph.length > FREE_PHOTO_LIMIT;
+      // A New Year card must never consume a Christmas unlock.
+      if (clean.occasion && needsPremium) return jsonResp({ error: 'unsupported_new_year_upgrade' }, 402);
       let did = getDevice(request);
       const freshDid = did ? '' : crypto.randomUUID();
       if (!did) did = freshDid;
@@ -1272,6 +1360,10 @@ export default {
           .run();
       }
 
+      if (clean.occasion) {
+        const [source, parent] = await attribution(env.DB, did, body.ref);
+        await record(env.DB, 'create', id, did, source, parent);
+      }
       const credits = await walletCredits(env, did);
       const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
       return jsonResp({ id, shareUrl: `${url.origin}/c/${id}`, premium, credits }, 201, headers);

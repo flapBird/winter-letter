@@ -73,3 +73,25 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 
 CREATE INDEX IF NOT EXISTS idx_feedback_created ON feedback (created_at);
+
+-- 2027 元旦积分流水与匿名转化统计
+CREATE TABLE IF NOT EXISTS ny_spends (
+  device_id TEXT NOT NULL,
+  request_id TEXT NOT NULL,
+  card_id TEXT NOT NULL UNIQUE,
+  points INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY(device_id, request_id)
+);
+
+CREATE TABLE IF NOT EXISTS ny_events (
+  kind TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  device_id TEXT NOT NULL,
+  source TEXT NOT NULL,
+  parent_id TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY(kind, item_id, device_id, source)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ny_events_time ON ny_events(created_at);

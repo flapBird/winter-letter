@@ -49,13 +49,14 @@ export function createSound(score, button) {
     });
   }
 
-  function start() {
+  function start(named = false) {
     stopEffects();
     lastBurst = -1;
     queue = [
       [4.37, 0.28, 0.19, 1],
       [7.28, 0.72, 0.14, 0.92],
     ];
+    if (named) queue.push([8.58, 0.32, 0.09, 1.19], [9.64, 0.6, 0.15, 0.97]);
     score.currentTime = 0;
     if (!muted) play(true);
   }

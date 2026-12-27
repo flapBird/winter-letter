@@ -1,5 +1,5 @@
 import { createNight, smooth, clamp } from './night.js';
-import { setupStudio } from './studio.js';
+import { setupStudio, track } from './studio.js';
 import { createSound } from './sound.js';
 
 // Some early offline Christmas links only carried a fragment. The server
@@ -36,9 +36,10 @@ const night = createNight($('sky'), $('dust'), year);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const received = $('giftData') ? JSON.parse($('giftData').textContent) : null;
 const demo = {
-  t: t('亲爱的你', 'you'),
-  f: t('想念你的朋友', 'a friend who misses you'),
-  h: t('新年快乐！\n愿我们岁岁常相见。', 'Happy New Year! Here’s to more time together.'),
+  nameFireworks: true,
+  t: t('小雨', 'Sophie'),
+  f: t('阿远', 'Alex'),
+  h: t('新年快乐！\n愿你岁岁欢愉，常安常乐。', 'Happy New Year! Here’s to more time together.'),
 };
 let active,
   studio,
@@ -70,9 +71,12 @@ const sound = createSound($('score'), $('music'));
 function sizeMessage() {
   // Fit even a full-length wish and two names above the controls on short screens.
   if (active === demo) $('wish').style.whiteSpace = mobile ? 'pre-line' : 'normal';
+  const stillName = !!(paused && skipped && active.nameFireworks);
+  if (active.nameFireworks) $('salute').textContent = stillName ? '2027' : t('致 ', 'For ') + active.t;
+  year.setAttribute('aria-label', stillName ? active.t : '2027');
   year.style.fontSize = '';
   for (const el of dedication) el.style.fontSize = '';
-  const limit = height * 0.54;
+  const limit = height * (width <= 760 && show.classList.contains('attached') ? 0.49 : 0.54);
   const base = parseFloat(getComputedStyle(year).fontSize);
   if (message.offsetHeight > limit) {
     year.style.fontSize = base * 0.72 + 'px';
@@ -91,12 +95,24 @@ function sizeMessage() {
   );
   const bottom = message.getBoundingClientRect().bottom;
   target = {
+    stillName,
     cy: box.top + box.height * 0.5,
     font: parseFloat(getComputedStyle(year).fontSize),
     textY: (box.bottom + bottom) * 0.5,
     textH: bottom - box.bottom,
     textW: lineWidth,
   };
+  if (stillName) {
+    // Recompose a motion-free card on rotation. Keep the two bursts in the
+    // space between the top bar and the actual first line, even on short phones.
+    const top = height < 620 ? 52 : 64;
+    const clearance = Math.max(0, box.top - top);
+    const radius = mobile ? Math.max(0.08, Math.min(0.18, (clearance * 0.54) / width)) : 0.17;
+    const y = mobile ? Math.min(0.19, (top + clearance * 0.45) / height) : 0.32;
+    night.reset();
+    night.launch(age - 0.89, 0.18, y, radius, 0, 0);
+    night.launch(age - 0.65, 0.82, y + 0.012, radius, 2, 0);
+  }
 }
 function resize() {
   width = hero.clientWidth;
@@ -176,11 +192,25 @@ const sequence = [
   [8.38, 0.12, 0.22, 0.13, 2, 1],
   [8.55, 0.89, 0.21, 0.16, 1, 1],
 ];
+const nameSequence = [
+  ...sequence.slice(0, 7),
+  [7.3, 0.155, 0.27, 0.195, 2, 0, 0.18, 0.21],
+  [7.58, 0.85, 0.24, 0.212, 0, 0, 0.82, 0.255],
+  [8.32, 0.29, 0.18, 0.132, 1, 1, 0.424, 0.119],
+  [8.62, 0.74, 0.16, 0.146, 2, 1, 0.629, 0.149],
+  [9.52, 0.14, 0.42, 0.197, 0, 0, 0.18, 0.24],
+  [9.63, 0.86, 0.39, 0.203, 0, 0, 0.82, 0.2],
+  [10.72, 0.22, 0.22, 0.18, 3, 1],
+  [10.91, 0.78, 0.2, 0.152, 2, 1],
+];
 function scoreShow() {
-  while (cue < sequence.length && sequence[cue][0] <= age + 0.87) {
-    const [at, x, y, r, color, style] = sequence[cue++];
+  const score = active.nameFireworks ? nameSequence : sequence;
+  while (cue < score.length && score[cue][0] <= age + 0.87) {
+    const [at, x, y, r, color, style, portraitX, portraitY] = score[cue++];
     if (age - at >= 2.8) continue;
-    if (mobile && at >= 5.8) {
+    if (mobile && portraitX !== undefined) {
+      night.launch(at, portraitX, portraitY, r * (style ? 0.79 : 0.99), color, style);
+    } else if (mobile && at >= 5.8) {
       const safeY = Math.max(0.15, (target.cy - target.font * 0.48) / height - 0.09);
       night.launch(
         at,
@@ -218,20 +248,25 @@ function paint() {
     if (number.textContent !== countText) number.textContent = countText;
     number.style.opacity = smooth(phase * 10) * smooth((1 - phase) * 6.5);
     number.style.transform = 'scale(' + (1.065 - 0.13 * smooth(phase)) + ')';
-    year.style.opacity = smooth((age - 5.55) / 0.96);
+    const reveal = active.nameFireworks ? age - 4.4 : age;
+    year.style.opacity = target.stillName
+      ? 0
+      : active.nameFireworks
+        ? smooth((age - 5.55) / 0.68) * (1 - smooth((age - 6.3) / 0.51)) + smooth((reveal - 5.87) / 0.81)
+        : smooth((age - 5.55) / 0.96);
     for (const [i, el] of dedication.entries()) {
-      const p = smooth((age - 6.26 - i * 0.37) / 1.08);
+      const p = smooth((reveal - 6.26 - i * 0.37) / 1.08);
       el.style.opacity = p;
       el.style.transform = 'translateY(' + (1 - p) * 15 + 'px)';
     }
     // Let the dedication hold before the controls invite a reply.
-    const ready = skipped || age >= 9.42;
+    const ready = skipped || reveal >= 9.42;
     const skip = $('skip');
     skip.hidden = paused ? ready : age < 1.12 || age >= 4.28;
     skip.style.opacity = paused ? 1 : smooth((age - 1.12) / 0.32) * smooth((4.28 - age) / 0.3);
-    finale.hidden = !skipped && age < 8.86;
-    $('launch').style.opacity = skipped ? 1 : smooth((age - 8.86) / 0.62);
-    actions.style.opacity = skipped || (paused && ready) ? 1 : smooth((age - 9.42) / 0.64);
+    finale.hidden = !skipped && reveal < 8.86;
+    $('launch').style.opacity = skipped ? 1 : smooth((reveal - 8.86) / 0.62);
+    actions.style.opacity = skipped || (paused && ready) ? 1 : smooth((reveal - 9.42) / 0.64);
     actions.inert = !ready;
   }
   night.draw(time, age, target, replaying, pageX);
@@ -256,6 +291,7 @@ function wake() {
 }
 function pause(value) {
   paused = value;
+  if (active?.nameFireworks && skipped) sizeMessage();
   $('motion').setAttribute('aria-pressed', String(paused));
   if (!paused) wake();
   else if (active) paint();
@@ -280,17 +316,19 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.addEventListener('click', (e) => {
     if (e.target !== dialog || dialog.querySelector('.close').disabled) return;
     const b = dialog.getBoundingClientRect();
-    if (e.clientX < b.left || e.clientY < b.top || e.clientX > b.right || e.clientY > b.bottom) dialog.close();
+    if (e.clientX < b.left || e.clientY < b.top || e.clientX > b.right || e.clientY > b.bottom)
+      dialog.close();
   });
   dialog.addEventListener('close', wake);
 }
 function finish() {
   sound.stopEffects();
-  age = 8.62;
+  age = active.nameFireworks ? 13.02 : 8.62;
   skipped = true;
   cue = 0;
-  next = 9.1;
+  next = active.nameFireworks ? 13.46 : 9.1;
   night.reset();
+  if (active.nameFireworks) sizeMessage();
   paint();
 }
 function start(data, editor = false) {
@@ -301,7 +339,8 @@ function start(data, editor = false) {
   fromEditor = editor;
   px = py = 0;
   age = cue = 0;
-  next = 9.1;
+  next = active.nameFireworks ? 11.44 : 9.1;
+  night.setName(data.nameFireworks ? data.t : '');
   night.reset();
   window.scrollTo({ top: 0, behavior: 'instant' });
   document.body.classList.remove('scrolled');
@@ -316,9 +355,10 @@ function start(data, editor = false) {
   $('wish').textContent = data.h?.trim() || t('新年快乐！', 'Happy New Year!');
   $('wish').style.whiteSpace = data.h?.split('\n').length > 3 ? 'normal' : 'pre-line';
   $('signature').textContent = t('—— ', 'From ') + sender;
+  show.classList.toggle('attached', !!(data.lt || data.ph?.length));
   $('read').hidden = !data.lt && !data.ph?.length;
   if (!replaying) {
-    $('read').classList.toggle('primary', !$('read').hidden);
+    $('read').classList.toggle('primary', !$('read').hidden && (received || !data.nameFireworks));
     $('reply').classList.toggle('primary', $('read').hidden);
   }
   $('read').querySelector('span').textContent = data.lt ? t('读信', 'Read letter') : t('看照片', 'Photos');
@@ -326,9 +366,14 @@ function start(data, editor = false) {
     ? t('回赠贺卡', 'Send one back')
     : editor
       ? t('继续编辑', 'Edit card')
-      : t('制作贺卡', 'Create a card');
+      : t('试试姓名烟花', 'Try a name');
   $('exit').focus({ preventScroll: true });
-  sound.start();
+  if (!received) {
+    // Only a sender previewing their own draft can initiate a paid action.
+    $('unlock').hidden = !editor || !data.nameFireworks;
+    if (!$('unlock').hidden) $('reply').classList.remove('primary');
+  }
+  sound.start(data.nameFireworks);
   resize();
   if (paused) finish();
   else wake();
@@ -375,23 +420,38 @@ show.onclick = (e) => {
   if (age > 4.25 && !e.target.closest('button')) fire(e.clientX / width, e.clientY / height);
 };
 $('launch').onclick = () => fire(0.13 + Math.random() * 0.74, 0.12 + Math.random() * 0.38);
-$('skip').onclick = finish;
+$('skip').onclick = () => {
+  if (!active.nameFireworks || paused) return finish();
+  age = 4.26;
+  paint();
+};
 $('replay').onclick = () => {
   if (paused) pause(false);
   start(active, fromEditor);
 };
 $('exit').onclick = () => leave();
+const cardId = location.pathname.split('/')[2];
+function sendAnother(source) {
+  track('start', cardId, source);
+  const data = { t: source === 'reply' ? received.f : '', f: received.t, ref: { source, parent: cardId } };
+  try {
+    sessionStorage.setItem('yayble-reply', JSON.stringify(data));
+  } catch {}
+  location.assign(t('/zh#reply', '/#reply'));
+}
 $('reply').onclick = () => {
-  if (received) {
-    const data = { t: received.f, f: received.t };
-    try {
-      sessionStorage.setItem('yayble-reply', JSON.stringify(data));
-    } catch {}
-    location.assign(t('/zh#reply', '/#reply'));
-  } else leave(true);
+  if (received) return sendAnother('reply');
+  if (active === demo) studio.selectNameEffect();
+  leave(true);
 };
+if (received) $('forward').onclick = () => sendAnother('forward');
+else
+  $('unlock').onclick = () => {
+    leave(true);
+    studio.submit();
+  };
 $('read').onclick = () => {
-  $('dear').textContent = $('salute').textContent;
+  $('dear').textContent = t('致 ', 'For ') + (active.t || t('亲爱的你', 'you'));
   $('bodyText').textContent = active.lt || '';
   $('signed').textContent = $('signature').textContent;
   $('album').replaceChildren(
@@ -405,9 +465,15 @@ $('read').onclick = () => {
   $('letter').showModal();
   $('letter').querySelector('.paper').scrollTop = 0;
   $('read').classList.remove('primary');
-  $('reply').classList.add('primary');
+  if (received || !active.nameFireworks) $('reply').classList.add('primary');
 };
-cover.onclick = () => start(received || demo);
+cover.onclick = () => {
+  if (received) {
+    const via = new URLSearchParams(location.search).get('via');
+    track('open', cardId, ['link', 'qr', 'native'].includes(via) ? via : 'direct');
+  } else track('preview', '', 'demo');
+  start(received || demo);
+};
 if (received) $('unseal').onclick = cover.onclick;
 else {
   $('demo').onclick = cover.onclick;
