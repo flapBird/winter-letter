@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node ./scripts/dev-server.mjs",
+    "dev": "node --watch ./scripts/dev-server.mjs",
     "dev:cf": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:init:local": "wrangler d1 execute winter-letter-db --local --file=./schema.sql",

@@ -146,13 +146,9 @@ nav {
   font-size: 15px;
   color: #d8deec;
 }
-nav a,
-#pointsMenu {
+nav a {
   position: relative;
   padding: 12px 0;
-}
-#pointsMenu {
-  justify-content: flex-start;
 }
 nav [aria-current] {
   color: var(--gold);

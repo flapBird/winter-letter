@@ -721,7 +721,7 @@ export default {
         status: 200,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=600',
+          'Cache-Control': infoRoute.kind === 'pricing' ? 'no-store' : 'public, max-age=600',
         },
       });
     }

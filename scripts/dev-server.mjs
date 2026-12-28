@@ -374,6 +374,9 @@ function startServer(port) {
 
       res.statusCode = webRes.status;
       webRes.headers.forEach((val, key) => res.setHeader(key, val));
+      // Do not mix cached templates with scripts read live from disk.
+      if (/^(text\/(html|css|javascript)|application\/javascript)\b/.test(webRes.headers.get('content-type') || ''))
+        res.setHeader('Cache-Control', 'no-store');
       const outBuf = Buffer.from(await webRes.arrayBuffer());
       res.end(outBuf);
     } catch (err) {

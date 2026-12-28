@@ -1,28 +1,7 @@
 import { fireworksCost, pointUnit, pointTerms } from './new-year-offer.js';
 import { ANALYTICS_HEAD_HTML, buildHomeSeoHead, buildRecipientSeoHead } from './seo-pages.js';
+import { icon, siteHeader } from './site-header.js';
 
-const paths = {
-  mail: '<rect x="2" y="6" width="20" height="15" rx="2"/><path d="m3 8 9 7 9-7M3 20l6-6m12 6-6-6"/>',
-  sound: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/>',
-  mute: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/>',
-  globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/>',
-  pen: '<path d="M12 20H4v-7L15 2l7 7L12 20Zm0-15 7 7M4 20l6-6M3 21h17"/><circle cx="11.6" cy="12.3" r="2.4"/>',
-  play: '<path d="M6 3.8v16.4a1 1 0 0 0 1.5.84l13-8.2a1 1 0 0 0 0-1.68l-13-8.2A1 1 0 0 0 6 3.8Z" fill="currentColor" stroke="none"/>',
-  pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
-  close: '<path d="M5 5l14 14M5 19 19 5"/>',
-  menu: '<path d="M3 8h18M3 16h18"/>',
-  arrow: '<path d="M3 12h17M13 5l7 7-7 7"/>',
-  down: '<path d="M5 9l7 7 7-7"/>',
-  replay: '<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
-  image:
-    '<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9.5" r="1.5"/><path d="M2 18l6-5 3 3 5-6 6 7"/>',
-  link: '<path d="m10 13 4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3m-4-8 3-3a4 4 0 0 1 6 6l-3 3"/>',
-  send: '<path d="m21 3-7 18-4-7-7-4zM10 14 21 3"/>',
-  star: '<path d="M12 1c1 8 3 10 11 11-8 1-10 3-11 11C11 15 9 13 1 12 9 11 11 9 12 1Z" fill="currentColor" stroke="none"/>',
-  spark: '<path d="M4 3l-2 2m9-4v4m7-2 3 3M1 12h4m12 0h5M4 19l3-3m4 1v5m5-6 4 4M8 8l1 1m5 0 1-1"/>',
-};
-const icon = (name) =>
-  `<svg aria-hidden="true" class="icon i-${name}" viewBox="0 0 24 24">${paths[name]}</svg>`;
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -128,8 +107,8 @@ export function newYearResponse(origin, lang, record = null) {
     [
       t('这张贺卡免费吗？', 'Is the New Year card free?'),
       t(
-        '标准贺卡、长信和最多 3 张照片都免费。' + pointTerms.zh + '换设备后，点「积分」→「找回积分」，验证收据邮箱即可。收件人观看免费。',
-        'Standard cards include a letter and up to three photos for free. ' + pointTerms.en + ' On another device, choose Points → Recover points and verify your receipt email to recover your balance. Viewing is always free.',
+        '标准贺卡、长信和最多 3 张照片都免费。' + pointTerms.zh + '换设备后，点「定价」→「找回积分」，验证收据邮箱即可。收件人观看免费。',
+        'Standard cards include a letter and up to three photos for free. ' + pointTerms.en + ' On another device, choose Pricing → Recover points and verify your receipt email to recover your balance. Viewing is always free.',
       ),
     ],
     [
@@ -175,27 +154,7 @@ export function newYearResponse(origin, lang, record = null) {
   <script type="module" src="/new-year/app.js"></script>
 </head>
 <body${card ? ' class="recipient"' : ''}>
-  <header>
-    <a class="brand" href="${home}"><img src="/favicon.svg" width="38" height="38" alt="">${t('悦笺', 'Yayble')}</a>
-    ${
-      card
-        ? ''
-        : `<nav id="nav" aria-label="${t('主导航', 'Main')}">
-      <a href="${home}" aria-current="page">${t('新年贺卡', 'New Year')}</a>
-      <a href="${home}?theme=christmas">${t('圣诞贺卡', 'Christmas')}</a>
-      <a href="#how">${t('制作指南', 'How it works')}</a>
-      <a id="pointsMenu" href="${root}/pricing">${t('积分', 'Points')}</a>
-      <a id="history" hidden href="#myCards">${t('我的贺卡', 'My cards')}</a>
-    </nav>`
-    }
-    <div class="tools">
-      ${!card ? `<a id="language" hreflang="${t('en', 'zh-CN')}" href="${t('/', '/zh')}">${icon('globe')}${t('EN', '中文')}</a>` : ''}
-      <button class="round" id="music" aria-label="${t('背景音乐', 'Music')}" aria-pressed="false">${icon('sound')}${icon('mute')}</button>
-      <button class="round" id="motion" aria-label="${t('暂停动画', 'Pause motion')}" aria-pressed="false">${icon('pause')}${icon('play')}</button>
-      ${card ? '' : `<button class="round" id="menu" aria-label="${t('菜单', 'Menu')}" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button>`}
-      <button class="round" id="exit" hidden aria-label="${t('返回', 'Back')}">${icon('close')}</button>
-    </div>
-  </header>
+  ${siteHeader(t, card ? 'recipient' : 'new-year')}
   <main>
     <section id="hero">
       <canvas id="sky" aria-hidden="true"></canvas>

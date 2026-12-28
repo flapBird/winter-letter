@@ -1,6 +1,6 @@
+import { historyKey, loadCards } from '../site-header.js';
 import { setupPoints } from './points.js';
 const $ = (id) => document.getElementById(id);
-const historyKey = 'winter-letter-my-cards';
 const pendingPublish = 'yayble-name-publish';
 
 async function photo(file) {
@@ -106,14 +106,6 @@ export function setupStudio(t, preview) {
   let index = 0,
     busy = false,
     published;
-  function loadCards() {
-    try {
-      const entries = JSON.parse(localStorage.getItem(historyKey) || '[]');
-      return entries.filter((item) => /^[a-z0-9_-]{4,24}$/i.test(item?.id || '')).slice(0, 8);
-    } catch {
-      return [];
-    }
-  }
   function renderCards(cards) {
     $('history').hidden = $('myCards').hidden = !cards.length;
     $('recent').replaceChildren(

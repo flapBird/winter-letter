@@ -75,6 +75,9 @@ for (const [path, lang] of [
     assert.ok(html.includes('href="' + path + '?theme=christmas"'));
     assert.ok(html.includes(lang === 'en' ? 'Create a card' : '制作我的贺卡'));
     assert.match(html, /id="editor"/);
+    const pricing = lang === 'en' ? '/pricing' : '/zh/pricing';
+    assert.ok(html.includes(`id="pointsMenu" href="${pricing}">${lang === 'en' ? 'Pricing' : '定价'}</a>`));
+    assert.ok(html.includes(lang === 'en' ? 'Pricing → Recover points' : '「定价」→「找回积分」'));
     assert.ok(html.includes('rel="manifest" href="/site.webmanifest"'));
     const image = '/new-year/' + (lang === 'en' ? 'share.jpg' : 'share-zh.jpg');
     assert.ok(existsSync(asset(image)));
@@ -189,15 +192,59 @@ test('a seasonal marker cannot bypass photo or theme limits', async () => {
 test('pricing shows both editors using one points offer', async () => {
   const { get } = fixture();
   for (const root of ['', '/zh']) {
-    const html = await (await get(root + '/pricing')).text();
+    const res = await get(root + '/pricing');
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+    const html = await res.text();
+    assert.ok(html.includes(`href="${root}/pricing" aria-current="page">${root ? '定价' : 'Pricing'}</a>`));
+    assert.ok(html.includes(`href="${root || '/'}#how"`));
+    assert.ok(html.includes(`href="${root || '/'}?theme=christmas"`));
+    assert.ok(html.includes('href="/new-year/style.css"'));
+    assert.match(html, /href="\/pricing\.css\?v=\d+"/);
     assert.ok(html.includes('href="' + (root || '/') + '#write"'));
     assert.ok(html.includes((root || '/') + '?mode=gift'));
     assert.match(html, root ? /圣诞精致版.*30 积分/ : /Christmas Premium.*30 points/);
     assert.match(html, root ? /姓名烟花.*10 积分/ : /Name fireworks.*10 points/);
     assert.doesNotMatch(html, /Friends Pack|Holiday Pack|亲友包|节日包/);
     assert.match(html, /id="receiptEmail"/);
-    assert.match(html, /src="\/pricing.js"/);
+    assert.match(html, /src="\/pricing\.js\?v=\d+"/);
   }
+});
+
+test('cached pricing pages without packs cannot submit and refresh at most once', async (t) => {
+  // The previous pricing HTML only had a quantity stepper. A newly loaded
+  // checkout module must not treat the absent selection as a price.
+  const payButton = { querySelector: () => null };
+  const purchase = Object.assign(new EventTarget(), {
+    dataset: { price: '99', credits: '10' },
+    elements: [payButton],
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  const elements = { payButton, purchase, currentBalance: {}, paymentStatus: {}, recover: {}, retry: { hidden: true } };
+  const reloads = [];
+  const href = origin + '/pricing?from=christmas&points=ord_abcdefghijkl#plan-points';
+  globalThis.location = { href, replace: url => reloads.push(url) };
+  globalThis.document = { documentElement: { lang: 'en' }, getElementById: id => elements[id] };
+  t.after(() => {
+    delete globalThis.document;
+    delete globalThis.location;
+  });
+
+  await import('../public/pricing.js?legacy');
+  assert.equal(payButton.disabled, true);
+  assert.doesNotMatch(payButton.textContent, /NaN/);
+  assert.equal(purchase.dispatchEvent(new Event('submit', { cancelable: true })), false);
+  assert.equal(reloads.length, 1);
+  const next = new URL(reloads[0]);
+  assert.equal(next.searchParams.get('_refreshPricing'), '1');
+  next.searchParams.delete('_refreshPricing');
+  assert.equal(next.href, href);
+
+  globalThis.location.href = reloads[0];
+  await import('../public/pricing.js?legacy-retry');
+  assert.equal(reloads.length, 1);
+  assert.equal(elements.retry.hidden, false);
+  assert.equal(payButton.disabled, true);
 });
 
 test('firework cues follow the visible show clock and respect mute and replay', async (t) => {

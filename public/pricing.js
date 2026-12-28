@@ -1,3 +1,4 @@
+import { setupHeader, loadCards } from './site-header.js';
 import { setupAccess } from './new-year/access.js';
 
 const $ = (id) => document.getElementById(id);
@@ -8,7 +9,9 @@ const presets = form.querySelectorAll('[data-units]');
 const email = $('receiptEmail');
 const message = form.querySelector('.error');
 const status = $('paymentStatus');
-const params = new URLSearchParams(location.search);
+const page = new URL(location.href);
+const params = page.searchParams;
+const payLabel = $('payButton').querySelector('span');
 const credits = Number(form.dataset.credits);
 const cents = Number(form.dataset.price);
 const packUnits = Array.from(presets, button => Number(button.dataset.units));
@@ -22,17 +25,6 @@ try {
 const editing = source === 'new-year';
 const christmas = source === 'christmas';
 const back = $('backEdit');
-if (editing || christmas) {
-  back.hidden = false;
-  if (matchMedia('(max-width:800px)').matches) $('plan-points').scrollIntoView();
-  back.href = editing ? t('/zh#resume', '/#resume') : t('/zh?theme=christmas', '/?theme=christmas');
-  if (christmas) back.onclick = (event) => {
-    event.preventDefault();
-    notifyEditors();
-    window.close();
-    status.textContent = t('请返回原标签页继续编辑。', 'Switch back to your original tab to continue editing.');
-  };
-}
 
 // A background editor may not receive a focus event when the checkout tab closes.
 // Send only a notification. Each tab reads its own authenticated balance.
@@ -62,7 +54,7 @@ function render() {
   $('payButton').disabled = locked;
   $('recover').disabled = $('signOut').disabled = paying || checking;
   const amount = cents * quantity / 100;
-  $('payButton').textContent = paying ? t('跳转中…', 'Opening…')
+  payLabel.textContent = paying ? t('跳转中…', 'Opening…')
     : t('支付 ¥', 'Pay $') + amount.toFixed(2);
 }
 
@@ -92,36 +84,9 @@ async function refresh(initial = false) {
 }
 
 const dialog = $('checkout');
-const access = setupAccess(t, {
-  post,
-  async verified() {
-    dialog.close();
-    notifyEditors();
-    await refresh();
-    status.textContent = t('已验证邮箱，请查看余额。', 'Email verified. Check your balance above.');
-  },
-  loggedOut() {
-    notifyEditors();
-    email.value = '';
-    status.textContent = '';
-    refresh();
-  },
-});
-function recover() {
-  dialog.showModal();
-  $('walletEmail').value = email.value;
-  access.show();
-}
-$('recover').onclick = recover;
-dialog.querySelector('.close').onclick = () => dialog.close();
-for (const button of presets) {
-  button.onclick = () => {
-    quantity = Number(button.dataset.units);
-    render();
-  };
-}
+let access;
 
-form.onsubmit = async (event) => {
+async function submit(event) {
   event.preventDefault();
   if (!wallet || paying || checking || access.busy) return;
   const walletId = wallet.walletId;
@@ -160,7 +125,7 @@ form.onsubmit = async (event) => {
       503: t('充值暂未开放，仍可免费制作标准贺卡。', 'Top-ups are unavailable. Standard cards are still free.'),
     })[err.status] || t('未能打开收银台，请重试。', 'Could not open checkout. Try again.');
   }
-};
+}
 
 async function checkOrder() {
   if (checking) return;
@@ -202,20 +167,95 @@ async function checkOrder() {
     // Keep checkout disabled while this order is unresolved.
   }
 }
-$('retry').onclick = () => {
-  if (!checking) return refresh();
-  checking = false;
-  checkOrder();
-};
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted) {
-    paying = false;
-    refresh();
+
+async function start() {
+  setupHeader();
+  $('history').hidden = !loadCards().length;
+  if (editing || christmas) {
+    $('language').search = '?from=' + source;
+    back.hidden = false;
+    if (matchMedia('(max-width:875px)').matches) $('plan-points').scrollIntoView();
+    back.href = editing ? t('/zh#resume', '/#resume') : t('/zh?theme=christmas', '/?theme=christmas');
+    if (christmas) back.onclick = (event) => {
+      event.preventDefault();
+      notifyEditors();
+      window.close();
+      status.textContent = t('请返回原标签页继续编辑。', 'Switch back to your original tab to continue editing.');
+    };
   }
-});
-window.addEventListener('focus', () => {
-  if (!paying && !checking && !dialog.open && !access.busy) refresh();
-});
-await refresh(true);
-if (/^ord_[a-z0-9]{12}$/i.test(orderId || '')) checkOrder();
-else if (access.shouldResume()) recover();
+
+  access = setupAccess(t, {
+    post,
+    async verified() {
+      dialog.close();
+      notifyEditors();
+      await refresh();
+      status.textContent = t('已验证邮箱，请查看余额。', 'Email verified. Check your balance above.');
+    },
+    loggedOut() {
+      notifyEditors();
+      email.value = '';
+      status.textContent = '';
+      refresh();
+    },
+  });
+  function recover() {
+    dialog.showModal();
+    $('walletEmail').value = email.value;
+    access.show();
+  }
+  $('recover').onclick = recover;
+  dialog.querySelector('.close').onclick = () => dialog.close();
+  for (const button of presets) {
+    button.onclick = () => {
+      quantity = Number(button.dataset.units);
+      render();
+    };
+  }
+  form.onsubmit = submit;
+  $('retry').onclick = () => {
+    if (!checking) return refresh();
+    checking = false;
+    checkOrder();
+  };
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      paying = false;
+      refresh();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (!paying && !checking && !dialog.open && !access.busy) refresh();
+  });
+  await refresh(true);
+  if (/^ord_[a-z0-9]{12}$/i.test(orderId || '')) checkOrder();
+  else if (access.shouldResume()) recover();
+}
+
+// A cached stepper page can load this script without any pack buttons.
+// Bypass that cached URL once, keeping the payment return and draft parameters.
+const positive = n => Number.isSafeInteger(n) && n > 0;
+const validPrices = packUnits.length > 0 && positive(credits) && positive(cents) &&
+  packUnits.every(n => positive(n) && positive(n * cents));
+if (!payLabel || !validPrices) {
+  form.addEventListener('submit', event => event.preventDefault());
+  for (const control of form.elements) control.disabled = true;
+  $('payButton').textContent = t('暂时无法支付', 'Checkout unavailable');
+  $('currentBalance').textContent = t('余额暂不可用', 'Balance unavailable');
+  $('recover').disabled = true;
+  status.textContent = t('未能加载积分包，请刷新页面。', 'Could not load points packs. Please reload this page.');
+  if (!params.has('_refreshPricing')) {
+    params.set('_refreshPricing', '1');
+    location.replace(page.href);
+  } else {
+    $('retry').hidden = false;
+    $('retry').textContent = t('刷新定价页', 'Reload pricing');
+    $('retry').onclick = () => location.reload();
+  }
+} else {
+  if (params.has('_refreshPricing')) {
+    params.delete('_refreshPricing');
+    history.replaceState(null, '', page.href);
+  }
+  await start();
+}

@@ -1,3 +1,4 @@
+import { setupHeader } from '../site-header.js';
 import { createNight, smooth, clamp } from './night.js';
 import { setupStudio, track } from './studio.js';
 import { createSound } from './sound.js';
@@ -478,26 +479,11 @@ if (received) $('unseal').onclick = cover.onclick;
 else {
   $('demo').onclick = cover.onclick;
   studio = setupStudio(t, (data) => start(data, true));
-  const menu = $('menu');
-  menu.onclick = (e) => {
-    const expanded = menu.getAttribute('aria-expanded') === 'false';
-    menu.setAttribute('aria-expanded', String(expanded));
-    if (expanded && e.detail === 0) $('nav').querySelector('a').focus();
-  };
-  document.addEventListener('click', (e) => {
-    if (!menu.contains(e.target)) menu.setAttribute('aria-expanded', 'false');
-  });
-  window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 30), {
-    passive: true,
-  });
+  setupHeader();
 }
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   if (active) leave();
-  else if ($('menu')?.getAttribute('aria-expanded') === 'true') {
-    $('menu').setAttribute('aria-expanded', 'false');
-    $('menu').focus();
-  }
 });
 resize();
 pause(motion.matches);

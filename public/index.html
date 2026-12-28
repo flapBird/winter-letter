@@ -4207,7 +4207,7 @@
               </div>
               <div class="footer-col">
                 <h5>Legal &amp; Pricing</h5>
-                <a href="/pricing">Pricing &amp; Points</a>
+                <a href="/pricing">Pricing</a>
                 <a href="/terms">Terms of Service</a>
                 <a href="/privacy">Privacy Policy</a>
               </div>
@@ -4413,7 +4413,7 @@
           </details>
           <div class="studio-credit-line" id="studioCreditLine">
             <span id="studioCreditText">Premium: 4 themes · 12 photos · no badge</span>
-            <button type="button" id="studioCreditBuyBtn">Buy</button>
+            <button type="button" id="studioCreditBuyBtn">Pricing</button>
           </div>
         </div>
         <div class="drawer-foot">
@@ -12631,7 +12631,7 @@
             footerCols: [
               { h: '探索', links: [ { t: '三步玩法', href: '#how' }, { t: '玩法亮点', href: '#features' }, { t: '常见问题', href: '#faq' }, { t: '留言反馈', href: '#homeFeedback' } ] },
               { h: '专题指南', links: [ { t: '3D 圣诞电子贺卡定制', href: '/zh/3d-christmas-card' }, { t: '3D 圣诞树照片相册', href: '/zh/christmas-tree-album' }, { t: '全部专题', go: 'guides' } ] },
-              { h: '法务与定价', links: [ { t: '定价与积分', href: '/zh/pricing' }, { t: '服务条款', href: '/zh/terms' }, { t: '隐私政策', href: '/zh/privacy' } ] },
+              { h: '法务与定价', links: [ { t: '定价', href: '/zh/pricing' }, { t: '服务条款', href: '/zh/terms' }, { t: '隐私政策', href: '/zh/privacy' } ] },
             ],
             myCardsTitle: '我制作的贺卡',
             myCardsSub: '链接弄丢了？这里会记住你在这个浏览器里封存过的贺卡。',
@@ -12852,7 +12852,7 @@
             footerCols: [
               { h: 'Explore', links: [ { t: 'How It Works', href: '#how' }, { t: 'Features', href: '#features' }, { t: 'FAQ', href: '#faq' }, { t: 'Feedback', href: '#homeFeedback' } ] },
               { h: 'Guides', links: [ { t: 'Interactive 3D Christmas Card', href: '/3d-christmas-card' }, { t: 'Online Photo Christmas Tree', href: '/online-christmas-tree' }, { t: 'All Guides', go: 'guides' } ] },
-              { h: 'Legal & Pricing', links: [ { t: 'Pricing & Points', href: '/pricing' }, { t: 'Terms of Service', href: '/terms' }, { t: 'Privacy Policy', href: '/privacy' } ] },
+              { h: 'Legal & Pricing', links: [ { t: 'Pricing', href: '/pricing' }, { t: 'Terms of Service', href: '/terms' }, { t: 'Privacy Policy', href: '/privacy' } ] },
             ],
             myCardsTitle: 'My Cards',
             myCardsSub: 'Lost the link? Cards sealed in this browser are remembered here.',
@@ -13565,7 +13565,7 @@
           confirmingToast: '正在确认支付结果，请稍候…',
           pendingToast: '支付确认中，到账后刷新页面即可',
           studioLine: (n) => (n > 0 ? `精致版已解锁 · 剩余 ${n} 次额度` : '精致版：4 套主题 · 12 张照片 · 去角标'),
-          studioBuy: '积分',
+          studioBuy: '定价',
           badge: '用 悦笺 制作 · 我也做一张',
         },
         en: {
@@ -13586,7 +13586,7 @@
           confirmingToast: 'Confirming your payment…',
           pendingToast: 'Confirming payment — refresh in a moment if unlocks do not appear.',
           studioLine: (n) => (n > 0 ? `Premium unlocked · ${n} unlock${n === 1 ? '' : 's'} left` : 'Premium: 4 themes · 12 photos · no badge'),
-          studioBuy: 'Points',
+          studioBuy: 'Pricing',
           badge: 'Made with Yayble · Make yours free',
         },
       };
@@ -13989,10 +13989,11 @@
         closePaywall();
         sealAndPublishCard();
       };
-      $('paywallPayBtn').onclick = () => {
+      function openPricing() {
         window.open((currentLang === 'en' ? '/pricing' : '/zh/pricing') + '?from=christmas', '_blank', 'noopener');
-      };
-      $('studioCreditBuyBtn').onclick = () => openPaywall();
+      }
+      $('paywallPayBtn').onclick = openPricing;
+      $('studioCreditBuyBtn').onclick = openPricing;
       function refreshOnReturn() {
         if (!isStrictRecipientUrl && !savingToCloud) refreshWallet(true);
       }

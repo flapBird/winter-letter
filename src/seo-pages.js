@@ -5,6 +5,7 @@
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
 
+import { icon, siteHeader } from './site-header.js';
 import { fireworksCost, premiumCost, pointUnit, pointsSku, packUnits } from './new-year-offer.js';
 
 function socialImageTags(origin, isZh, newYear = false) {
@@ -888,6 +889,8 @@ const INFO_PATHS = {
   privacy: { en: '/privacy', zh: '/zh/privacy' },
 };
 
+// Bump both URLs together when changing the pricing form's markup contract.
+const PRICING_ASSET_VERSION = 2;
 const pointPrice = {
   zh: '¥' + (pointUnit.price.cny / 100).toFixed(2),
   en: '$' + (pointUnit.price.usd / 100).toFixed(2),
@@ -897,6 +900,7 @@ const PRICING_COPY = {
     title: '定价与积分充值 | 悦笺 Yayble',
     description: `标准贺卡免费，${pointPrice.zh} 购买 ${pointUnit.credits} 积分。姓名烟花每张 ${fireworksCost} 积分，圣诞精致版每张 ${premiumCost} 积分。一次性充值，不自动续费。`,
     faqs: [
+      ['每种贺卡都包含什么？', '免费贺卡可选元旦烟花或经典圣诞树，还能附上长信和最多 3 张照片。姓名烟花会在夜空中绽放收件人的名字。圣诞精致版包含 4 套主题，最多可放 12 张照片，收件人看不到品牌角标。'],
       ['什么时候扣积分？', '预览和收礼都免费。确认生成付费贺卡链接时才扣分。圣诞精致版在同一次编辑中只改文字或配乐，保留原主题和照片，再生成链接不重复扣分。'],
       ['清除 Cookie 或换设备后，怎样找回积分？', '在本页选择「找回积分」，验证原收据邮箱。同一邮箱的剩余积分会合并，之前未验证的浏览器需要重新找回。请确认收据邮箱填写正确。'],
       ['以前买的圣诞额度还能用吗？', '可以。在原浏览器发布圣诞精致版时优先使用已有额度，每张抵扣一次，无需再花积分。如需帮助，请用收据邮箱联系 support@yayble.com。'],
@@ -909,6 +913,7 @@ const PRICING_COPY = {
     title: 'Pricing & points | Yayble',
     description: `Standard cards are free. Buy ${pointUnit.credits} points for ${pointPrice.en}. Name fireworks cost ${fireworksCost} points per card and Christmas Premium costs ${premiumCost}. No subscription.`,
     faqs: [
+      ['What’s included with each card?', 'Free cards include New Year fireworks or a classic Christmas tree, a letter and up to 3 photos. Name fireworks spell out the recipient’s name in the sky. Christmas Premium includes all 4 tree themes, up to 12 photos and no brand badge.'],
       ['When do I spend points?', 'Previewing and opening a card are free. Points are deducted when you confirm a paid link. In the same Christmas editing session, changing just the text or music and keeping the theme and photos costs nothing extra.'],
       ['What if I switch devices or clear cookies?', 'Choose Recover points on this page and verify your receipt email. This combines remaining points for that address. Previously unverified browsers will need to recover access again. Double-check your email before paying.'],
       ['What happens to my existing Christmas unlocks?', 'Your original browser uses one existing unlock per Premium Christmas card before spending points. For help, email support@yayble.com from your receipt address.'],
@@ -1656,12 +1661,14 @@ function renderInfoShell({ isZh, title, description, canonicalUrl, altPath, orig
   const enUrl = isZh ? `${origin}${altPath}` : canonicalUrl;
   const zhUrl = isZh ? canonicalUrl : `${origin}${altPath}`;
   const jsonLd = jsonLdList.map((o) => `<script type="application/ld+json">${safeLdJson(o)}</script>`).join('\n  ');
+  const pricing = active === 'pricing';
+  const t = (zh, en) => isZh ? zh : en;
   return `<!doctype html>
 <html lang="${isZh ? 'zh-CN' : 'en'}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0a1824" />
+  <meta name="theme-color" content="${pricing ? '#040c23' : '#0a1824'}" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -1683,25 +1690,25 @@ ${ANALYTICS_HEAD_HTML}
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   ${jsonLd}
-  <style>${INFO_CSS}</style>
-  ${active === 'pricing' ? '<link rel="stylesheet" href="/pricing.css" />' : ''}
+  ${pricing ? `<link rel="stylesheet" href="/new-year/style.css" />
+  <link rel="stylesheet" href="/pricing.css?v=${PRICING_ASSET_VERSION}" />` : `<style>${INFO_CSS}</style>`}
 </head>
 <body>
-  <header class="topbar">
+  ${pricing ? siteHeader(t, 'pricing') : `<header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="${homeHref}">
         <img class="brand-seal" src="/favicon.svg" alt="" width="34" height="34" />
         <span>${isZh ? '悦笺' : 'Yayble'}</span>
       </a>
       <nav class="nav-actions" aria-label="Primary">
-        <a class="nav-link${active === 'pricing' ? ' active' : ''}" href="${isZh ? '/zh/pricing' : '/pricing'}">${isZh ? '定价' : 'Pricing'}</a>
+        <a class="nav-link" href="${isZh ? '/zh/pricing' : '/pricing'}">${isZh ? '定价' : 'Pricing'}</a>
         <a class="nav-link${active === 'terms' ? ' active' : ''}" href="${isZh ? '/zh/terms' : '/terms'}">${isZh ? '服务条款' : 'Terms'}</a>
         <a class="nav-link${active === 'privacy' ? ' active' : ''}" href="${isZh ? '/zh/privacy' : '/privacy'}">${isZh ? '隐私政策' : 'Privacy'}</a>
         <a class="btn btn-secondary btn-sm" href="${altPath}">${isZh ? 'English' : '中文'}</a>
         <a class="btn btn-primary btn-sm" href="${ctaHref}">${isZh ? '定制我的贺卡' : 'Create a Card'}</a>
       </nav>
     </div>
-  </header>
+  </header>`}
   <main class="wrap">
 ${mainHtml}
   </main>
@@ -1732,7 +1739,6 @@ export function renderPricingPage(lang, origin) {
               <strong>${count * pointUnit.credits}</strong> ${t('积分','pts')}
               <span>${t('¥','$')}${(unitPrice * count / 100).toFixed(2)}</span>
             </button>`).join('');
-  const illustration = paths => `<svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
   const offers = [
     { id: 'free', name: t('标准贺卡', 'Standard cards'), price: 0,
       desc: t('元旦烟花或经典圣诞树，可附长信和 3 张照片。', 'New Year fireworks or a classic Christmas tree, a letter and up to 3 photos.') },
@@ -1741,38 +1747,40 @@ export function renderPricingPage(lang, origin) {
       desc: t('一次性购买，积分长期有效。', 'One-time purchase. Points never expire.'),
     })),
   ];
-  const faqsHtml = c.faqs
-    .map(
-      ([q, a], idx) => `
-        <details class="faq" ${idx === 0 ? 'open' : ''}>
-          <summary>${esc(q)}</summary>
-          <p>${linkSupportEmail(esc(a))}</p>
-        </details>`,
-    )
-    .join('');
+  const faqsHtml = c.faqs.map(([q, a]) => `
+    <details>
+      <summary>${esc(q)}${icon('down')}</summary>
+      <p>${linkSupportEmail(esc(a))}</p>
+    </details>`).join('');
 
   const mainHtml = `<section class="pricing">
     <div class="scene">
+      <div class="starlight" aria-hidden="true">${icon('star').repeat(5)}</div>
       <div class="panel">
         <div class="intro">
-          <h1>${t('定价与积分', 'Pricing <em>&amp;</em> points')}</h1>
-          <p>${t(`标准贺卡、预览和收礼都免费。<br>姓名烟花每张 ${fireworksCost} 分，圣诞精致版每张 ${premiumCost} 分。`, `Standard cards are free. Name fireworks cost ${fireworksCost} points per card and Christmas Premium costs ${premiumCost}.`)}</p>
-          <a href="#rates">${t('查看贺卡详情','Compare cards')} <span aria-hidden="true">↓</span></a>
+          <div class="edition">${icon('star')}${t('按需购买', 'PAY AS YOU GO')}</div>
+          <h1>${t('定价<em>与积分</em>', 'Pricing <em>&amp; points</em>')}</h1>
+          <p>${t('预览和收礼都免费。发布付费贺卡时才扣积分。','Previews are free. You only spend points when you publish a premium card.')}</p>
+          <div class="rates">
+            <a id="plan-free" href="${homeHref}#write">${icon('mail')}${offers[0].name}<strong>${t('免费','Free')}</strong>${icon('arrow')}</a>
+            <a href="${homeHref}#fireworks">${icon('spark')}${t('姓名烟花','Name fireworks')}<strong>${units(fireworksCost)}</strong>${icon('arrow')}</a>
+            <a href="${esc(ctaHref)}">${icon('tree')}${t('圣诞精致版','Christmas Premium')}<strong>${units(premiumCost)}</strong>${icon('arrow')}</a>
+          </div>
         </div>
         <div class="box" id="plan-points">
-          <h2>${t('购买积分','Buy points')}</h2>
+          <h2>${t('选择积分包','Choose a pack')}</h2>
           <div class="row balance"><span id="currentBalance" aria-live="polite">${t('查询余额中…','Checking balance…')}</span>
             <button type="button" class="text" id="recover">${t('找回积分','Recover points')}</button></div>
           <p role="status" id="paymentStatus"></p>
           <button id="retry" class="text" hidden>${t('重新查询','Check again')}</button>
           <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
             data-price="${unitPrice}" data-premium="${premiumCost}">
-            <div class="presets" role="group" aria-label="${t('选择积分包','Choose a points pack')}">${presets}
+            <div class="presets" role="group" aria-label="${t('选择积分包','Choose a pack')}">${presets}
             </div>
             <label>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
-            <p class="fine">${t('付款后积分自动到账，换设备时可用此邮箱找回。','Points are added after payment. Use this email to recover them on another device.')}</p>
+            <p class="fine">${t('换设备时，可用此邮箱找回积分。','Use this email to recover your points on another device.')}</p>
             <p class="error" role="alert"></p>
-            <button id="payButton" type="submit" class="btn btn-primary" disabled>${t('支付','Pay')} ${price}</button>
+            <button id="payButton" type="submit" class="primary" disabled><span aria-live="polite">${t('支付','Pay')} ${price}</span>${icon('arrow')}</button>
             <p class="terms">${t('一次性付款 · 不自动续费 · 积分长期有效','One-time payment · Points never expire')}</p>
             <div class="links"><a class="text" id="backEdit" hidden>${t('返回编辑','Return to editor')} →</a>
               <button id="signOut" class="text" type="button" hidden>${t('退出','Sign out')}</button></div>
@@ -1781,29 +1789,9 @@ export function renderPricingPage(lang, origin) {
         </div>
       </div>
     </div>
-    <div id="rates">
-      <h2>${t('每张贺卡需要多少积分？','Points per card')}</h2>
-      <div class="rates">
-        <article id="plan-free">
-          ${illustration('<rect x="5" y="14" width="38" height="27" rx="4" fill="#ffedce"/><path d="m6 17 18 13 18-13M7 39l11-12m23 12L30 27"/><path fill="#e98970" d="M24 24c-6-6-11 2 0 9 11-7 6-15 0-9Z"/>')}
-          <div class="row"><a href="${homeHref}#write">${offers[0].name}</a><strong>${t('免费','Free')}</strong></div>
-          <p>${offers[0].desc}</p>
-        </article>
-        <article>
-          ${illustration('<path stroke="#b24b35" d="M23 4v10M7 11l8 7M3 26l11-1m-3 15 7-8m5 1v11m6-14 8 9m-4-15h10M31 17l8-9"/><path fill="#ffc668" d="M23 15q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z"/><path d="m13 6 1 2m-9 9 2 1M5 34l2-1m24 9-1-2m12-8-2-1m1-15-2 1M30 6l-1 2"/>')}
-          <div class="row"><a href="${homeHref}#fireworks">${t('姓名烟花','Name fireworks')}</a><strong>${units(fireworksCost)}</strong></div>
-          <p>${t('让收件人的名字在新年夜空中绽放。','Light up the New Year sky with their name.')}</p>
-        </article>
-        <article>
-          ${illustration('<path fill="#93c2ac" d="m24 10-11 13h6L9 33h6L6 41h36l-9-8h6L29 23h6Z"/><path d="M24 41v4m-6-15 11-4"/><path fill="#ffca70" d="m24 2 2 4 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1Z"/>')}
-          <div class="row"><a href="${esc(ctaHref)}">${t('圣诞精致版','Christmas Premium')}</a><strong>${units(premiumCost)}</strong></div>
-          <p>${t('4 套主题，最多 12 张照片，无品牌角标。','All 4 tree themes, up to 12 photos and no brand badge.')}</p>
-        </article>
-      </div>
-    </div>
-    <dialog id="checkout" aria-labelledby="checkoutTitle" class="box">
-      <div class="row"><h2 id="checkoutTitle">${t('找回积分','Recover points')}</h2>
-        <button class="close text" aria-label="${t('关闭','Close')}" type="button">×</button></div>
+    <dialog id="checkout" aria-labelledby="checkoutTitle">
+      <button class="close round" aria-label="${t('关闭','Close')}" type="button">${icon('close')}</button>
+      <h2 id="checkoutTitle">${t('找回积分','Recover points')}</h2>
       <form id="access">
         <div id="emailStep">
           <p>${t('验证原收据邮箱，合并并找回该邮箱的剩余积分。','Verify your receipt email to combine and recover remaining points for that address.')}</p>
@@ -1816,12 +1804,12 @@ export function renderPricingPage(lang, origin) {
         </div>
         <p role="alert" class="error"></p>
         <button type="button" class="text" id="changeEmail" hidden>${t('换个邮箱','Edit email')}</button>
-        <button type="submit" class="btn btn-primary" id="sendCode"></button>
+        <button type="submit" class="primary" id="sendCode"></button>
       </form>
     </dialog>
-    <script type="module" src="/pricing.js"></script>
+    <script type="module" src="/pricing.js?v=${PRICING_ASSET_VERSION}"></script>
   </section>
-  <section class="questions"><h2>${t('常见问题','Pricing FAQ')}</h2><div class="faq-list">${faqsHtml}</div></section>`;
+  <section class="section" id="faq"><h2>${t('常见问题','Pricing FAQ')}</h2>${faqsHtml}</section>`;
 
   const faqLd = {
     '@context': 'https://schema.org',
