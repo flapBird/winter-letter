@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS media (
   created_at INTEGER NOT NULL
 );
 
--- 订单（ny_points = 元旦积分，single / pack5 / pack10 = 圣诞精致版额度）
+-- 订单（ny_points = 全站积分，single / pack5 / pack10 = 历史圣诞精致版额度）
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,
   provider TEXT NOT NULL DEFAULT 'mock',        -- mock | stripe
@@ -134,3 +134,10 @@ CREATE INDEX IF NOT EXISTS idx_ny_sessions_expiry ON ny_sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_ny_codes_addr ON ny_codes(address_hash, created_at);
 CREATE INDEX IF NOT EXISTS idx_ny_codes_ip ON ny_codes(ip_hash);
 CREATE INDEX IF NOT EXISTS idx_ny_codes_time ON ny_codes(created_at);
+
+-- 免验证购买的订单仅授权给对应会话，验证邮箱找回后合并到邮箱账户
+CREATE TABLE IF NOT EXISTS ny_guest_orders (
+  order_id TEXT PRIMARY KEY,
+  wallet_id TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ny_guest_wallet ON ny_guest_orders(wallet_id);

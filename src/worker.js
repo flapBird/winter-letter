@@ -20,10 +20,10 @@ import {
   buildRobotsTxt,
 } from './seo-pages.js';
 import { localizeHomeHtml } from './home-i18n.js';
-import { pointsSku, pointUnit, maxUnits, fireworksCost } from './new-year-offer.js';
-import { currentWallet, handleWalletAuth, normalizeEmail, sameSiteJson } from './new-year-auth.js';
+import { pointsSku, pointUnit, maxUnits, fireworksCost, premiumCost } from './new-year-offer.js';
+import { currentWallet, savePointOrder, ownsPointOrder, handleWalletAuth, normalizeEmail, sameSiteJson } from './new-year-auth.js';
 import {
-  nySchema, pointBalance, publishNamed, findReceipt, record, activity, attribution, metrics,
+  nySchema, pointBalance, publishWithPoints, findReceipt, record, activity, attribution, metrics,
 } from './new-year-store.js';
 import { newYearResponse } from './new-year.js';
 
@@ -49,34 +49,10 @@ function randomId(len = 8) {
   return out;
 }
 
-// 元旦积分仅按已支付订单累加，不写入圣诞精致版额度。
-// 美元价按汇率约 6.6 CNY/USD 与人民币价对齐（¥19.9≈$2.99、¥79≈$11.99、¥119≈$17.99）
-const SKUS = {
-  [pointsSku]: pointUnit,
-  single: {
-    credits: 1,
-    price: { cny: 1990, usd: 299 },
-    name: { zh: '精致版贺卡 · 单张解锁', en: 'Premium Card · Single Unlock' },
-  },
-  pack5: {
-    credits: 5,
-    price: { cny: 7900, usd: 1199 },
-    name: { zh: '亲友包 · 5 张精致版', en: 'Friends Pack · 5 Premium Cards' },
-  },
-  pack10: {
-    credits: 10,
-    price: { cny: 11900, usd: 1799 },
-    name: { zh: '节日包 · 10 张精致版', en: 'Holiday Pack · 10 Premium Cards' },
-  },
-};
 const FREE_PHOTO_LIMIT = 3;
 const PREMIUM_PHOTO_LIMIT = 12;
 const DEVICE_COOKIE = 'wl_did';
 const DEVICE_MAX_AGE = 31536000; // 1 年
-
-function publicSkus() {
-  return Object.entries(SKUS).filter(([id]) => id !== pointsSku).map(([id, s]) => ({ id, credits: s.credits, price: s.price }));
-}
 
 function formatMoney(amount, currency) {
   if (currency === 'usd') return '$' + (amount / 100).toFixed(2);
@@ -160,17 +136,8 @@ async function waffoRequest(env, method, path, body) {
 }
 
 function checkoutReturn(origin, lang, sku, id, cancel = false) {
-  if (sku === pointsSku) return origin + (lang === 'en' ? '/' : '/zh') + '?points=' + encodeURIComponent(id) + (cancel ? '&cancel=1' : '');
+  if (sku === pointsSku) return origin + (lang === 'en' ? '/pricing' : '/zh/pricing') + '?points=' + encodeURIComponent(id) + (cancel ? '&cancel=1' : '');
   return origin + '/?lang=' + lang + (cancel ? '' : '&paid=1&order=' + encodeURIComponent(id));
-}
-
-function waffoProductId(env, sku) {
-  if (sku === pointsSku) return env.WAFFO_PRODUCT_POINTS || '';
-  // 亲友包可单独配 WAFFO_PRODUCT_PACK5；未配置时回退到单张产品（金额仍由下方 priceSnapshot 锁定）
-  const fallback = env.WAFFO_PRODUCT_ID || '';
-  if (sku === 'pack10') return env.WAFFO_PRODUCT_PACK10 || fallback;
-  if (sku === 'pack5' && env.WAFFO_PRODUCT_PACK5) return env.WAFFO_PRODUCT_PACK5;
-  return env.WAFFO_PRODUCT_SINGLE || fallback;
 }
 
 async function createWaffoCheckout(env, order, productId) {
@@ -281,7 +248,7 @@ async function createStripeCheckout(env, order) {
   params.set('line_items[0][quantity]', '1');
   params.set('line_items[0][price_data][currency]', order.currency);
   params.set('line_items[0][price_data][unit_amount]', String(order.amount));
-  params.set('line_items[0][price_data][product_data][name]', SKUS[order.sku].name[order.lang] || SKUS[order.sku].name.en);
+  params.set('line_items[0][price_data][product_data][name]', pointUnit.name[order.lang]);
   try {
     const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
@@ -333,7 +300,7 @@ async function verifyStripeSignature(payload, header, secret) {
 
 function mockCheckoutHtml(order) {
   const en = order.lang === 'en';
-  const sku = SKUS[order.sku] || SKUS.single;
+  const sku = order.sku === pointsSku ? pointUnit : { name: { zh: '圣诞精致额度', en: 'Christmas Premium' } };
   const price = formatMoney(order.amount, order.currency);
   const esc = (s) =>
     String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -916,7 +883,7 @@ export default {
         const key = request.headers.get('X-Publish-Key');
         const receipt = /^[a-z0-9-]{16,64}$/i.test(key || '') ? await findReceipt(env.DB, wallet.id, key) : undefined;
         const points = await pointBalance(env.DB, wallet.id);
-        return jsonResp({ points, email: wallet.email, walletId: wallet.id, receipt }, 200, headers);
+        return jsonResp({ points, email: wallet.email, walletId: wallet.id, guest: wallet.guest, receipt }, 200, headers);
       }
       if (!request.headers.get('content-type')?.startsWith('application/json')) return jsonResp({}, 415);
       const ok = await activity(env.DB, did, await request.json().catch(() => null));
@@ -931,13 +898,10 @@ export default {
       const freshDid = did ? '' : crypto.randomUUID();
       if (!did) did = freshDid;
       const credits = await walletCredits(env, did);
-      const emailRow = await env.DB.prepare(
-        "SELECT email FROM orders WHERE device_id = ?1 AND sku != 'ny_points' ORDER BY created_at DESC LIMIT 1",
-      )
-        .bind(did)
-        .first();
+      const wallet = await currentWallet(env.DB, request);
+      const points = wallet ? await pointBalance(env.DB, wallet.id) : 0;
       const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
-      return jsonResp({ credits, email: emailRow?.email || '', skus: publicSkus() }, 200, headers);
+      return jsonResp({ credits, points, walletId: wallet?.id, premiumCost }, 200, headers);
     }
 
     // 创建订单：返回收银台地址（mock 走内置测试页；配置 STRIPE_SECRET_KEY 后走 Stripe Checkout）
@@ -950,25 +914,22 @@ export default {
       } catch {
         return jsonResp({ error: 'Invalid JSON' }, 400);
       }
-      const sku = typeof body?.sku === 'string' && Object.hasOwn(SKUS, body.sku) && SKUS[body.sku];
-      if (!sku) return jsonResp({ error: 'unknown_sku' }, 400);
-      const points = body.sku === pointsSku;
-      let email = String(body.email || '').trim().toLowerCase().slice(0, 120);
-      if (points) {
-        if (!sameSiteJson(request)) return jsonResp({ error: 'same_origin_json_required' }, 403);
-        const wallet = await currentWallet(env.DB, request);
-        if (!wallet) return jsonResp({ error: 'verification_required' }, 401);
-        if (wallet.id !== body.walletId || (body.email !== undefined && normalizeEmail(body.email) !== wallet.email))
-          return jsonResp({ error: 'wallet_changed' }, 403);
-        email = wallet.email;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonResp({ error: 'invalid_email' }, 400);
+      // Legacy Christmas orders still settle, but all new sales are points.
+      if (body?.sku !== pointsSku) return jsonResp({ error: 'unknown_sku' }, 400);
+      if (!sameSiteJson(request)) return jsonResp({ error: 'same_origin_json_required' }, 403);
+      const wallet = await currentWallet(env.DB, request);
+      if (!wallet && body.walletId) return jsonResp({ error: 'session_required' }, 401);
+      if (wallet && (wallet.id !== body.walletId ||
+          (body.email !== undefined && normalizeEmail(body.email) !== wallet.email)))
+        return jsonResp({ error: 'wallet_changed' }, 403);
+      const email = wallet?.email || normalizeEmail(body.email);
+      if (!email) return jsonResp({ error: 'invalid_email' }, 400);
       const lang = body.lang === 'en' ? 'en' : 'zh';
       const currency = lang === 'en' ? 'usd' : 'cny';
-      const quantity = points ? body.quantity : 1;
+      const quantity = body.quantity;
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxUnits) return jsonResp({ error: 'invalid_quantity' }, 400);
-      const amount = sku.price[currency] * quantity;
-      const credits = sku.credits * quantity;
+      const amount = pointUnit.price[currency] * quantity;
+      const credits = pointUnit.credits * quantity;
       let did = getDevice(request);
       const freshDid = did ? '' : crypto.randomUUID();
       if (!did) did = freshDid;
@@ -976,23 +937,25 @@ export default {
       const orderId = 'ord_' + randomId(12);
       const now = Date.now();
       const provider = payProvider(env);
-      if (points && body.expectedAmount !== undefined && body.expectedAmount !== amount)
+      if (body.expectedAmount !== undefined && body.expectedAmount !== amount)
         return jsonResp({ error: 'price_changed' }, 409);
-      if (points && provider === 'mock' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+      if (provider === 'mock' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
         return jsonResp({ error: 'payments_unavailable' }, 503);
       }
-      if (points && ((provider === 'waffo' && !env.WAFFO_WEBHOOK_PUBLIC_KEY) ||
-                     (provider === 'stripe' && !env.STRIPE_WEBHOOK_SECRET)))
+      if ((provider === 'waffo' && !env.WAFFO_WEBHOOK_PUBLIC_KEY) ||
+          (provider === 'stripe' && !env.STRIPE_WEBHOOK_SECRET))
         return jsonResp({ error: 'webhook_not_configured' }, 503);
-      const productId = provider === 'waffo' ? waffoProductId(env, body.sku) : '';
+      const productId = provider === 'waffo' ? env.WAFFO_PRODUCT_POINTS : '';
       if (provider === 'waffo' && !productId) {
         return jsonResp({ error: 'product_not_configured' }, 503);
       }
-      await env.DB.prepare(
+      const insert = env.DB.prepare(
         'INSERT INTO orders (id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)',
       )
-        .bind(orderId, provider, '', did, email, body.sku, amount, currency, credits, 'pending', lang, now)
-        .run();
+        .bind(orderId, provider, '', did, email, body.sku, amount, currency, credits, 'pending', lang, now);
+      const headers = await savePointOrder(env.DB, request, wallet, insert, orderId);
+      if (!headers) return jsonResp({ error: 'wallet_changed' }, 403);
+      if (freshDid && !headers['Set-Cookie']) headers['Set-Cookie'] = deviceCookie(freshDid, url);
 
       let checkoutUrl = '';
       if (provider === 'stripe') {
@@ -1029,15 +992,12 @@ export default {
         checkoutUrl = `${url.origin}/pay/mock?order=${orderId}`;
       }
 
-      const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
-      if (points) {
-        const [source, parent] = await attribution(env.DB, did, body.ref);
-        await record(env.DB, provider === 'mock' ? 'test_checkout' : 'checkout', orderId, did, source, parent);
-      }
+      const [source, parent] = await attribution(env.DB, did, body.ref);
+      await record(env.DB, provider === 'mock' ? 'test_checkout' : 'checkout', orderId, did, source, parent);
       return jsonResp({ orderId, checkoutUrl, credits, amount, currency }, 201, headers);
     }
 
-    // 元旦积分订单按已验证邮箱查询，圣诞额度沿用原下单设备。
+    // 积分订单按当前会话授权查询，历史圣诞额度沿用原下单设备。
     const orderMatch = pathname.match(/^\/api\/orders\/([a-z0-9_]{6,40})$/i);
     if (orderMatch && request.method === 'GET') {
       if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
@@ -1049,7 +1009,7 @@ export default {
         .bind(orderMatch[1])
         .first();
       if (!row || (row.sku === pointsSku
-        ? (await currentWallet(env.DB, request))?.email !== normalizeEmail(row.email)
+        ? !(await ownsPointOrder(env.DB, request, row))
         : !did || row.device_id !== did)) return jsonResp({ error: 'order_not_found' }, 404);
       return jsonResp({
         id: row.id,
@@ -1071,7 +1031,7 @@ export default {
       )
         .bind(orderId)
         .first();
-      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && (await currentWallet(env.DB, request))?.email !== normalizeEmail(row.email)))
+      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && !(await ownsPointOrder(env.DB, request, row))))
         return new Response('Order not found', { status: 404 });
       if (row.status === 'paid') {
         return Response.redirect(checkoutReturn(url.origin, row.lang, row.sku, row.id), 303);
@@ -1089,7 +1049,7 @@ export default {
       const params = new URLSearchParams(await request.text());
       const orderId = params.get('order') || '';
       const row = await env.DB.prepare('SELECT id, provider, lang, sku, device_id, email FROM orders WHERE id = ?1').bind(orderId).first();
-      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && (await currentWallet(env.DB, request))?.email !== normalizeEmail(row.email)))
+      if (!row || row.provider !== 'mock' || (row.sku === pointsSku && !(await ownsPointOrder(env.DB, request, row))))
         return new Response('Order not found', { status: 404 });
       await markOrderPaid(env, orderId, '', 'mock');
       return Response.redirect(
@@ -1305,26 +1265,7 @@ export default {
         if (!/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(clean.t) || clean.t.length > 24 ||
             clean.th || clean.ph.length > FREE_PHOTO_LIMIT)
           return jsonResp({ error: 'invalid_name_card' }, 400);
-        if (!sameSiteJson(request)) return jsonResp({ error: 'same_origin_json_required' }, 403);
-        const wallet = await currentWallet(env.DB, request);
-        if (!wallet) return jsonResp({ error: 'verification_required' }, 401);
-        if (wallet.id !== body.walletId) return jsonResp({ error: 'wallet_changed' }, 403);
-        const did = getDevice(request) || crypto.randomUUID();
-        if (typeof body.requestId !== 'string' || !/^[a-z0-9-]{16,64}$/i.test(body.requestId))
-          return jsonResp({ error: 'request_key_required' }, 400);
         clean.nameFireworks = true;
-        // An older tab can recover a receipt, but must not spend at a different price.
-        const priceChanged = body.expectedPoints !== undefined && body.expectedPoints !== fireworksCost;
-        const id = priceChanged
-          ? await findReceipt(env.DB, wallet.id, body.requestId)
-          : await publishNamed(env.DB, wallet, did, body.requestId, randomId(10), clean, Date.now());
-        if (!id && priceChanged) return jsonResp({ error: 'points_cost_changed' }, 409);
-        if (!id) return jsonResp({ error: 'points_required' }, 402);
-        const [source, parent] = await attribution(env.DB, did, body.ref);
-        await record(env.DB, 'create', id, did, source, parent);
-        await record(env.DB, 'named', id, did, source, parent);
-        const headers = getDevice(request) ? {} : { 'Set-Cookie': deviceCookie(did, url) };
-        return jsonResp({ id, shareUrl: url.origin + '/c/' + id, premium: true, points: await pointBalance(env.DB, wallet.id) }, 201, headers);
       }
 
       // 精致版素材判定（服务端强制校验，不信任前端）：非经典主题 或 照片超过 3 张
@@ -1334,7 +1275,7 @@ export default {
       let did = getDevice(request);
       const freshDid = did ? '' : crypto.randomUUID();
       if (!did) did = freshDid;
-      const id = randomId(8);
+      const id = randomId(clean.nameFireworks ? 10 : 8);
       const now = Date.now();
       let premium = false;
       let cardInserted = false;
@@ -1351,30 +1292,58 @@ export default {
               const prevPayload = JSON.parse(prev.payload_json || '{}');
               const prevPhotos = JSON.stringify((prevPayload.ph || []).map((p) => p && p.url));
               const nextPhotos = JSON.stringify(clean.ph.map((p) => p.url));
-              if (prevPayload.th === clean.th && prevPhotos === nextPhotos) premium = true;
+              if (!prevPayload.occasion && prevPayload.th === clean.th && prevPhotos === nextPhotos) premium = true;
             } catch {}
           }
         }
-        if (!premium) {
-          // 先落卡再原子扣额度；额度不足则回滚并返回 402 让前端弹付费墙
-          await env.DB.prepare(
-            'INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, premium, owner_did, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8, ?9)',
-          )
-            .bind(id, 'gift', clean.l, clean.f, clean.t, JSON.stringify(clean), 1, did, now)
-            .run();
-          cardInserted = true;
-          const unlock = await env.DB.prepare(
-            'INSERT OR IGNORE INTO card_unlocks (card_id, device_id, created_at) SELECT ?1, ?2, ?3 WHERE (SELECT COALESCE(SUM(credits), 0) FROM credit_grants WHERE device_id = ?2) > (SELECT COUNT(*) FROM card_unlocks WHERE device_id = ?2)',
-          )
-            .bind(id, did, now)
-            .run();
-          if (!(unlock?.meta?.changes > 0)) {
-            await env.DB.prepare('DELETE FROM cards WHERE id = ?1').bind(id).run().catch(() => {});
-            const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
-            return jsonResp({ error: 'premium_required', code: 'no_credits' }, 402, headers);
-          }
-          premium = true;
+      }
+
+      // Points spending requires an explicit cost and wallet for Christmas.
+      // A legacy unlock request must never silently fall back to points.
+      if (clean.nameFireworks || (needsPremium && !premium && body.expectedPoints !== undefined)) {
+        if (!sameSiteJson(request)) return jsonResp({ error: 'same_origin_json_required' }, 403);
+        const wallet = await currentWallet(env.DB, request);
+        if (!wallet) return jsonResp({ error: 'session_required' }, 401);
+        if (wallet.id !== body.walletId) return jsonResp({ error: 'wallet_changed' }, 403);
+        if (typeof body.requestId !== 'string' || !/^[a-z0-9-]{16,64}$/i.test(body.requestId))
+          return jsonResp({ error: 'request_key_required' }, 400);
+        const cost = clean.nameFireworks ? fireworksCost : premiumCost;
+        const key = clean.nameFireworks ? body.requestId : 'christmas:' + body.requestId;
+        const priceChanged = body.expectedPoints !== undefined && body.expectedPoints !== cost;
+        const paidId = priceChanged
+          ? await findReceipt(env.DB, wallet.id, key)
+          : await publishWithPoints(env.DB, wallet, did, key, id, clean, cost, now);
+        if (!paidId && priceChanged) return jsonResp({ error: 'points_cost_changed' }, 409);
+        if (!paidId) return jsonResp({ error: 'points_required' }, 402);
+        if (clean.nameFireworks) {
+          const [source, parent] = await attribution(env.DB, did, body.ref);
+          await record(env.DB, 'create', paidId, did, source, parent);
+          await record(env.DB, 'named', paidId, did, source, parent);
         }
+        const headers = freshDid ? { 'Set-Cookie': deviceCookie(did, url) } : {};
+        return jsonResp({ id: paidId, shareUrl: url.origin + '/c/' + paidId, premium: true,
+          points: await pointBalance(env.DB, wallet.id) }, 201, headers);
+      }
+
+      if (needsPremium && !premium) {
+        // 先落卡再原子扣额度；额度不足则回滚并返回 402 让前端弹付费墙
+        await env.DB.prepare(
+          'INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, premium, owner_did, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?8, ?9)',
+        )
+          .bind(id, 'gift', clean.l, clean.f, clean.t, JSON.stringify(clean), 1, did, now)
+          .run();
+        cardInserted = true;
+        const unlock = await env.DB.prepare(
+          'INSERT OR IGNORE INTO card_unlocks (card_id, device_id, created_at) SELECT ?1, ?2, ?3 WHERE (SELECT COALESCE(SUM(credits), 0) FROM credit_grants WHERE device_id = ?2) > (SELECT COUNT(*) FROM card_unlocks WHERE device_id = ?2)',
+        )
+          .bind(id, did, now)
+          .run();
+        if (!(unlock?.meta?.changes > 0)) {
+          await env.DB.prepare('DELETE FROM cards WHERE id = ?1').bind(id).run().catch(() => {});
+          const headers = freshDid ? { 'Set-Cookie': deviceCookie(freshDid, url) } : {};
+          return jsonResp({ error: 'premium_required', code: 'no_credits' }, 402, headers);
+        }
+        premium = true;
       }
 
       if (!cardInserted) {

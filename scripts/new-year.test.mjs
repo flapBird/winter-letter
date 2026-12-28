@@ -186,13 +186,17 @@ test('a seasonal marker cannot bypass photo or theme limits', async () => {
   assert.equal((await post(null)).status, 400);
 });
 
-test('pricing distinguishes the free New Year editor from the Christmas plans', async () => {
+test('pricing shows both editors using one points offer', async () => {
   const { get } = fixture();
   for (const root of ['', '/zh']) {
     const html = await (await get(root + '/pricing')).text();
     assert.ok(html.includes('href="' + (root || '/') + '#write"'));
     assert.ok(html.includes((root || '/') + '?mode=gift'));
-    assert.match(html, root ? /精致版仅限圣诞照片树/ : /Premium upgrades apply to Christmas trees only/);
+    assert.match(html, root ? /圣诞精致版.*30 积分/ : /Christmas Premium.*30 points/);
+    assert.match(html, root ? /姓名烟花.*10 积分/ : /Name fireworks.*10 points/);
+    assert.doesNotMatch(html, /Friends Pack|Holiday Pack|亲友包|节日包/);
+    assert.match(html, /id="receiptEmail"/);
+    assert.match(html, /src="\/pricing.js"/);
   }
 });
 

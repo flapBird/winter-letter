@@ -1,4 +1,4 @@
-import { fireworksCost, maxUnits, pointUnit, pointTerms, pointsSku } from './new-year-offer.js';
+import { fireworksCost, pointUnit, pointTerms } from './new-year-offer.js';
 import { ANALYTICS_HEAD_HTML, buildHomeSeoHead, buildRecipientSeoHead } from './seo-pages.js';
 
 const paths = {
@@ -100,61 +100,10 @@ function studio(t, close) {
         <button type="button" id="choose">${icon('image')}${t('添加照片 · 最多 3 张', 'Add up to 3 photos')}</button>
       </details>
       <div id="offer"><span id="offerNote">${t('标准版免费 · 预览免费', 'Free standard card & previews')}</span>
-        <button type="button" id="wallet" aria-haspopup="dialog" aria-controls="checkout">${t('我的积分', 'My points')}${icon('arrow')}</button></div>
+        <button type="button" id="wallet" data-cost="${fireworksCost}" data-price="${pointUnit.price[t('cny','usd')]}">${t('我的积分', 'My points')}${icon('arrow')}</button></div>
       <p class="error" role="alert"></p>
       <div class="actions"><button type="button" id="preview">${icon('play')}${t('免费预览', 'Free preview')}</button><button class="primary" type="submit">${icon('link')}<span>${t('生成分享链接', 'Create link')}</span></button></div>
     </form>
-  </dialog>
-  <dialog id="checkout" aria-labelledby="checkoutTitle">
-    ${close}
-    <span class="kicker">${icon('spark')} 2027</span>
-    <h2 id="checkoutTitle">${t('元旦积分', 'New Year points')}</h2>
-    <div id="walletLoading">
-      <p role="status"></p>
-      <button type="button" class="primary" hidden>${t('重新查询','Try again')}</button>
-    </div>
-    <form id="access" hidden>
-      <div id="emailStep">
-        <p>${t('用邮箱验证码查看或充值积分。换设备或清除 Cookie 后，验证原充值邮箱就能找回余额。', 'Verify your email to check or top up your balance. Use the same address on any device to recover your points.')}</p>
-        <label>${t('邮箱地址', 'Email address')}<input id="walletEmail" name="email" type="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label>
-        <p class="fine" id="accessPrice"></p>
-      </div>
-      <div id="codeStep" hidden>
-        <p role="status">${t('验证码已发送至', 'We sent a code to')} <bdi id="sentTo"></bdi></p>
-        <label>${t('6 位验证码', '6-digit code')}<input id="walletCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required disabled></label>
-        <div class="code-tools"><span>${t('10 分钟内有效', 'Valid for 10 minutes')}</span><button id="resend" type="button">${t('重新发送', 'Resend')}</button></div>
-      </div>
-      <p role="alert" class="error"></p>
-      <div class="actions">
-        <button type="button" id="changeEmail" hidden>${t('换个邮箱', 'Edit email')}</button>
-        <button type="submit" class="primary" id="sendCode">${t('发送验证码', 'Send code')}</button>
-      </div>
-    </form>
-    <form id="purchase" hidden data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
-        data-price="${pointUnit.price[t('cny','usd')]}" data-limit="${maxUnits}">
-      <div class="wallet-user">${icon('mail')}<bdi id="activeEmail"></bdi><button type="button" id="signOut">${t('退出', 'Sign out')}</button></div>
-      <p class="points-line"><span id="currentBalance" aria-live="polite"></span>
-        <span>${t('姓名烟花每张 ', 'Name fireworks · ') + fireworksCost + t(' 积分', ' pts')}</span>
-      </p>
-      <div class="topup">
-        <div><strong id="quantity"></strong><small id="cardCount"></small></div>
-        <button type="button" id="less" aria-label="${t('减少 ' + pointUnit.credits + ' 积分', 'Remove ' + pointUnit.credits + ' points')}">−</button>
-        <button type="button" id="more" aria-label="${t('增加 ' + pointUnit.credits + ' 积分', 'Add ' + pointUnit.credits + ' points')}">+</button>
-      </div>
-      <p class="fine">${t('积分将存入上方邮箱对应的账户，仅生成姓名烟花链接时扣分。单次充值，不自动续费。', 'Points are linked to the email above. Only name fireworks links cost points. No subscription.')}</p>
-      <p role="alert" class="error"></p>
-      <div class="actions">
-        <button type="button" id="addPoints" hidden>${t('充值积分', 'Top up')}</button>
-        <button type="button" id="backEdit">${t('返回编辑', 'Edit card')}</button>
-        <button type="submit" id="payButton" class="primary"><span id="payLabel"></span></button>
-      </div>
-    </form>
-  </dialog>
-  <dialog id="confirming" aria-labelledby="confirmTitle">
-    ${close}
-    <h2 id="confirmTitle">${t('姓名烟花', 'Name fireworks')}</h2>
-    <p role="status"></p>
-    <div class="actions"><button id="retry" class="primary">${t('重新查询', 'Check again')}</button></div>
   </dialog>
   <dialog id="share" aria-labelledby="shareTitle">
     ${close}
@@ -179,8 +128,8 @@ export function newYearResponse(origin, lang, record = null) {
     [
       t('这张贺卡免费吗？', 'Is the New Year card free?'),
       t(
-        '标准贺卡、长信和最多 3 张照片都免费。' + pointTerms.zh + '换设备后，点「积分」验证充值邮箱即可找回余额。收件人观看免费。',
-        'Standard cards include a letter and up to three photos for free. ' + pointTerms.en + ' On another device, open Points and verify your top-up email to recover your balance. Viewing is always free.',
+        '标准贺卡、长信和最多 3 张照片都免费。' + pointTerms.zh + '换设备后，点「积分」→「找回积分」，验证收据邮箱即可。收件人观看免费。',
+        'Standard cards include a letter and up to three photos for free. ' + pointTerms.en + ' On another device, choose Points → Recover points and verify your receipt email to recover your balance. Viewing is always free.',
       ),
     ],
     [
@@ -235,7 +184,7 @@ export function newYearResponse(origin, lang, record = null) {
       <a href="${home}" aria-current="page">${t('新年贺卡', 'New Year')}</a>
       <a href="${home}?theme=christmas">${t('圣诞贺卡', 'Christmas')}</a>
       <a href="#how">${t('制作指南', 'How it works')}</a>
-      <button id="pointsMenu" aria-haspopup="dialog" aria-controls="checkout">${t('积分', 'Points')}</button>
+      <a id="pointsMenu" href="${root}/pricing">${t('积分', 'Points')}</a>
       <a id="history" hidden href="#myCards">${t('我的贺卡', 'My cards')}</a>
     </nav>`
     }

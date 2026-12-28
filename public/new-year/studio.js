@@ -158,10 +158,8 @@ export function setupStudio(t, preview) {
   }
   let ref, request, publishedId;
   const wallet = setupPoints(t, {
-    post,
     open,
     update,
-    recoverLink,
     accountChanged() {
       request = null;
       $('notice').textContent = '';
@@ -227,8 +225,7 @@ export function setupStudio(t, preview) {
     const same = request && request.local === JSON.stringify(draft());
     let action = t('生成 · ', 'Create · ') + wallet.costLabel;
     if (same) action = request.sent ? t('查看链接', 'View link') : t('重试生成', 'Retry');
-    else if (wallet.points === null) action = t('验证邮箱', 'Verify email');
-    else if (!Number.isInteger(wallet.points)) action = t('查询积分', 'Check points');
+    else if (wallet.points === undefined) action = t('查询积分', 'Check points');
     else if (wallet.points < wallet.cost) action = t('充值 · ', 'Top up · ') + wallet.price;
     $('unlock').textContent = action;
     if (!busy) label.textContent = named ? action : readyLabel;
@@ -349,12 +346,11 @@ export function setupStudio(t, preview) {
   }
   // An interrupted POST can commit before the browser sees the response.
   // Only look up its receipt on reload. Never re-submit a paid action.
-  async function recoverLink(afterLogin = false) {
+  async function recoverLink() {
     if (busy) return;
     try {
       const pending = JSON.parse(sessionStorage.getItem(pendingPublish));
       if (!pending?.key) return;
-      if (afterLogin && pending.walletId !== wallet.id) return;
       const res = await fetch('/api/ny/wallet', { headers: { 'X-Publish-Key': pending.key } });
       if (!res.ok) return;
       const data = await res.json();
@@ -363,11 +359,7 @@ export function setupStudio(t, preview) {
       remember(pending, id);
       clearPending();
       wallet.apply(data);
-      if (
-        afterLogin ||
-        (!document.querySelector('dialog[open]') && !document.body.classList.contains('playing'))
-      ) {
-        if (afterLogin) $('checkout').close();
+      if (!document.querySelector('dialog[open]') && !document.body.classList.contains('playing')) {
         showLink(
           pending,
           id,
@@ -391,7 +383,7 @@ export function setupStudio(t, preview) {
         const previousWallet = wallet.id;
         const canSpend = wallet.points >= wallet.cost;
         const balance = await wallet.refresh();
-        if (balance === null) return wallet.topup(true);
+        if (balance === null) return wallet.topup();
         if (!Number.isInteger(balance)) throw new Error('balance');
         if (previousWallet !== wallet.id) {
           $('notice').textContent = t(
@@ -405,7 +397,7 @@ export function setupStudio(t, preview) {
           share.showModal();
           return;
         }
-        if (balance < wallet.cost && request?.local !== local) return wallet.topup(true);
+        if (balance < wallet.cost && request?.local !== local) return wallet.topup();
         // Don't spend if a different tab just paid and this button still said “Top up”.
         if (!canSpend && balance >= wallet.cost && request?.local !== local) return;
         card.walletId = wallet.id;
@@ -419,7 +411,7 @@ export function setupStudio(t, preview) {
       if (card.nameFireworks) {
         const fingerprint = JSON.stringify(card);
         if (fingerprint !== request?.fingerprint) {
-          if (wallet.points < wallet.cost) return wallet.topup(true);
+          if (wallet.points < wallet.cost) return wallet.topup();
           request = { fingerprint, key: crypto.randomUUID(), local };
         }
         card.requestId = request.key;
@@ -443,7 +435,7 @@ export function setupStudio(t, preview) {
     } catch (err) {
       if ((err.status === 401 || err.status === 403) && card.requestId) {
         await wallet.refresh(true);
-        if (!wallet.id) return wallet.topup(true);
+        if (!wallet.id) return wallet.topup();
         error.textContent = t(
           '积分账户已变更，本次未扣分。请核对邮箱。',
           'Your points account changed. Check the email. No points were spent.',
@@ -454,7 +446,7 @@ export function setupStudio(t, preview) {
         clearPending();
         request = null;
         await wallet.refresh();
-        return wallet.topup(true);
+        return wallet.topup();
       }
       if (err.status === 409 && card.requestId) {
         clearPending();
@@ -513,13 +505,13 @@ export function setupStudio(t, preview) {
   };
   for (const b of document.querySelectorAll('[data-write]')) b.onclick = () => open();
   window.addEventListener('focus', () => {
-    if (editor.open && !$('checkout').open && !busy) wallet.refresh();
+    if (editor.open && !busy) wallet.refresh();
   });
   renderCards(loadCards());
   recoverLink();
   function openPoints() {
     history.replaceState(null, '', location.pathname + location.search);
-    if (!$('checkout').open) wallet.topup();
+    wallet.topup();
   }
   window.addEventListener('hashchange', () => {
     if (location.hash === '#points') openPoints();
@@ -527,7 +519,8 @@ export function setupStudio(t, preview) {
   const resuming = wallet.resume();
   if (!resuming && location.hash === '#points') {
     openPoints();
-  } else if (!resuming && (location.hash === '#reply' || location.hash === '#write')) {
+  } else if (!resuming && ['#reply', '#write', '#fireworks'].includes(location.hash)) {
+    if (location.hash === '#fireworks') $('named').checked = true;
     if (location.hash === '#reply') {
       try {
         const reply = JSON.parse(sessionStorage.getItem('yayble-reply'));

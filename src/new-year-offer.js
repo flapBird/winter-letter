@@ -2,11 +2,12 @@
 // several units. Spending points and buying them are separate actions.
 export const pointsSku = 'ny_points';
 export const fireworksCost = 10;
+export const premiumCost = 30;
 export const maxUnits = 50;
 export const pointUnit = {
   credits: 10,
   price: { cny: 690, usd: 99 },
-  name: { zh: '悦笺 · 元旦积分充值', en: 'Yayble · New Year points' },
+  name: { zh: '悦笺 · 积分充值', en: 'Yayble · Points' },
 };
 export const pointTerms = {
   zh: `姓名烟花可免费预览，生成链接每张消耗 ${fireworksCost} 积分，¥${pointUnit.price.cny / 100} 可充 ${pointUnit.credits} 积分。`,

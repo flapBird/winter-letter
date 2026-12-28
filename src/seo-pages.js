@@ -5,7 +5,7 @@
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
 
-import { pointTerms } from './new-year-offer.js';
+import { fireworksCost, premiumCost, pointUnit, pointsSku, maxUnits } from './new-year-offer.js';
 
 function socialImageTags(origin, isZh, newYear = false) {
   if (newYear) {
@@ -888,264 +888,34 @@ const INFO_PATHS = {
   privacy: { en: '/privacy', zh: '/zh/privacy' },
 };
 
+const pointPrice = {
+  zh: '¥' + pointUnit.price.cny / 100,
+  en: '$' + (pointUnit.price.usd / 100).toFixed(2),
+};
 const PRICING_COPY = {
   zh: {
-    title: '定价｜免费做 3D 贺卡，精致版单张 ¥19.9 起，一次性付费不续费 | 悦笺 Yayble',
-    description:
-      '悦笺免费制作并发送 3D 互动贺卡；精致版单张解锁 ¥19.9（$2.99）、亲友包 5 张 ¥79（$11.99）、节日包 10 张 ¥119（$17.99），均为一次性付费、不自动续费，额度不过期。',
-    badge: '定价 · 一次性付费 · 不自动续费',
-    h1: '免费做贺卡，精致版按张解锁',
-    lead: '元旦烟花和经典圣诞照片树均可免费分享，能写一封信、放 3 张照片。' + pointTerms.zh + '元旦积分绑定验证过的邮箱，可跨设备使用，与圣诞额度分开，不自动续费。精致版仅限圣诞照片树，可用 4 套主题，放最多 12 张照片，并去除品牌角标。',
-    currencyNote: '价格以人民币（CNY）或美元（USD）结算，结算页会按适用规则计算并显示税费。',
-    plans: [
-      {
-        id: 'free',
-        name: '免费版',
-        badge: '',
-        price: '¥0',
-        alt: 'Free · $0',
-        cycle: '永久免费 · 无需绑卡',
-        desc: '经典圣诞照片树，免费制作与分享。',
-        features: [
-          '经典红绿金主题',
-          '每张贺卡最多发布 3 张照片',
-          '全部 3 首圣诞配乐',
-          '火漆长信与一键回赠',
-          '专属 /c/ 收礼短链与 9:16 扫码海报',
-          '收礼页底部显示「用 悦笺 制作」品牌角标',
-        ],
-        cta: '制作免费圣诞贺卡',
-        href: '/zh?mode=gift&openStudio=1&tab=cover',
-      },
-      {
-        id: 'single',
-        name: '单张解锁 · 精致版',
-        badge: '',
-        price: '¥19.9',
-        alt: '或 $2.99',
-        cycle: '一次性付费 · 不自动续费',
-        desc: '只解锁当前这 1 张贺卡，适合偶尔做一张。',
-        features: [
-          '1 次精致版解锁额度',
-          '解锁全部 4 套主题：经典红绿金 / 冰雪蓝银 / 粉金梦幻 / 极光流金',
-          '每张贺卡最多发布 12 张照片',
-          '收礼页自动去掉品牌角标',
-          '同一张卡改文案、换配乐重发不重复扣额度',
-          '额度不过期',
-        ],
-        cta: '先做贺卡，发布时解锁',
-        href: '/zh?mode=gift&openStudio=1&tab=cover',
-      },
-      {
-        id: 'pack5',
-        name: '亲友包 · 5 张',
-        badge: '人气之选',
-        price: '¥79',
-        alt: '或 $11.99 · 约 ¥15.8/张',
-        cycle: '一次性付费 · 不自动续费',
-        desc: '5 次精致版解锁，送伴侣、家人和好朋友刚刚好。',
-        features: [
-          '5 次精致版解锁额度',
-          '全部 4 套主题与最多 12 张照片',
-          '收礼页自动去掉品牌角标',
-          '同一张卡改文案、换配乐重发不重复扣额度',
-          '额度不过期',
-          '约 ¥15.8 / 张，比单张购买省约 21%',
-        ],
-        cta: '先做贺卡，发布时解锁',
-        href: '/zh?mode=gift&openStudio=1&tab=cover',
-      },
-      {
-        id: 'pack10',
-        name: '节日包 · 10 张',
-        badge: '最超值',
-        price: '¥119',
-        alt: '或 $17.99 · 约 ¥11.9/张',
-        cycle: '一次性付费 · 不自动续费',
-        desc: '10 次精致版解锁，送完整个节日季。',
-        features: [
-          '10 次精致版解锁额度',
-          '全部 4 套主题与最多 12 张照片',
-          '收礼页自动去掉品牌角标',
-          '同一张卡改文案、换配乐重发不重复扣额度',
-          '额度不过期，可留到情人节、母亲节、生日继续用',
-          '约 ¥11.9 / 张，比单张购买省约 40%',
-        ],
-        cta: '先做贺卡，发布时解锁',
-        href: '/zh?mode=gift&openStudio=1&tab=cover',
-        featured: true,
-      },
-    ],
-    compareTitle: '免费版 vs 精致版',
-    compareHeaders: ['项目', '免费版', '精致版（消耗 1 次额度）'],
-    compareRows: [
-      ['价格', '¥0 永久免费', '单张 ¥19.9 · 亲友包 ¥79 · 节日包 ¥119（一次性付费，不自动续费）'],
-      ['主题', '经典红绿金', '全部 4 套：经典红绿金、冰雪蓝银、粉金梦幻、极光流金'],
-      ['照片', '每张贺卡最多发布 3 张', '每张贺卡最多发布 12 张'],
-      ['配乐 / 长信 / 回赠', '全部可用', '全部可用'],
-      ['收礼页品牌角标', '显示', '自动去掉'],
-      ['同一张卡改文案重发', '—', '主题与照片不变时不重复扣额度'],
-      ['额度有效期', '—', '不过期'],
-    ],
-    payTitle: '支付与退款',
-    payCards: [
-      {
-        h: '谁在处理支付',
-        p: '支付由 Waffo Pancake 作为 Merchant of Record（记录商户 / 法定销售方）安全处理，支持银行卡、Apple Pay、Google Pay；人民币订单支持微信支付与支付宝。我们不接触也不存储你的完整卡号。',
-      },
-      {
-        h: '收据与找回',
-        p: '元旦积分存入充值前验证的邮箱。圣诞贺卡下单时填写收据邮箱，如需协助找回圣诞额度，请联系 support@yayble.com。',
-      },
-      {
-        h: '退款政策',
-        p: '未使用的额度自购买起 7 天内可申请全额退款；已消耗的额度或已生成的精致版贺卡不支持退款；重复扣款或计费错误全额退回。详见《服务条款》第 6 条。',
-      },
-    ],
-    faqTitle: '定价常见问题',
+    title: '定价与积分充值 | 悦笺 Yayble',
+    description: `标准贺卡免费，${pointPrice.zh} 购买 ${pointUnit.credits} 积分。姓名烟花每张 ${fireworksCost} 积分，圣诞精致版每张 ${premiumCost} 积分。一次性充值，不自动续费。`,
     faqs: [
-      ['精致版和免费版有什么区别？', '免费版可用经典红绿金主题、每张卡最多发布 3 张照片、全部 3 首配乐与火漆长信，收礼页底部带「用 悦笺 制作」角标；精致版解锁全部 4 套主题、最多 12 张照片，并自动去掉角标。'],
-      ['1 次「额度」能解锁什么？', '1 次额度解锁 1 张精致版贺卡，在你点击「生成收礼链接」封存时扣 1 次。同一张卡改文案、换配乐重新发布，只要主题与照片没变，不重复扣额度。'],
-      ['是订阅吗？会自动续费吗？', '不是订阅。单张解锁、亲友包和节日包都是一次性付费，不会自动续费，也不会产生任何周期性扣款。'],
-      ['买多了用不完会过期吗？', '不会。额度不过期，可以留到情人节、母亲节、生日等下一次节日继续使用。'],
-      ['需要注册登录吗？换手机了怎么办？', '免费功能无需登录。换设备或清除 Cookie 后，在元旦首页点「积分」，用原充值邮箱接收验证码，即可找回余额。圣诞额度仍由浏览器识别，可凭收据邮箱联系客服。'],
-      ['可以退款吗？', '未使用的额度自购买起 7 天内可申请全额退款；已消耗的额度或已生成的精致版贺卡不支持退款；重复扣款或计费错误会全额退回。请用收据邮箱发邮件至 support@yayble.com，附上订单号。'],
-      ['支持哪些支付方式？', '美元（USD）订单支持银行卡、Apple Pay、Google Pay（也可使用微信支付 / 支付宝）；人民币（CNY）订单仅支持微信支付与支付宝。支付均由 Waffo Pancake 处理。'],
-      ['价格包含税费吗？', '页面价格为未税价；结算页会根据适用规则计算并显示税费，最终支付金额以收银台显示为准。'],
+      ['什么时候扣积分？', '预览和收礼都免费。确认生成付费贺卡链接时才扣分。圣诞精致版在同一次编辑中只改文字或配乐，保留原主题和照片，再生成链接不重复扣分。'],
+      ['清除 Cookie 或换设备后，怎样找回积分？', '在本页选择「找回积分」，验证原收据邮箱。同一邮箱的剩余积分会合并，之前未验证的浏览器需要重新找回。请确认收据邮箱填写正确。'],
+      ['以前买的圣诞额度还能用吗？', '可以。在原浏览器发布圣诞精致版时优先使用已有额度，每张抵扣一次，无需再花积分。如需帮助，请用收据邮箱联系 support@yayble.com。'],
+      ['积分会过期吗？', '积分长期有效。每次购买都是一次性付款，不会自动续费。'],
+      ['可以退款吗？', '购买后 7 天内，整笔订单的积分均未使用可申请全额退款。已消耗的积分不予退款。重复或错误扣款可全额退款。请用收据邮箱将订单号发至 support@yayble.com。'],
+      ['如何付款？', '中文页面以人民币结算，英文页面以美元结算。可用支付方式、税费及最终金额以收银台为准。'],
     ],
-    ctaTitle: '先免费做一张，喜欢再解锁精致版',
-    ctaDesc: '不用先付款：在制卡台里自由预览全部 4 套主题与 12 张照片，点击「生成收礼链接」时再选择是否解锁。',
-    ctaBtn: '✨ 免费开始制作',
-    updated: '价格最后更新：2026 年 12 月 20 日',
   },
   en: {
-    title: 'Pricing — Free 3D Christmas Cards, Premium Unlocks from $2.99 | Yayble',
-    description:
-      'Yayble is free to use. Unlock all 4 themes and up to 12 photos with a one-time Single Card unlock ($2.99), a Friends Pack of 5 unlocks ($11.99) or a Holiday Pack of 10 unlocks ($17.99). No subscription, no auto-renewal, unlocks never expire.',
-    badge: 'PRICING · ONE-TIME PAYMENTS · NO AUTO-RENEWAL',
-    h1: 'Simple pricing: free to create, pay once to unlock Premium',
-    lead: 'New Year fireworks and the classic Christmas tree are free, with a letter and up to 3 photos. ' + pointTerms.en + ' Your verified email gives you access to New Year points on any device. They are separate from Christmas unlocks. No subscription. Premium upgrades apply to Christmas trees only, adding all 4 themes, up to 12 photos and a badge-free card.',
-    currencyNote: 'Prices are charged in US dollars (USD) or Chinese yuan (CNY). Taxes, where applicable, are calculated and shown at checkout.',
-    plans: [
-      {
-        id: 'free',
-        name: 'Free',
-        badge: '',
-        price: '$0',
-        alt: '¥0 · free forever',
-        cycle: 'Free forever · no card required',
-        desc: 'A classic Christmas tree, free to make and send.',
-        features: [
-          'Classic Red & Gold theme',
-          'Up to 3 photos per card',
-          'All 3 holiday melodies',
-          'Wax-seal letter and one-tap reply',
-          'Private /c/ gift link and 9:16 QR poster',
-          'Small “Made with Yayble” badge on the recipient page',
-        ],
-        cta: 'Make a free Christmas card',
-        href: '/?mode=gift&openStudio=1&tab=cover',
-      },
-      {
-        id: 'single',
-        name: 'Single Card unlock',
-        badge: '',
-        price: '$2.99',
-        alt: 'or ¥19.9',
-        cycle: 'One-time payment · no auto-renewal',
-        desc: 'Unlocks this one Premium card — ideal for an occasional card.',
-        features: [
-          '1 Premium unlock',
-          'All 4 themes: Classic Red & Gold, Ice Blue, Blush Gold, Aurora Gold',
-          'Up to 12 photos per card',
-          '“Made with Yayble” badge removed',
-          'Re-edit text or music of the same card without paying again',
-          'Unlocks never expire',
-        ],
-        cta: 'Create a card, unlock at publish',
-        href: '/?mode=gift&openStudio=1&tab=cover',
-      },
-      {
-        id: 'pack5',
-        name: 'Friends Pack · 5',
-        badge: 'Most popular',
-        price: '$11.99',
-        alt: 'or ¥79 · about $2.40 each',
-        cycle: 'One-time payment · no auto-renewal',
-        desc: '5 Premium unlocks for your partner, family and closest friends.',
-        features: [
-          '5 Premium unlocks',
-          'All 4 themes and up to 12 photos per card',
-          '“Made with Yayble” badge removed',
-          'Re-edit text or music of the same card without paying again',
-          'Unlocks never expire',
-          'About 20% less than buying 5 single unlocks ($11.99 vs $14.95)',
-        ],
-        cta: 'Create a card, unlock at publish',
-        href: '/?mode=gift&openStudio=1&tab=cover',
-      },
-      {
-        id: 'pack10',
-        name: 'Holiday Pack · 10',
-        badge: 'Best value',
-        price: '$17.99',
-        alt: 'or ¥119 · about $1.80 each',
-        cycle: 'One-time payment · no auto-renewal',
-        desc: '10 Premium unlocks for the whole holiday season.',
-        features: [
-          '10 Premium unlocks',
-          'All 4 themes and up to 12 photos per card',
-          '“Made with Yayble” badge removed',
-          'Re-edit text or music of the same card without paying again',
-          'Unlocks never expire — use them on Valentine’s, Mother’s Day or birthdays',
-          'About 40% less than buying 10 single unlocks ($17.99 vs $29.90)',
-        ],
-        cta: 'Create a card, unlock at publish',
-        href: '/?mode=gift&openStudio=1&tab=cover',
-        featured: true,
-      },
-    ],
-    compareTitle: 'Free vs Premium',
-    compareHeaders: ['Feature', 'Free', 'Premium (uses 1 unlock)'],
-    compareRows: [
-      ['Price', '$0 forever', 'Single $2.99 · Friends Pack $11.99 · Holiday Pack $17.99 (one-time payment, no auto-renewal)'],
-      ['Themes', 'Classic Red & Gold', 'All 4: Classic Red & Gold, Ice Blue, Blush Gold, Aurora Gold'],
-      ['Photos', 'Up to 3 photos per card', 'Up to 12 photos per card'],
-      ['Music, letter & reply', 'Included', 'Included'],
-      ['Brand badge on recipient page', 'Shown', 'Removed automatically'],
-      ['Re-edit the same card', '—', 'No extra unlock while theme and photos stay the same'],
-      ['Unlock expiry', '—', 'Never expires'],
-    ],
-    payTitle: 'Payments & refunds',
-    payCards: [
-      {
-        h: 'Who processes payment',
-        p: 'Payments are securely processed by Waffo Pancake as Merchant of Record (the legal seller of record). USD orders accept cards, Apple Pay and Google Pay (plus WeChat Pay / Alipay where offered); CNY orders are paid with WeChat Pay or Alipay. We never see or store your full card number.',
-      },
-      {
-        h: 'Receipts & restore',
-        p: 'New Year points go to the email verified before checkout. For help recovering Christmas unlocks, contact support@yayble.com from the email on your receipt.',
-      },
-      {
-        h: 'Refund policy',
-        p: 'Unused unlocks are fully refundable within 7 days of purchase. Unlocks already consumed or Premium gift links already generated are non-refundable. Duplicate or incorrect charges are refunded in full. See Section 6 of our Terms of Service for details.',
-      },
-    ],
-    faqTitle: 'Pricing FAQ',
+    title: 'Pricing & points | Yayble',
+    description: `Standard cards are free. Buy ${pointUnit.credits} points for ${pointPrice.en}. Name fireworks cost ${fireworksCost} points per card and Christmas Premium costs ${premiumCost}. No subscription.`,
     faqs: [
-      ['What is the difference between Free and Premium?', 'Free includes the Classic Red & Gold theme, up to 3 published photos per card, all 3 melodies and the wax-seal letter, with a small “Made with Yayble” badge on the recipient page. Premium unlocks all 4 themes, up to 12 photos per card, and removes the badge.'],
-      ['What does one “unlock” cover?', 'One unlock covers one Premium card — it is used when you publish the card and generate its gift link. Re-editing the text or music of the same card and publishing again does not use another unlock while its theme and photos stay the same.'],
-      ['Is this a subscription? Will I be charged again?', 'No. The Single Card unlock, Friends Pack and Holiday Pack are all one-time payments. There is no subscription, no auto-renewal and no recurring charge.'],
-      ['Do unlocks expire if I do not use them all?', 'No. Unlocks never expire, so you can save them for Valentine’s Day, Mother’s Day, birthdays or next holiday season.'],
-      ['Do I need an account? What if I switch phones?', 'Free features need no sign-in. After switching devices or clearing cookies, open Points on the New Year page and verify your original top-up email to recover your balance. Christmas unlocks stay with the browser. Contact support from your receipt email for help.'],
-      ['Can I get a refund?', 'Unused unlocks can be fully refunded within 7 days of purchase. Unlocks already consumed or Premium gift links already generated are non-refundable. Duplicate or incorrect charges are refunded in full. Email support@yayble.com from your receipt email with your order number.'],
-      ['Which payment methods are supported?', 'USD orders accept cards, Apple Pay and Google Pay (WeChat Pay / Alipay are also available where offered). CNY orders are paid with WeChat Pay or Alipay only. All payments are handled by Waffo Pancake.'],
-      ['Are prices tax-inclusive?', 'Listed prices are exclusive of tax. Any applicable tax is calculated and shown on the checkout page, and the amount shown at checkout is the final amount charged.'],
+      ['When do I spend points?', 'Previewing and opening a card are free. Points are deducted when you confirm a paid link. In the same Christmas editing session, changing just the text or music and keeping the theme and photos costs nothing extra.'],
+      ['What if I switch devices or clear cookies?', 'Choose Recover points on this page and verify your receipt email. This combines remaining points for that address. Previously unverified browsers will need to recover access again. Double-check your email before paying.'],
+      ['What happens to my existing Christmas unlocks?', 'Your original browser uses one existing unlock per Premium Christmas card before spending points. For help, email support@yayble.com from your receipt address.'],
+      ['Do points expire?', 'Your points never expire. Purchases are one-time payments with no automatic renewal.'],
+      ['Can I get a refund?', 'You can request a full refund within 7 days if all points from that purchase are unused. Spent points are non-refundable. Duplicate or incorrect charges are fully refundable. Email your order number to support@yayble.com from your receipt address.'],
+      ['How can I pay?', 'The English page charges in USD and the Chinese page in CNY. Checkout shows available payment methods, applicable taxes and your final total.'],
     ],
-    ctaTitle: 'Start free — unlock Premium only if you love it',
-    ctaDesc: 'No upfront payment: preview all 4 themes and 12 photos in the studio, and choose whether to unlock when you generate the gift link.',
-    ctaBtn: '✨ Start creating free',
-    updated: 'Prices last updated: December 20, 2026',
   },
 };
 
@@ -1157,9 +927,9 @@ const LEGAL_COPY = {
         '悦笺 Yayble 服务条款：服务说明、免费版与精致版额度、价格与计费（一次性付费、不自动续费）、支付、退款政策、用户内容与行为规范、免责声明与责任限制。',
       badge: '法律条款 · TERMS OF SERVICE',
       h1: '服务条款',
-      updated: '最后更新：2026 年 12 月 27 日',
+      updated: '最后更新：2026 年 12 月 28 日',
       intro:
-        '欢迎使用悦笺（Yayble，以下简称“我们”或“本服务”）。本服务通过 https://yayble.com 提供在线 3D 互动电子贺卡的制作与分享。使用本服务或购买精致版额度，即表示你已阅读、理解并同意受本条款及《隐私政策》约束；如不同意，请停止使用本服务。',
+        '欢迎使用悦笺（Yayble，以下简称“我们”或“本服务”）。本服务通过 https://yayble.com 提供在线 3D 互动电子贺卡的制作与分享。使用本服务或购买积分，即表示你已阅读、理解并同意受本条款及《隐私政策》约束；如不同意，请停止使用本服务。',
       sections: [
         {
           h: '1. 服务说明',
@@ -1171,8 +941,8 @@ const LEGAL_COPY = {
         {
           h: '2. 使用资格、积分与额度',
           blocks: [
-            { p: '免费制作和预览无需登录。充值或使用元旦积分时，请通过邮箱验证码登录。我们按验证过的邮箱汇总已支付的元旦充值订单与积分消费，换设备后验证同一邮箱即可继续使用余额。请勿与他人分享验证码。' },
-            { p: '圣诞精致版额度仍与购买时的浏览器绑定。下单时填写的收据邮箱用于接收收据，并可在你联系 support@yayble.com 时协助找回额度。请妥善保管你的设备与邮箱。' },
+            { p: '购买积分时填写收据邮箱，在原浏览器付款后即可使用，无需验证码。换设备或清除 Cookie 后，可在定价页选择「找回积分」，验证原邮箱并合并对应的充值与消费记录。请确保邮箱正确，勿与他人分享验证码。' },
+            { p: '原有圣诞精致版额度仍与购买时的浏览器绑定。下单时填写的收据邮箱用于接收收据，并可在你联系 support@yayble.com 时协助找回额度。请妥善保管你的设备与邮箱。' },
             { ul: ['你应遵守适用于你的法律法规使用本服务；', '如你未满 18 周岁，请在监护人同意与指导下使用付费功能。'] },
           ],
         },
@@ -1180,15 +950,15 @@ const LEGAL_COPY = {
           h: '3. 免费版与精致版额度',
           blocks: [
             { p: '免费版可使用经典红绿金主题、每张贺卡最多发布 3 张照片、全部 3 首配乐与火漆长信，并生成收礼短链；收礼页底部会显示「用 悦笺 制作」品牌角标。' },
-            { p: '精致版可使用全部 4 套主题、每张贺卡最多发布 12 张照片，并自动去掉品牌角标。每发布一张精致版贺卡（生成收礼链接）消耗 1 次额度；同一张贺卡修改文案或配乐后重新发布，只要主题与照片未变，不重复消耗额度。' },
-            { p: '额度为虚拟权益，仅限本人使用，不可转让、兑换现金或退款（法律另有规定除外），且不过期。' },
+            { p: '精致版可使用全部 4 套主题、每张贺卡最多发布 12 张照片，并自动去掉品牌角标。发布圣诞精致版优先使用原有额度，每张一次，否则扣除积分。同一次编辑中，原贺卡修改文案或配乐后重新发布，只要主题与照片未变，不重复消耗额度。' },
+            { p: '积分与原有额度仅限本人使用，不可转让或兑换现金，长期有效。退款规则见第 6 节。' },
           ],
         },
         {
           h: '4. 价格与计费',
           blocks: [
             { p: '当前收费方案（以定价页 https://yayble.com/zh/pricing 与结算页展示为准）：' },
-            { ul: ['单张解锁：¥19.9（$2.99），含 1 次精致版解锁额度；', '亲友包：¥79（$11.99），含 5 次精致版解锁额度；', '节日包：¥119（$17.99），含 10 次精致版解锁额度。'] },
+            { p: PRICING_COPY.zh.description },
             { p: '所有购买均为一次性付费。我们不提供订阅，不会自动续费，也不会产生任何周期性扣款。页面价格除另有说明外均为未税价，适用税费会在结算页计算并显示。我们可能随时调整价格，但调整不影响已完成购买。下单时结算页显示的金额即为实际扣款金额。' },
           ],
         },
@@ -1205,8 +975,8 @@ const LEGAL_COPY = {
             { p: '本服务为数字内容，精致版权益在使用时即时交付，因此适用以下退款规则：' },
             {
               ul: [
-                '未使用额度：自购买之日起 7 天内，如该笔购买中的额度均未使用，可申请全额退款；',
-                '已使用额度：已经消耗的额度（已生成精致版收礼链接）不支持退款；',
+                '未使用的积分或额度：自购买之日起 7 天内，如该笔购买中的积分或额度均未使用，可申请全额退款；',
+                '已使用的积分或额度：已消耗的积分或额度不支持退款；',
                 '计费错误与重复扣款：全额退回；',
                 '法定权利：本条款不限制你依据居住地消费者法律享有的强制性权利（例如欧盟 / 英国用户享有的 14 天无理由撤回权，在你同意提供数字内容后即告消灭）。',
               ],
@@ -1291,9 +1061,9 @@ const LEGAL_COPY = {
         'Yayble Terms of Service: the service, free plan and Premium unlocks, pricing and billing (one-time payments, no auto-renewal), payment, refund policy, your content, acceptable use, disclaimers and liability.',
       badge: 'LEGAL · TERMS OF SERVICE',
       h1: 'Terms of Service',
-      updated: 'Last updated: December 27, 2026',
+      updated: 'Last updated: December 28, 2026',
       intro:
-        'Welcome to Yayble (“Yayble”, “we”, “us” or “our”). Yayble provides an online service for creating and sharing interactive 3D greeting cards at https://yayble.com (the “Service”). By using the Service or purchasing Premium unlocks, you confirm that you have read, understood and agree to be bound by these Terms and our Privacy Policy. If you do not agree, please do not use the Service.',
+        'Welcome to Yayble (“Yayble”, “we”, “us” or “our”). Yayble provides an online service for creating and sharing interactive 3D greeting cards at https://yayble.com (the “Service”). By using the Service or purchasing points, you confirm that you have read, understood and agree to be bound by these Terms and our Privacy Policy. If you do not agree, please do not use the Service.',
       sections: [
         {
           h: '1. The Service',
@@ -1305,8 +1075,8 @@ const LEGAL_COPY = {
         {
           h: '2. Eligibility, points and unlocks',
           blocks: [
-            { p: 'Free cards and previews need no sign-in. To top up or spend New Year points, verify your email with a one-time code. We use the verified address to match your paid orders and spending. Verify the same address on a new device to use your balance. Keep verification codes private.' },
-            { p: 'Christmas Premium unlocks remain linked to the browser used at checkout. The receipt email you enter at checkout is used to send your receipt and to help restore unlocks when you contact support@yayble.com. Keep your device and email account secure.' },
+            { p: 'Enter your receipt email to buy points. No code is required to buy or spend points in the original browser. To recover your balance on a new device or after clearing cookies, choose Recover points on Pricing and verify the same address to combine its orders and spending. Check the address carefully and keep verification codes private.' },
+            { p: 'Previously purchased Christmas Premium unlocks remain linked to the browser used at checkout. The receipt email you enter at checkout is used to send your receipt and to help restore unlocks when you contact support@yayble.com. Keep your device and email account secure.' },
             { ul: ['You must use the Service in compliance with the laws that apply to you.', 'If you are under 18, please use paid features only with the consent and supervision of a parent or guardian.'] },
           ],
         },
@@ -1314,15 +1084,15 @@ const LEGAL_COPY = {
           h: '3. Free plan & Premium unlocks',
           blocks: [
             { p: 'The free plan includes the Classic Red & Gold theme, up to 3 published photos per card, all 3 melodies, the wax-seal letter and a private gift link; the recipient page shows a small “Made with Yayble” badge.' },
-            { p: 'Premium unlocks all 4 themes, up to 12 photos per card, and removes the badge. One Premium unlock is consumed when you publish a Premium card (generate its gift link). Re-editing the text or music of the same card and publishing it again does not consume another unlock as long as its theme and photos are unchanged.' },
-            { p: 'Unlocks are virtual benefits for personal use only. They cannot be transferred, exchanged for cash or refunded except as required by law, and they do not expire.' },
+            { p: 'Premium unlocks all 4 themes, up to 12 photos per card, and removes the badge. Each Premium Christmas card uses one existing unlock first, otherwise it costs points. In the same editing session, re-editing the text or music of the same card and publishing it again does not consume another unlock as long as its theme and photos are unchanged.' },
+            { p: 'Points and existing unlocks are for personal use only. They cannot be transferred or exchanged for cash and do not expire. Section 6 covers refunds.' },
           ],
         },
         {
           h: '4. Pricing & billing',
           blocks: [
             { p: 'Current paid plans (as shown on our Pricing page at https://yayble.com/pricing and at checkout):' },
-            { ul: ['Single Card unlock: USD 2.99 / CNY 19.90, including 1 Premium unlock.', 'Friends Pack: USD 11.99 / CNY 79.00, including 5 Premium unlocks.', 'Holiday Pack: USD 17.99 / CNY 119.00, including 10 Premium unlocks.'] },
+            { p: PRICING_COPY.en.description },
             { p: 'All purchases are one-time payments. We do not offer subscriptions, and nothing is charged automatically or on a recurring basis. Listed prices are exclusive of applicable taxes unless stated otherwise; any tax is calculated and displayed at checkout. We may change prices at any time, but changes do not affect purchases already completed. The amount displayed at checkout when you place an order is the amount charged.' },
           ],
         },
@@ -1339,8 +1109,8 @@ const LEGAL_COPY = {
             { p: 'Because the Service is digital and Premium features are delivered immediately when used, the following refund rules apply:' },
             {
               ul: [
-                'Unused unlocks: you may request a full refund within 7 days of purchase if none of the unlocks from that purchase have been used.',
-                'Used unlocks: unlocks that have already been consumed (a Premium gift link has been generated) are non-refundable.',
+                'Unused points or unlocks: you may request a full refund within 7 days of purchase if none of the points or unlocks from that purchase have been used.',
+                'Points and unlocks already spent on a gift link are non-refundable.',
                 'Billing errors and duplicate charges: refunded in full.',
                 'Statutory rights: nothing in these Terms limits mandatory consumer rights available to you under the laws of your place of residence (for example, a 14-day right of withdrawal in the EU or UK, which is lost once digital content is supplied with your consent).',
               ],
@@ -1427,7 +1197,7 @@ const LEGAL_COPY = {
         '悦笺 Yayble 隐私政策：我们收集哪些信息（贺卡内容、照片、订单邮箱、匿名设备 Cookie）、如何使用与共享（Cloudflare、Waffo Pancake）、保留期限与你的数据权利。',
       badge: '隐私政策 · PRIVACY POLICY',
       h1: '隐私政策',
-      updated: '最后更新：2026 年 12 月 27 日',
+      updated: '最后更新：2026 年 12 月 28 日',
       intro:
         '悦笺（Yayble，以下简称“我们”）通过 https://yayble.com 提供 3D 互动电子贺卡服务（“本服务”）。本隐私政策说明我们收集哪些信息、如何使用与共享，以及你享有的权利。数据控制者为悦笺运营者，任何隐私请求均可发送至 support@yayble.com。',
       sections: [
@@ -1438,7 +1208,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 '贺卡内容：收件人与发件人昵称、主祝福语、长信、选择的主题与配乐，以及你上传的照片。照片会在你的浏览器中压缩为 WebP 后再上传。',
-                '我们使用邮箱发送元旦积分验证码，并将验证过的邮箱与充值、扣分记录关联。为限制重复发信，系统记录邮箱和 IP 地址的摘要、请求时间及尝试次数。',
+                '找回积分时，我们向收据邮箱发送验证码，并按验证过的邮箱合并充值和扣分记录。为限制重复发信，系统记录邮箱和 IP 地址的摘要、请求时间及尝试次数。',
                 '订单信息：收据邮箱、商品（SKU）、金额、币种、订单状态与时间。支付由 Waffo Pancake 处理，我们不会接收或存储完整卡号或支付凭证。',
                 '客服沟通：你在申请帮助、退款或删除数据时发送给我们的邮件及其中信息。',
                 '留言板信息：你在首页留言板填写的昵称与留言内容。两者都会公开展示；如需私下联系我们，请发送邮件至 support@yayble.com。',
@@ -1458,7 +1228,7 @@ const LEGAL_COPY = {
         {
           h: '2. 我们如何使用信息',
           blocks: [
-            { p: '我们使用上述信息用于：生成并在私人链接中展示你的贺卡、统计打开次数；创建订单、发放与扣减额度、发送收据并协助找回额度；回复客服与退款请求；展示公开留言；防范滥用、欺诈与攻击；履行法律与税务义务；以及了解整体使用情况以改进服务。' },
+            { p: '我们使用上述信息用于：生成并在私人链接中展示你的贺卡、统计打开次数；创建订单、发放与扣减积分和额度、发送收据并协助找回额度；回复客服与退款请求；展示公开留言；防范滥用、欺诈与攻击；履行法律与税务义务；以及了解整体使用情况以改进服务。' },
           ],
         },
         {
@@ -1467,9 +1237,9 @@ const LEGAL_COPY = {
             { p: '我们仅使用运行本服务所必需的 Cookie 与本地存储：' },
             {
               ul: [
-                '元旦积分使用两个 HttpOnly Cookie。ny_challenge 用于核对验证码，10 分钟有效。ny_session 保存当前设备的登录状态，30 天有效。线上名称带有 __Host- 前缀。退出或清除 Cookie 后，可重新验证原邮箱找回余额。',
+                '积分使用两个 HttpOnly Cookie。ny_challenge 用于核对验证码，10 分钟有效。ny_session 用于访问本浏览器的积分，免验证购买后最长有效期为 1 年，邮箱验证后为 30 天。线上名称带有 __Host- 前缀。退出或清除 Cookie 后，可重新验证原邮箱找回余额。',
                 '以 winter-letter- 开头的 localStorage 键（功能性）：在你的设备上记住最近制作的贺卡与草稿，可随时在浏览器设置中清除。',
-                '从编辑器验证邮箱或充值元旦积分时，IndexedDB 会在本机暂存草稿及所附照片。验证完成、关闭验证窗口或正常从收银台返回并恢复草稿后删除对应的副本。sessionStorage 用于在同一标签页恢复充值进度、找回已生成的链接、带入回赠或转送的署名。验证码发送后，同一标签页也会暂存待验证的邮箱和发送时间，便于从邮件应用切换回来。',
+                '从元旦编辑器进入定价页时，IndexedDB 会在本机暂存草稿及所附照片。返回编辑器恢复草稿后删除对应副本。sessionStorage 用于在同一标签页恢复充值进度、找回已生成的链接、带入回赠或转送的署名。验证码发送后，同一标签页也会暂存待验证的邮箱和发送时间，便于从邮件应用切换回来。',
               ],
             },
             { p: '我们使用 Google Analytics 4（衡量 ID：G-2M11Z5YRWH）与 pvuv.ai 进行访问统计，以了解页面访问量、来源渠道、设备与浏览器类型及大致地区等汇总信息。这些工具可能设置或读取统计用 Cookie，并接收你的 IP 地址等技术数据；我们不会将其用于广告投放，也不会出售这些数据。你可以通过浏览器设置屏蔽 Cookie，或安装 Google Analytics 选择退出浏览器插件来拒绝统计。' },
@@ -1542,7 +1312,7 @@ const LEGAL_COPY = {
         'Yayble Privacy Policy: what we collect (card content, photos, receipt email, anonymous device cookie), how we use and share it (Cloudflare, Waffo Pancake), retention and your data rights.',
       badge: 'PRIVACY · PRIVACY POLICY',
       h1: 'Privacy Policy',
-      updated: 'Last updated: December 27, 2026',
+      updated: 'Last updated: December 28, 2026',
       intro:
         'Yayble (“we”, “us” or “our”) provides interactive 3D greeting cards at https://yayble.com (the “Service”). This Privacy Policy explains what information we collect, how we use and share it, and the rights you have. The data controller is the operator of Yayble, reachable at support@yayble.com for any privacy request.',
       sections: [
@@ -1553,7 +1323,7 @@ const LEGAL_COPY = {
             {
               ul: [
                 'Card content: recipient and sender names, headline, letter, chosen theme and music, and photos you upload. Photos are compressed in your browser to WebP before upload.',
-                'We use your email to deliver one-time codes and link your verified address to New Year top-ups and spending. To limit repeated requests we record hashes of email and IP addresses, request times and attempt counts.',
+                'For recovery we send a one-time code to your receipt address and combine orders and spending for that verified email. To limit repeated requests we record hashes of email and IP addresses, request times and attempt counts.',
                 'Order information: receipt email, product (SKU), amount, currency, order status and timestamps. Payments are processed by Waffo Pancake; we never receive or store full card numbers or payment credentials.',
                 'Support communications: emails and information you send us when requesting help, a refund or a data deletion.',
                 'Feedback board: the nickname and message you submit in the homepage feedback box. Both are shown publicly; to contact us privately, email support@yayble.com.',
@@ -1573,7 +1343,7 @@ const LEGAL_COPY = {
         {
           h: '2. How we use information',
           blocks: [
-            { p: 'We use information to: generate and display your card at its private link and count views; create orders, grant and deduct unlocks, send receipts and help restore unlocks; respond to support and refund requests; display public feedback; protect the Service against abuse, fraud and attacks; comply with legal and tax obligations; and understand aggregate usage to improve the Service.' },
+            { p: 'We use information to: generate and display your card at its private link and count views; create orders, grant and deduct points and unlocks, send receipts and help restore unlocks; respond to support and refund requests; display public feedback; protect the Service against abuse, fraud and attacks; comply with legal and tax obligations; and understand aggregate usage to improve the Service.' },
           ],
         },
         {
@@ -1582,9 +1352,9 @@ const LEGAL_COPY = {
             { p: 'We use only the cookies and storage needed to run the Service:' },
             {
               ul: [
-                'New Year points use two HttpOnly cookies. The ny_challenge cookie links a code to the requesting browser for 10 minutes. The ny_session cookie keeps you signed in for 30 days. On HTTPS their names start with __Host-. After signing out or clearing cookies, verify the same address to recover your balance.',
+                'Points use two HttpOnly cookies. The ny_challenge cookie links a code to the requesting browser for 10 minutes. The ny_session cookie provides access for up to one year after guest checkout or 30 days after email verification. On HTTPS their names start with __Host-. After signing out or clearing cookies, verify the same address to recover your balance.',
                 'localStorage keys starting with winter-letter- (functional): remember your recent cards and drafts on your device; you can clear them in your browser settings at any time.',
-                'When you verify your email from the editor or top up, IndexedDB temporarily stores your draft and photos on this device. We remove the relevant copy when verification completes, you close the verification dialog, or we restore your draft on a normal return from checkout. We use sessionStorage to resume checkout, recover a published link and fill in names when you reply or forward in the same tab. While verification is pending, this tab also remembers the email and request time so you can switch to your mail app and back.',
+                'When you visit Pricing from the New Year editor, IndexedDB temporarily stores your draft and photos on this device. We remove that copy after restoring the draft on your return. We use sessionStorage to resume checkout, recover a published link and fill in names when you reply or forward in the same tab. While verification is pending, this tab also remembers the email and request time so you can switch to your mail app and back.',
               ],
             },
             { p: 'We use Google Analytics 4 (measurement ID: G-2M11Z5YRWH) and pvuv.ai for visit analytics, so we can understand aggregate page views, referral sources, device and browser types and approximate region. These tools may set or read analytics cookies and receive technical data such as your IP address; we do not use them for advertising and do not sell this data. You can refuse analytics by blocking cookies in your browser or installing the Google Analytics opt-out browser add-on.' },
@@ -1770,83 +1540,57 @@ const INFO_CSS = `
       margin: 0 0 20px;
       text-align: center;
     }
-    .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; padding-top: 8px; }
-    .plan {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      padding: 24px 20px 20px;
-      border-radius: 20px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+    .pricing { max-width: 900px; margin: auto; padding: 44px 0 20px; }
+    .pricing [hidden] { display: none !important; }
+    .pricing button, .pricing input { font-family: inherit; color: inherit; }
+    .pricing button { cursor: pointer; }
+    .pricing button:disabled { opacity: .48; cursor: default; }
+    .pricing .text { border: 0; background: none; color: var(--gold); font-size: 14px; padding: 7px 0; }
+    .pricing .text:hover, .rates a:hover { text-decoration: underline; }
+    .pricing .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px,5vw,62px); }
+    .pricing h1 { font-size: clamp(32px,4.5vw,46px); margin: 0 0 12px; }
+    .pricing h2 { text-align: left; margin: 0; font-size: 23px; }
+    .pricing p { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+    .rates { margin-top: 22px; }
+    .rates article { border-top: 1px solid var(--line); padding: 15px 0 2px; }
+    .pricing .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .rates strong { color: var(--gold); white-space: nowrap; }
+    .rates a { font: 600 19px/1.4 var(--serif); }
+    .pricing .box { background: linear-gradient(145deg,#1b3442,#0d1d32); border: 1px solid #e8c68b66;
+      padding: clamp(20px,3vw,32px); border-radius: 24px; box-shadow: 0 16px 50px #03131c55; }
+    .pricing .balance { padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+    .pricing .stepper { background: #07132299; border-radius: 16px; padding: 12px; margin: 15px 0 10px; }
+    .stepper strong { font: 600 25px var(--serif); }
+    .stepper button { border: 1px solid var(--line); background: transparent; border-radius: 50%; font-size: 22px; width: 42px; height: 42px; }
+    .pricing label { font-size: 14px; display: block; margin: 16px 0 8px; }
+    .pricing input { font-size: 16px; display: block; width: 100%; border: 1px solid #e8c68b66; background: #071322aa; border-radius: 12px; margin-top: 6px; padding: 12px; }
+    .pricing input:read-only { color: var(--muted); }
+    .pricing .btn-primary { background: linear-gradient(110deg,#f1ca87,#ffe5ad,#efbe74); color: #0d1d32; font-size: 16px; width: 100%; margin-top: 8px; }
+    .pricing .fine { font-size: 13px; }
+    .pricing .error, .pricing #paymentStatus { color: #ffdc9e; overflow-wrap: anywhere; }
+    .pricing dialog { max-width: min(420px,92vw); color: var(--ink); }
+    .pricing dialog::backdrop { background: #030b19bb; backdrop-filter: blur(5px); }
+    .pricing .close { font-size: 26px; padding: 0 5px; }
+    .pricing #sentTo { overflow-wrap: anywhere; }
+    .pricing .links { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    @media(max-width:760px) {
+      .pricing { max-width:480px; padding-top:18px; }
+      .pricing h1 { margin-bottom:4px; }
+      .pricing h2 { font-size:20px; }
+      .pricing .box { padding:16px 18px; }
+      .pricing .balance { margin-bottom:10px; padding-bottom:6px; }
+      .pricing .stepper { padding:7px 10px; margin:8px 0; }
+      .pricing label { margin-top:8px; }
+      .pricing p { margin:4px 0 8px; line-height:1.5; }
+      .pricing .fine { margin-bottom:4px; }
+      .pricing .links { margin-top:4px; }
+      .pricing #plan-points { scroll-margin-top:72px; }
+      .pricing .panel { grid-template-columns: minmax(0,1fr); gap:10px; }
+      .rates { margin-top:12px; }
+      .rates article { padding-top:7px; }
+      .rates p { margin:3px 0 6px; font-size:13px; }
+      .rates a { font-size:17px; }
     }
-    .plan.featured {
-      border-color: rgba(232, 198, 139, 0.72);
-      background: linear-gradient(165deg, rgba(135, 55, 72, 0.32), rgba(15, 31, 44, 0.86));
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
-    }
-    .plan-badge {
-      position: absolute;
-      top: -11px;
-      right: 18px;
-      padding: 3px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #2a1410;
-      background: linear-gradient(135deg, #f0d39a, #d9ae68);
-    }
-    .plan-name { margin: 0 0 12px; font: 600 17px/1.35 var(--serif); color: #fff6e5; }
-    .plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-    .plan-price strong { font: 700 34px/1.1 var(--serif); color: #fff8ea; letter-spacing: -0.01em; }
-    .plan-price span { font-size: 12.5px; color: var(--muted); }
-    .plan-cycle {
-      display: inline-block;
-      align-self: flex-start;
-      margin: 10px 0 0;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--gold);
-      background: rgba(232, 198, 139, 0.1);
-      border: 1px solid rgba(232, 198, 139, 0.32);
-    }
-    .plan-desc { margin: 12px 0; font-size: 13.5px; color: var(--muted); }
-    .plan-features { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .plan-features li { display: flex; gap: 8px; font-size: 13.5px; color: #dfe7e4; line-height: 1.55; }
-    .tick {
-      flex: none;
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #16241f;
-      background: rgba(232, 198, 139, 0.85);
-    }
-    .plan-cta { margin-top: auto; width: 100%; }
-    .updated-note { text-align: center; font-size: 12px; color: #8fa3a8; margin: 14px 0 0; }
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-    }
-    table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 13.5px; }
-    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
-    th { color: var(--gold); font-weight: 600; background: rgba(232, 198, 139, 0.08); }
-    tr:last-child td { border-bottom: 0; }
-    td:nth-child(2) { color: #fff6e5; }
-    .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-    .pay-card { padding: 20px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
-    .pay-card h3 { margin: 0 0 8px; font: 600 15.5px/1.4 var(--serif); color: #fff6e5; }
-    .pay-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
     .faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; margin: 0 auto; }
     .faq {
       border-radius: 14px;
@@ -1915,12 +1659,6 @@ const INFO_CSS = `
     .foot-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 12px; }
     .foot-links a:hover { color: var(--gold); }
     .foot-fine { font-size: 11.5px; color: #7f9499; margin-top: 6px; }
-    @media (max-width: 1000px) {
-      .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .plans { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
-    }
     @media (max-width: 640px) {
       .nav-link { display: none; }
       .hero { padding: 38px 0 24px; }
@@ -2035,32 +1773,14 @@ export function renderPricingPage(lang, origin) {
   const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/?mode=gift&openStudio=1&tab=cover';
   const canonicalUrl = `${origin}${path}`;
 
-  const plansHtml = c.plans
-    .map((p) => {
-      const features = p.features
-        .map((f) => `<li><span class="tick" aria-hidden="true">✓</span><span>${esc(f)}</span></li>`)
-        .join('');
-      return `
-        <article class="plan${p.featured ? ' featured' : ''}" id="plan-${p.id}">
-          ${p.badge ? `<span class="plan-badge">${esc(p.badge)}</span>` : ''}
-          <h3 class="plan-name">${esc(p.name)}</h3>
-          <div class="plan-price"><strong>${esc(p.price)}</strong><span>${esc(p.alt)}</span></div>
-          <p class="plan-cycle">${esc(p.cycle)}</p>
-          <p class="plan-desc">${esc(p.desc)}</p>
-          <ul class="plan-features">${features}</ul>
-          <a class="btn ${p.featured ? 'btn-primary' : 'btn-secondary'} plan-cta" href="${esc(p.href)}">${esc(p.cta)}</a>
-        </article>`;
-    })
-    .join('');
-
-  const tableRowsHtml = c.compareRows
-    .map((row) => `<tr>${row.map((cell, i) => (i === 0 ? `<td><strong>${esc(cell)}</strong></td>` : `<td>${esc(cell)}</td>`)).join('')}</tr>`)
-    .join('');
-
-  const payCardsHtml = c.payCards
-    .map((x) => `<article class="pay-card"><h3>${esc(x.h)}</h3><p>${linkSupportEmail(esc(x.p))}</p></article>`)
-    .join('');
-
+  const t = (zh, en) => isZh ? zh : en;
+  const units = n => n + t(' 积分', ' points');
+  const price = pointPrice[lang];
+  const offers = [
+    { id: 'free', name: t('标准贺卡', 'Standard cards'), price: 0,
+      desc: t('元旦烟花、经典圣诞照片树，含长信和最多 3 张照片。', 'New Year fireworks or a classic Christmas tree, a letter and up to 3 photos.') },
+    { id: 'points', name: units(pointUnit.credits), price: pointUnit.price[t('cny','usd')] / 100, desc: c.description },
+  ];
   const faqsHtml = c.faqs
     .map(
       ([q, a], idx) => `
@@ -2071,44 +1791,71 @@ export function renderPricingPage(lang, origin) {
     )
     .join('');
 
-  const mainHtml = `    <section class="hero">
-      <div class="badge">${esc(c.badge)}</div>
-      <h1>${esc(c.h1)}</h1>
-      <p class="lead">${esc(c.lead)}</p>
-      <a class="btn btn-secondary" href="${homeHref}#write">${isZh ? '免费制作元旦烟花贺卡' : 'Make a free New Year card'}</a>
-      <p class="currency-note">${esc(c.currencyNote)}</p>
-    </section>
-
-    <section aria-label="${isZh ? '套餐' : 'Plans'}">
-      <div class="plans">${plansHtml}</div>
-      <p class="updated-note">${esc(c.updated)}</p>
-    </section>
-
-    <section>
-      <h2>${esc(c.compareTitle)}</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr>${c.compareHeaders.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-          <tbody>${tableRowsHtml}</tbody>
-        </table>
+  const mainHtml = `<section class="pricing">
+    <div class="panel">
+      <div>
+        <h1>${t('定价与积分', 'Pricing & points')}</h1>
+        <p>${t('预览和收礼免费，发布付费贺卡时扣分。', 'Spend points when you publish an upgrade. Previews and viewing are free.')}</p>
+        <div class="rates">
+          <article id="plan-free">
+            <div class="row"><a href="${homeHref}#write">${offers[0].name} ↗</a><strong>${t('免费','Free')}</strong></div>
+            <p>${offers[0].desc}</p>
+          </article>
+          <article>
+            <div class="row"><a href="${homeHref}#fireworks">${t('姓名烟花','Name fireworks')} ↗</a><strong>${units(fireworksCost)}</strong></div>
+            <p>${t('让收件人的名字在新年夜空中绽放。','Light up the New Year sky with their name.')}</p>
+          </article>
+          <article>
+            <div class="row"><a href="${esc(ctaHref)}">${t('圣诞精致版','Christmas Premium')} ↗</a><strong>${units(premiumCost)}</strong></div>
+            <p>${t('4 套照片树主题，最多 12 张照片，去除品牌角标。','All 4 tree themes, up to 12 photos and no brand badge.')}</p>
+          </article>
+        </div>
       </div>
-    </section>
-
-    <section>
-      <h2>${esc(c.payTitle)}</h2>
-      <div class="pay-grid">${payCardsHtml}</div>
-    </section>
-
-    <section>
-      <h2>${esc(c.faqTitle)}</h2>
-      <div class="faq-list">${faqsHtml}</div>
-    </section>
-
-    <div class="cta-banner">
-      <h2>${esc(c.ctaTitle)}</h2>
-      <p>${esc(c.ctaDesc)}</p>
-      <a class="btn btn-primary" href="${esc(ctaHref)}">${esc(c.ctaBtn)}</a>
-    </div>`;
+      <div class="box" id="plan-points">
+        <div class="row balance"><span id="currentBalance" aria-live="polite">${t('查询余额中…','Checking balance…')}</span>
+          <button type="button" class="text" id="recover">${t('找回积分','Recover points')}</button></div>
+        <h2>${t('购买积分','Buy points')}</h2>
+        <p>${units(pointUnit.credits)} · ${price} · ${t('一次性付款，不自动续费','No subscription')}</p>
+        <p role="status" id="paymentStatus"></p>
+        <button id="retry" class="text" hidden>${t('重新查询','Check again')}</button>
+        <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
+          data-price="${pointUnit.price[t('cny','usd')]}" data-premium="${premiumCost}" data-limit="${maxUnits}">
+          <div class="row stepper">
+            <button type="button" id="less" aria-label="${t('减少积分','Fewer points')}" disabled>−</button>
+            <strong id="quantity" aria-live="polite">${units(pointUnit.credits)}</strong>
+            <button type="button" id="more" aria-label="${t('增加积分','More points')}">+</button>
+          </div>
+          <label>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
+          <p class="fine">${t('付款后即可使用，换设备时可用此邮箱找回。','Use points here after payment. Recover them on another device with this email.')}</p>
+          <p class="error" role="alert"></p>
+          <button id="payButton" type="submit" class="btn btn-primary" disabled>${t('去支付','Pay')} · ${price}</button>
+          <div class="links"><a class="text" id="backEdit" hidden>${t('返回编辑','Return to editor')} →</a>
+            <button id="signOut" class="text" type="button" hidden>${t('退出','Sign out')}</button></div>
+        </form>
+        <noscript>${t('请开启 JavaScript 以购买积分。','Enable JavaScript to buy points.')}</noscript>
+      </div>
+    </div>
+    <dialog id="checkout" aria-labelledby="checkoutTitle" class="box">
+      <div class="row"><h2 id="checkoutTitle">${t('找回积分','Recover points')}</h2>
+        <button class="close text" aria-label="${t('关闭','Close')}" type="button">×</button></div>
+      <form id="access">
+        <div id="emailStep">
+          <p>${t('验证原收据邮箱，合并并找回该邮箱的剩余积分。','Verify your receipt email to combine and recover remaining points for that address.')}</p>
+          <label>${t('收据邮箱','Receipt email')}<input id="walletEmail" type="email" maxlength="120" autocomplete="email" required></label>
+        </div>
+        <div id="codeStep" hidden>
+          <p role="status">${t('验证码已发送至','Code sent to')} <bdi id="sentTo"></bdi></p>
+          <label>${t('6 位验证码','6-digit code')}<input id="walletCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required disabled></label>
+          <div class="row"><span>${t('10 分钟内有效','Valid for 10 minutes')}</span><button class="text" id="resend" type="button"></button></div>
+        </div>
+        <p role="alert" class="error"></p>
+        <button type="button" class="text" id="changeEmail" hidden>${t('换个邮箱','Edit email')}</button>
+        <button type="submit" class="btn btn-primary" id="sendCode"></button>
+      </form>
+    </dialog>
+    <script type="module" src="/pricing.js"></script>
+  </section>
+  <section><h2>${t('常见问题','Pricing FAQ')}</h2><div class="faq-list">${faqsHtml}</div></section>`;
 
   const faqLd = {
     '@context': 'https://schema.org',
@@ -2127,7 +1874,7 @@ export function renderPricingPage(lang, origin) {
       { '@type': 'ListItem', position: 2, name: isZh ? '定价' : 'Pricing', item: canonicalUrl },
     ],
   };
-  // 定价页比较数字服务套餐，实际解锁在制卡流程中完成。
+  // 结构化数据仅列出免费服务和积分单价。
   const serviceLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -2139,11 +1886,11 @@ export function renderPricingPage(lang, origin) {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: c.title,
-      itemListElement: c.plans.map((plan) => ({
+      itemListElement: offers.map((plan) => ({
         '@type': 'Offer',
         name: plan.name,
         url: `${canonicalUrl}#plan-${plan.id}`,
-        price: plan.price.slice(1),
+        price: plan.price,
         priceCurrency: isZh ? 'CNY' : 'USD',
         itemOffered: { '@type': 'Service', name: plan.name, description: plan.desc },
       })),

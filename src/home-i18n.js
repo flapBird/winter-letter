@@ -131,8 +131,8 @@ export const HOME_MARKUP_I18N = [
   ['Lost the link? Cards sealed in this browser are remembered here.', '链接弄丢了？这里会记住你在这个浏览器里封存过的贺卡。'],
   ['Frequently Asked Questions', '常见问题'],
   ['Everything you might want to know about creating, opening and privacy.', '关于定制、收礼和隐私，你可能想知道的都在这里。'],
-  ['<summary>Is it really free? Do I need an account?</summary><p>Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red &amp; Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos can be unlocked per card, or with a Friends Pack of 5 or a Holiday Pack of 10.</p>', '<summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。用到精致版主题或更多照片时，可按张解锁，或选 5 张亲友包 / 10 张节日包。</p>'],
-  ['<summary>How much does Premium cost?</summary><p>A Single Card unlock is $2.99 (¥19.9), a Friends Pack of 5 unlocks is $11.99 (¥79), and a Holiday Pack of 10 unlocks is $17.99 (¥119). All are one-time payments with no auto-renewal, unlocks never expire, and unused unlocks can be refunded within 7 days. See the Pricing page for the full comparison and refund details.</p>', '<summary>精致版怎么收费？</summary><p>单张解锁 ¥19.9（$2.99），亲友包 5 张 ¥79（$11.99），节日包 10 张 ¥119（$17.99）；都是一次性付费、不自动续费，额度不过期，未使用额度 7 天内可申请退款。完整对比与退款说明见定价页。</p>'],
+  ['<summary>Is it really free? Do I need an account?</summary><p>Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red &amp; Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos cost 30 points per card.</p>', '<summary>真的免费吗？需要注册登录吗？</summary><p>免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。使用精致版主题或更多照片时，每张消耗 30 积分。</p>'],
+  ['<summary>How much does Premium cost?</summary><p>Each Premium card costs 30 points. Buy points on the Pricing page and spend them when you create a link. No subscription.</p>', '<summary>精致版怎么收费？</summary><p>精致版每张消耗 30 积分。在定价页购买积分，生成链接时扣分，不自动续费。</p>'],
   ['<summary>Does the recipient need to log in?</summary><p>No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.</p>', '<summary>收礼人需要登录才能看吗？</summary><p>不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。</p>'],
   ['<summary>Are my photos and words public?</summary><p>No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.</p>', '<summary>照片和祝福语会公开吗？</summary><p>不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。</p>'],
   ['<summary>How many photos can I add? What if I add none?</summary><p>Free cards can publish up to 3 photos; Premium unlocks up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.</p>', '<summary>可以放几张照片？不放照片可以吗？</summary><p>免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。</p>'],
@@ -142,7 +142,7 @@ export const HOME_MARKUP_I18N = [
   // ── 底部 CTA ──
   ['Send a glowing winter card tonight', '现在，寄一封会发光的悦笺'],
   ['Ready in 30 seconds, no sign-up, straight to their phone.', '30 秒定制，免登录，直接把收礼短链发到 Ta 的手机里。'],
-  ['Free forever · Premium from $2.99 per card — <a href="/pricing">See pricing &amp; refunds →</a>', '免费版永久可用 · 精致版单张 ¥19.9 起，<a href="/zh/pricing">查看定价与退款政策 →</a>'],
+  ['Free forever · Premium costs 30 points per card — <a href="/pricing">See pricing &amp; refunds →</a>', '免费版永久可用 · 精致版每张 30 积分，<a href="/zh/pricing">查看定价与退款政策 →</a>'],
 
   // ── 留言板 ──
   ['>FEEDBACK · GUESTBOOK</span>', '>FEEDBACK · 留言板</span>'],
@@ -173,7 +173,7 @@ export const HOME_MARKUP_I18N = [
   ['href="/online-christmas-tree">Online Photo Christmas Tree</a>', 'href="/zh/christmas-tree-album">3D 圣诞树照片相册</a>'],
   ['>All Guides</button>', '>全部专题</button>'],
   ['>Legal &amp; Pricing</h5>', '>法务与定价</h5>'],
-  ['href="/pricing">Pricing &amp; Plans</a>', 'href="/zh/pricing">定价与套餐</a>'],
+  ['href="/pricing">Pricing &amp; Points</a>', 'href="/zh/pricing">定价与积分</a>'],
   ['href="/terms">Terms of Service</a>', 'href="/zh/terms">服务条款</a>'],
   ['href="/privacy">Privacy Policy</a>', 'href="/zh/privacy">隐私政策</a>'],
   ['© 2026 Yayble · No sign-up · No app', '© 2026 悦笺 Yayble · 免登录 · 免下载'],
@@ -289,7 +289,7 @@ export const HOME_MARKUP_I18N = [
   ['3. Cloud seal & share modal (calls the Worker /api/cards for a /c/ short link; falls back to an offline link when not deployed)', '3. 云端封存分享弹窗（优先调用 CF Worker /api/cards 生成 /c/短码，本地未部署时自动无缝回退离线链接）'],
   ['4. Reply-loop modal shown after the recipient finishes the card', '4. 收礼人欣赏完后的裂变转化弹窗'],
   ['5. Guides hub: all SEO landing pages in one discoverable panel', '5. 专题玩法总入口：把 4 个 SEO 落地页集中成一个可发现的面板'],
-  ['6. Premium paywall: single unlock / Friends Pack 5 / Holiday Pack 10 (no login; credits are tracked per anonymous device, email is used for receipts and recovery)', '6. 精致版付费墙：单张解锁 / 亲友包 5 张 / 节日包 10 张（免登录，额度按本机匿名身份记录，邮箱用于收据与找回）'],
+  ['6. Premium publication with points or existing unlocks', '6. 使用积分或已有额度发布精致版'],
   ['Home guestbook: visitor feedback / bug reports (public notes, name and message only)', '首页底部留言板：访客反馈 / 问题上报（留言公开，仅需昵称与内容）'],
 ];
 

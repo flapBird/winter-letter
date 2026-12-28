@@ -108,9 +108,14 @@ test('both editors advertise the checkout price and keep billing out of recipien
   ]) {
     const html = await (await sender(path)).text();
     const orderData = await (await sender('/api/orders', { ...order, lang })).json();
-    assert.match(html, /id="pointsMenu"[^>]*aria-controls="checkout"/);
-    assert.match(html, /data-sku="ny_points" data-cost="10"/);
-    assert.ok(html.includes('data-credits="' + orderData.credits + '"'));
+    const pricing = path === '/' ? '/pricing' : '/zh/pricing';
+    assert.ok(html.includes('id="pointsMenu" href="' + pricing + '"'));
+    assert.doesNotMatch(html, /id="(?:sendCode|checkout|purchase)"/);
+    const page = await (await sender(pricing)).text();
+    assert.match(page, /data-sku="ny_points" data-cost="10"/);
+    assert.ok(page.includes('data-credits="' + orderData.credits + '"'));
+    assert.ok(page.includes('data-price="' + orderData.amount + '"'));
+    assert.ok(page.includes('data-premium="30"'));
     assert.ok(html.includes('data-price="' + orderData.amount + '"'));
     assert.ok(html.includes(price));
     await pay(sender, orderData.orderId);
@@ -140,16 +145,14 @@ test('only paid points can publish a named card, atomically and once per key', a
   assert.equal((await b('/api/orders/' + purchase.orderId)).status, 404);
   assert.equal((await pay(b, purchase.orderId)).status, 404);
   const success = await pay(a, purchase.orderId);
-  assert.match(success.headers.get('location'), /\/zh\?points=ord_/);
+  assert.match(success.headers.get('location'), /\/zh\/pricing\?points=ord_/);
   await pay(a, purchase.orderId);
   assert.equal(await points(a), 10);
   assert.equal(await points(b), 0);
   const legacy = await (await a('/api/wallet')).json();
   assert.equal(legacy.credits, 0);
-  assert.deepEqual(
-    legacy.skus.map((s) => s.id),
-    ['single', 'pack5', 'pack10'],
-  );
+  assert.equal(legacy.points, 10);
+  assert.equal(legacy.premiumCost, 30);
   for (const bad of [{ t: '   ' }, { t: '!!' }, { th: 1 }, { ph: Array(4).fill({ url: '/media/t.webp' }) }])
     assert.equal((await a('/api/cards', { ...card, ...bad })).status, 400);
   assert.equal((await a('/api/cards', { ...card, expectedPoints: 5 })).status, 409);
@@ -192,7 +195,7 @@ test('a failed card insert rolls back the spend and leaves the request available
 });
 
 test('points pricing, provider gates and legacy balances stay separate', async () => {
-  const { browser } = setup();
+  const { browser, db } = setup();
   const a = browser('c');
   await a.login();
   for (const quantity of [-1, 0, 0.5, '10', 51]) {
@@ -206,9 +209,10 @@ test('points pricing, provider gates and legacy balances stay separate', async (
   assert.equal(en.amount, 297);
   assert.equal(en.currency, 'usd');
   assert.equal(en.credits, 30);
-  const legacy = await (await a('/api/orders', { ...order, sku: 'single', quantity: 8 })).json();
-  assert.equal(legacy.amount, 1990);
-  const checkout = await pay(a, legacy.orderId);
+  // In-flight historical orders can still settle.
+  db.prepare("INSERT INTO orders (id, provider, device_id, email, sku, amount, credits, status, lang, created_at) VALUES (?, 'mock', ?, ?, 'single', 1990, 1, 'pending', 'zh', ?)")
+    .run('ord_legacy', a.cookies.get('wl_did'), order.email, Date.now());
+  const checkout = await pay(a, 'ord_legacy');
   assert.match(checkout.headers.get('location'), /lang=zh&paid=1/);
   assert.equal((await (await a('/api/wallet')).json()).credits, 1);
   assert.equal(await points(a), 0);
@@ -216,6 +220,8 @@ test('points pricing, provider gates and legacy balances stay separate', async (
   assert.equal((await a('/api/cards', { occasion: 'ny2027', th: 1 })).status, 402);
   assert.equal((await (await a('/api/wallet')).json()).credits, 1);
   assert.equal((await a('/api/cards', { ...card, nameFireworks: false })).status, 201);
+  assert.equal((await a('/api/cards', { th: 2 })).status, 201);
+  assert.equal((await (await a('/api/wallet')).json()).credits, 0);
 });
 
 test('analytics excludes link fetches and owner opens, separates forwarding from replies and contains no private data', async () => {
@@ -257,7 +263,7 @@ test('analytics excludes link fetches and owner opens, separates forwarding from
   assert.ok(!JSON.stringify(gift).includes(parent));
 });
 
-test('signed Stripe fixture credits only the correct, settled checkout, and returns to the New Year editor', async (t) => {
+test('signed Stripe fixture credits only the correct, settled checkout, and returns to Pricing', async (t) => {
   const { browser, env } = setup();
   Object.assign(env, {
     PAY_PROVIDER: 'stripe',
@@ -273,7 +279,7 @@ test('signed Stripe fixture credits only the correct, settled checkout, and retu
     return Response.json({ id: 'cs_example', url: 'https://example.org/test' });
   });
   const { orderId } = await (await user('/api/orders', order)).json();
-  assert.equal(params.get('success_url'), 'http://localhost:8787/zh?points=' + orderId);
+  assert.equal(params.get('success_url'), 'http://localhost:8787/zh/pricing?points=' + orderId);
   assert.equal(params.get('cancel_url'), params.get('success_url') + '&cancel=1');
   assert.equal(params.get('line_items[0][price_data][unit_amount]'), '690');
   const webhook = async (overrides) => {
@@ -326,8 +332,8 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
     WAFFO_WEBHOOK_PUBLIC_KEY: keys.publicKey,
     WAFFO_PRIVATE_KEY: keys.privateKey,
   });
-  const user = browser('w');
-  await user.login();
+  const user = browser('w', 'https://yayble.com');
+  delete env.NY_EMAIL;
   assert.equal((await user('/api/orders', order)).status, 503);
   env.WAFFO_PRODUCT_POINTS = 'points';
   let body;
@@ -335,11 +341,14 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
     body = JSON.parse(init.body);
     return Response.json({ sessionId: 'waffo-test', checkoutUrl: 'https://example.org/pay' });
   });
-  const { orderId } = await (await user('/api/orders', { ...order, quantity: 2 })).json();
+  const checkout = await user('/api/orders', { ...order, quantity: 2 });
+  assert.equal(checkout.status, 201);
+  assert.match(checkout.headers.get('set-cookie'), /^__Host-ny_session=[a-f0-9]{64}; HttpOnly; SameSite=Lax; Path=\/; Max-Age=31536000; Secure/);
+  const { orderId } = await checkout.json();
   assert.equal(body.productId, 'points');
   assert.equal(body.priceSnapshot.amount, '13.80');
   assert.equal(body.currency, 'CNY');
-  assert.equal(body.successUrl, 'http://localhost:8787/zh?points=' + orderId);
+  assert.equal(body.successUrl, 'https://yayble.com/zh/pricing?points=' + orderId);
   const evt = JSON.stringify({
     eventType: 'order.completed',
     data: { orderMetadata: body.metadata, orderId: 'provider-order' },
@@ -577,4 +586,98 @@ test('the IP quota spans mailboxes and concurrent requests share the same allowa
   assert.equal(results.filter((r) => r.status === 429).length, 2);
   assert.equal(mail.length, 30);
   assert.equal((await send(33, '192.0.2.2')).status, 200);
+});
+
+test('checkout without email verification shares one paid balance across both editors', async () => {
+  const { browser, env, mail, db } = setup();
+  const buyer = browser('x');
+  delete env.NY_EMAIL;
+  assert.equal((await buyer('/api/orders', { ...order, email: 'bad' })).status, 400);
+  assert.equal((await buyer('/api/orders', order, { Origin: 'https://elsewhere.example.org' })).status, 403);
+  const result = await buyer('/api/orders', { ...order, quantity: 4 });
+  assert.equal(result.status, 201);
+  const { orderId, credits, amount } = await result.json();
+  assert.equal(credits, 40);
+  assert.equal(amount, 2760);
+  const initial = await (await buyer('/api/ny/wallet')).json();
+  assert.equal(initial.guest, true);
+  assert.equal(initial.points, 0);
+  buyer.walletId = initial.walletId;
+  const premium = { th: 1, walletId: initial.walletId, requestId: card.requestId, expectedPoints: 30 };
+  assert.equal((await buyer('/api/cards', premium)).status, 402);
+  await pay(buyer, orderId);
+  await pay(buyer, orderId);
+  assert.equal((await buyer('/api/cards', { ...premium, expectedPoints: 10 })).status, 409);
+  assert.equal((await buyer('/api/cards', { th: 1 })).status, 402);
+  assert.equal((await buyer('/api/cards', { th: 0 })).status, 201);
+  assert.equal(await points(buyer), 40);
+  const [first, second] = await Promise.all([buyer('/api/cards', premium), buyer('/api/cards', premium)]);
+  const published = await first.json();
+  assert.ok(published.id);
+  assert.equal(published.points, 10);
+  assert.equal((await second.json()).id, published.id);
+  assert.equal((await buyer('/api/cards', { th: 1, reuse: published.id, lt: 'Edited' })).status, 201);
+  assert.equal((await buyer('/api/cards', { ...premium, requestId: card.requestId + '-2', th: 2, reuse: published.id })).status, 402);
+  assert.equal((await buyer('/api/cards', card)).status, 201);
+  assert.equal(await points(buyer), 0);
+  assert.equal(mail.length, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM ny_wallet_spends').get().n, 2);
+});
+
+test('unverified browsers with the same receipt address stay isolated until recovery', async () => {
+  const { browser, mail } = setup();
+  const owner = browser('o'), first = browser('a'), second = browser('a');
+  await owner.login();
+  const purchase = async (who, quantity) => {
+    const { orderId } = await (await who('/api/orders', { ...order, quantity })).json();
+    assert.ok(orderId);
+    who.walletId = (await (await who('/api/ny/wallet')).json()).walletId;
+    return orderId;
+  };
+  const original = await purchase(owner, 2);
+  await pay(owner, original);
+  const one = await purchase(first, 4);
+  await pay(first, one);
+  const two = await purchase(second, 2);
+  await pay(second, two);
+  const pending = await purchase(second, 1);
+  assert.equal(mail.length, 1);
+  assert.equal((await first('/api/orders/' + original)).status, 404);
+  assert.equal((await first('/api/orders/' + two)).status, 404);
+  assert.equal((await pay(first, pending)).status, 404);
+  assert.equal((await owner('/api/orders/' + one)).status, 404);
+  assert.equal(await points(owner), 20);
+  assert.equal(await points(first), 40);
+  assert.equal(await points(second), 20);
+  for (const who of [first, second]) assert.equal((await who('/api/cards', card)).status, 201);
+  const recovered = await browser('b').login();
+  assert.equal(recovered.points, 60);
+  assert.equal(await points(first), null);
+  assert.equal(await points(second), null);
+  assert.equal(await points(owner), 60);
+  await pay(owner, pending);
+  assert.equal(await points(owner), 70);
+  assert.equal((await first.login()).points, 70);
+});
+
+test('a photo upgrade and name fireworks cannot overspend one guest balance', async () => {
+  const { browser, db } = setup();
+  const buyer = browser('p');
+  buyer.cookies.clear();
+  const { orderId } = await (await buyer('/api/orders', { ...order, quantity: 3 })).json();
+  await pay(buyer, orderId);
+  const wallet = await (await buyer('/api/wallet')).json();
+  buyer.walletId = wallet.walletId;
+  assert.equal(wallet.points, 30);
+  const photos = {
+    ph: Array.from({ length: 4 }, (_, i) => ({ url: '/media/' + i + '.webp' })),
+    walletId: wallet.walletId,
+    expectedPoints: wallet.premiumCost,
+    requestId: 'four-photos-premium',
+  };
+  const [tree, fireworks] = await Promise.all([buyer('/api/cards', photos), buyer('/api/cards', card)]);
+  assert.deepEqual([tree.status, fireworks.status].sort(), [201, 402]);
+  assert.equal(await points(buyer), tree.ok ? 0 : 20);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM cards').get().n, 1);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ny_wallet_spends').get().n, 1);
 });

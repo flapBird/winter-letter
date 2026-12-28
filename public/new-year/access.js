@@ -1,6 +1,6 @@
 // The code itself only lives in the input. Remember the address and time
 // in this tab so a mobile browser can reload while the sender checks mail.
-export function setupAccess(t, { post, sent, verified, loggedOut }) {
+export function setupAccess(t, { post, verified, loggedOut }) {
   const $ = (id) => document.getElementById(id);
   const form = $('access'),
     email = $('walletEmail'),
@@ -54,8 +54,6 @@ export function setupAccess(t, { post, sent, verified, loggedOut }) {
   function show() {
     if (pendingCode() && !pending.resume) {
       remember({ ...pending, resume: true });
-      // Reopening from the editor may involve a different draft.
-      sent();
     }
     error.textContent = code.value = '';
     step();
@@ -82,7 +80,6 @@ export function setupAccess(t, { post, sent, verified, loggedOut }) {
       expiresAt: Date.now() + 600000,
       resume: true,
     });
-    await sent();
     code.value = '';
   }
   async function authenticate(repeat) {

@@ -4,6 +4,7 @@ export function devPoints(store, save) {
   store.nySpends ||= []; // Legacy device debits, now read-only.
   store.nyWalletSpends ||= [];
   store.nyWallets ||= [];
+  store.nyGuestOrders ||= {};
   store.nyCodes ||= [];
   store.nySessions ||= [];
 
@@ -28,21 +29,28 @@ export function devPoints(store, save) {
   }
   function balance(id) {
     const wallet = store.nyWallets.find((w) => w.id === id);
-    if (!wallet) return null;
+
     const paid = orders()
-      .filter((o) => owner(o) === wallet.email)
+      .filter((o) => store.nyGuestOrders[o.id] ? store.nyGuestOrders[o.id] === id : owner(o) === wallet?.email)
       .reduce((n, o) => n + o.credits, 0);
     return (
       paid -
-      wallet.legacy_debit -
+      (wallet?.legacy_debit || 0) -
       store.nyWalletSpends.filter((s) => s.wallet_id === id).reduce((n, s) => n + s.points, 0)
     );
   }
   const live = (hash, now) => store.nySessions.find((s) => s.token_hash === hash && s.expires_at > now);
   function first(sql, a) {
-    if (sql.startsWith('SELECT w.id, w.email FROM ny_sessions')) {
+    if (sql.startsWith('SELECT wallet_id FROM ny_guest_orders')) {
+      const wallet_id = store.nyGuestOrders[a[0]];
+      return wallet_id ? { wallet_id } : null;
+    }
+    if (sql.startsWith('SELECT s.wallet_id AS id')) {
       const session = live(a[0], a[1]);
-      return store.nyWallets.find((w) => w.id === session?.wallet_id) || null;
+      if (!session) return null;
+      const id = session.wallet_id;
+      const guest = Object.keys(store.nyGuestOrders).find((order) => store.nyGuestOrders[order] === id);
+      return store.nyWallets.find((w) => w.id === id) || { id, guest_email: store.orders[guest]?.email };
     }
     if (sql.startsWith('UPDATE ny_codes SET attempts')) {
       const [verifier, address, id, since] = a;
@@ -61,7 +69,26 @@ export function devPoints(store, save) {
   }
 
   function run(sql, a) {
-    if (sql.startsWith('DELETE FROM ny_codes WHERE created_at')) {
+    if (sql.startsWith('INSERT INTO ny_guest_orders')) {
+      const session = live(a[1], a[2]);
+      if (!session) return 0;
+      store.nyGuestOrders[a[0]] = session.wallet_id;
+    } else if (sql.includes('WHERE wallet_id IN (SELECT g.wallet_id')) {
+      const guestIds = new Set(Object.entries(store.nyGuestOrders)
+        .filter(([id]) => store.orders[id].email === a[0]).map(([, wallet]) => wallet));
+      if (sql.startsWith('DELETE FROM ny_sessions')) {
+        store.nySessions = store.nySessions.filter((s) => !guestIds.has(s.wallet_id));
+      } else if (sql.startsWith('UPDATE ny_wallet_spends')) {
+        for (const spend of store.nyWalletSpends) {
+          if (!guestIds.has(spend.wallet_id)) continue;
+          spend.request_id = spend.wallet_id + ':' + spend.request_id;
+          spend.wallet_id = store.nyWallets.find((w) => w.email === a[0]).id;
+        }
+      } else {
+        for (const [order, wallet] of Object.entries(store.nyGuestOrders))
+          if (guestIds.has(wallet)) delete store.nyGuestOrders[order];
+      }
+    } else if (sql.startsWith('DELETE FROM ny_codes WHERE created_at')) {
       store.nyCodes = store.nyCodes.filter((c) => c.created_at > a[0]);
     } else if (sql.startsWith('UPDATE ny_codes SET used')) {
       const previous = store.nyCodes.find((c) => c.id === a[0]);
@@ -84,6 +111,9 @@ export function devPoints(store, save) {
       const [id, email, created_at] = a;
       if (store.nyWallets.some((w) => w.email === email)) return 0;
       store.nyWallets.push({ id, email, legacy_debit: legacyDebit(email), created_at });
+    } else if (sql.startsWith('INSERT INTO ny_sessions') && sql.includes('VALUES')) {
+      const [token_hash, wallet_id, expires_at] = a;
+      store.nySessions.push({ token_hash, wallet_id, expires_at });
     } else if (sql.startsWith('INSERT INTO ny_sessions')) {
       const [token_hash, expires_at, email] = a;
       const wallet_id = store.nyWallets.find((w) => w.email === email).id;

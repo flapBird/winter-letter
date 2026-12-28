@@ -194,13 +194,6 @@ const localDB = {
           const used = store.cardUnlocks.filter((u) => u.device_id === did).length;
           return { credits: granted - used };
         }
-        if (/^SELECT email FROM orders/i.test(norm)) {
-          const did = a[0];
-          const list = Object.values(store.orders)
-            .filter((o) => o.device_id === did && o.sku !== 'ny_points')
-            .sort((x, y) => y.created_at - x.created_at);
-          return list[0] ? { email: list[0].email } : null;
-        }
         if (/COUNT\(\*\) AS n FROM feedback/i.test(norm)) {
           const [did, since] = a;
           return { n: store.feedback.filter((f) => f.device_id === did && f.created_at > since).length };
@@ -326,11 +319,7 @@ for (const k of [
   'STRIPE_WEBHOOK_SECRET',
   'WAFFO_MERCHANT_ID',
   'WAFFO_PRIVATE_KEY',
-  'WAFFO_PRODUCT_ID',
   'WAFFO_PRODUCT_POINTS',
-  'WAFFO_PRODUCT_SINGLE',
-  'WAFFO_PRODUCT_PACK5',
-  'WAFFO_PRODUCT_PACK10',
   'WAFFO_WEBHOOK_PUBLIC_KEY',
   'WAFFO_STORE_ID',
   'WAFFO_ENV',

@@ -20,7 +20,7 @@
 | `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
 | `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
-| `/pricing`、`/zh/pricing` | 英/中 | 公开定价页：Free / 单张解锁 ¥19.9·$2.99 / 亲友包 5 张 ¥79·$11.99 / 节日包 ¥119·$17.99（一次性付费、不自动续费、额度不过期），含 Service/OfferCatalog（按页面主币种） + FAQPage JSON-LD |
+| `/pricing`、`/zh/pricing` | 英/中 | 公开定价与充值页，每 10 积分 ¥6.9 / $0.99，姓名烟花 10 分、圣诞精致版 30 分，含 Service/OfferCatalog（按页面主币种） + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策，含邮箱验证、积分会话、设备标识、服务商、保留期限与数据权利 |
 | `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |
@@ -73,37 +73,33 @@ npx wrangler deploy
 首页「预览动画」用示例姓名演示烟花。打开 `/zh#write`，填写收件人，选择「姓名烟花」即可免费预览自己的版本。从首页「积分」或编辑器的余额入口可查询和充值。收件人可以回赠，也可以点「我也送一场烟花」另做一张。转送只带入本人的署名，收件人、私信、照片和付费效果均不沿用。
 
 - 标准贺卡和收件人观看免费。姓名烟花每生成一个新链接消耗 10 积分。单次充值以 10 积分为单位，每份 ¥6.9 或 $0.99，可指定数量，无订阅。
-- 在「积分」中用邮箱验证码登录（中文入口 `/zh#points`，英文入口 `/#points`）。换设备或清除 Cookie 后，验证原充值邮箱即可恢复余额。「退出」撤销当前浏览器的登录，其他设备可继续使用。验证期间会在本机临时保存编辑中的草稿和照片，便于切到邮件应用后返回。草稿、照片和本机制卡记录不会通过邮箱同步。圣诞额度保持独立。
-- 充值回跳通过 `?points=订单号` 核对已验证邮箱的订单，用 IndexedDB 还原本地草稿。生成链接需主动确认，`POST /api/cards` 以积分账户和请求编号去重，在 D1 事务中扣分并存卡。若扣分后网络中断，可原样重试或在同一标签页刷新，按请求编号找回已生成的链接。
+- 「积分」统一进入 `/zh/pricing` 或 `/pricing`。收据邮箱用于订单与找回，无需验证即可购买并在原浏览器使用。旧入口 `#points` 仍可打开定价页。换设备、退出或清除 Cookie 后点「找回积分」，验证收据邮箱合并余额，草稿、照片与本机制卡记录不会跨设备同步。
+- 收银台返回定价页后通过 `?points=订单号` 核对当前会话的订单。从元旦编辑器进入时用 IndexedDB 还原本地草稿。生成链接需主动确认，`POST /api/cards` 以积分账户和请求编号去重，在 D1 事务中扣分并存卡。若扣分后网络中断，可原样重试或在同一标签页刷新，按请求编号找回已生成的链接。
 - 本机 localhost 或 127.0.0.1 可用 mock 测试。正式环境用 Waffo 时，除商户和回调密钥外，还需配置独立积分商品 `WAFFO_PRODUCT_POINTS`。Stripe 沿用支付和回调密钥。未配置支付服务时线上积分充值关闭。
 - 在 `/admin/ny2027` 输入现有 `FEEDBACK_ADMIN_KEY` 查看近 1、7、30 或 90 天汇总。可用请求头 `X-Admin-Key` 查询 `/api/ny/stats?days=7`。前端只上报预览类型和分享、拆封、回赠、转送操作，制卡与付款由服务端记录。仅主动打开计入收件人数，按匿名浏览器去重并排除发卡者，模拟订单单列。分享操作无法证明消息送达。
 
-#### 验证码邮件
+#### 找回积分（仅此操作需要验证码）
 
 - 运行 `npm run dev` 后，验证码只显示在启动服务的终端。使用 `npx wrangler dev --local --var NY_EMAIL_FROM:verify@notify.example.org` 可测试实际 Worker 绑定，模拟邮件路径见 Wrangler 输出。两种方式均不寄出真实邮件。
-- 正式环境需在 [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) 启用发信域名。给任意用户投递验证码需要 Workers Paid，[免费计划只支持账户内已验证的收件地址](https://developers.cloudflare.com/email-service/)。在 Worker 环境变量中设置该域名下的 `NY_EMAIL_FROM` 发信地址。`wrangler.toml` 绑定名为 `NY_EMAIL`，使用 [Workers 发信接口](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/)。未配置发信地址或发送请求失败时返回 503，免费制卡不受影响。
+- 正式环境需在 [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) 启用发信域名。给任意用户投递验证码需要 Workers Paid，[免费计划只支持账户内已验证的收件地址](https://developers.cloudflare.com/email-service/)。在 Worker 环境变量中设置该域名下的 `NY_EMAIL_FROM` 发信地址。`wrangler.toml` 绑定名为 `NY_EMAIL`，使用 [Workers 发信接口](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/)。未配置发信地址或发送请求失败时返回 503，正常购买与使用积分不受影响。
 - `POST /api/ny/request-code` 接收 `email` 和 `lang`。`POST /api/ny/verify` 在发起请求的浏览器中核对邮箱和 6 位验证码。验证码 10 分钟有效，单次使用，最多尝试 5 次。未完成验证时重发间隔 60 秒，重发成功后本浏览器的旧码失效。每小时每个邮箱最多请求发送 5 次，每个 IP 最多 30 次，投递失败也计入限额。验证码和登录凭据仅以摘要入库。
-- `GET /api/ny/wallet` 登录前返回 `points: null`，登录后返回余额、邮箱及 `walletId`。登录会话最长 30 天，`POST /api/ny/logout` 可撤销本次会话。充值和生成姓名烟花链接都要传当前页面的 `walletId`，服务端核对登录身份以防切换账户后误扣。
+- `GET /api/ny/wallet` 无会话返回 `points: null`，首次下单后返回余额、邮箱、`guest` 和 `walletId`。免验证会话最长 1 年，验证邮箱后会话最长 30 天。`POST /api/ny/logout` 撤销当前会话。有会话时下单或扣分需传对应 `walletId`，服务端拒绝错用其他账户。
 
 #### 旧余额归集
 
-服务器按去除首尾空格并转成小写后的邮箱汇总已支付的 `ny_points` 订单，再减去旧消费和新的 `ny_wallet_spends` 流水。首次验证时自动创建 `ny_wallets` 记录。旧版 `ny_spends` 只记录设备，若同一设备用过多个邮箱，则按付款先后抵扣，付款时间相同按订单号排序。归入各邮箱的旧消费只记入一次 `legacy_debit`，保留旧流水供核对。无需手动导入余额。
+免验证订单由 `ny_guest_orders` 关联到独立会话。填写同一邮箱不会获得其他订单的访问权。找回时在一个事务中撤销该邮箱的免验证会话，合并相应订单（含待付款）和已扣积分，保留原有验证会话。
+
+验证账户按去除首尾空格并转成小写后的邮箱汇总已支付的 `ny_points` 订单，再减去旧消费和新的 `ny_wallet_spends` 流水。首次验证时自动创建 `ny_wallets` 记录。旧版 `ny_spends` 只记录设备，若同一设备用过多个邮箱，则按付款先后抵扣，付款时间相同按订单号排序。归入各邮箱的旧消费只记入一次 `legacy_debit`，保留旧流水供核对。无需手动导入余额。
 
 ---
 
-## 五、圣诞照片树精致版付费（单张解锁 + 亲友包 5 张 + 节日包 10 张）
+## 五、全站积分与圣诞精致版
 
-围绕「精致版素材」设三档收费点：**编辑时可自由预览全部主题与最多 12 张照片，只在点「生成收礼链接」时校验**。美元价按约 6.6 CNY/USD 汇率与人民币价对齐（$2.99 起）；5 张包是中间档（比单张省约 20%），10 张包是走量档（省约 40%），用价格锚定把用户往 10 张包引导。
-
-| SKU | 内容 | 中文价 | 英文价 | 折合每张 |
-| :--- | :--- | :--- | :--- | :--- |
-| `single` | 1 次精致版解锁（解锁当前这 1 张贺卡） | ¥19.9 | $2.99 | ¥19.9 / $2.99 |
-| `pack5` | 5 次精致版解锁（亲友包） | ¥79 | $11.99 | ¥15.8 / $2.40 |
-| `pack10` | 10 次精致版解锁（节日包） | ¥119 | $17.99 | ¥11.9 / $1.80 |
+新订单只出售 `ny_points`，每份 10 分，一次可购买 1–50 份。圣诞精致版单张消耗 30 分。圣诞编辑器在新标签页打开定价页，按余额差额预选数量，返回原标签页确认后再发布。原有圣诞额度优先使用，历史订单仍可到账。
 
 **免费 vs 精致版**
 
-| 能力 | 免费版 | 精致版（消耗 1 次额度） |
+| 能力 | 免费版 | 精致版（30 积分或 1 次原有额度） |
 | :--- | :--- | :--- |
 | 主题 | 经典红绿金 | 全部 4 套（冰雪蓝银 / 粉金梦幻 / 极光流金） |
 | 照片 | 最多发布 3 张 | 最多 12 张 |
@@ -113,40 +109,36 @@ npx wrangler deploy
 **实现要点**
 
 - **匿名身份**：`GET /api/wallet` 首次访问时下发 `wl_did` Cookie（`HttpOnly; SameSite=Lax; Secure; Max-Age=1 年`），额度记在服务端 D1 账本里，不在 localStorage。
-- **账本**：`credit_grants`（订单幂等发放）+ `card_unlocks`（每张精致卡消耗 1 次，以 `card_id` 为主键）；余额 = 已发放 − 已消耗，扣减用单条 `INSERT … SELECT … WHERE 余额 > 已用` 原子完成。
-- **发布校验**：`POST /api/cards` 服务端强制判断 `th > 0 || ph.length > 3`，额度不足返回 `402 { error: 'premium_required' }`，前端弹付费墙；同一张卡带 `reuse` 且主题与照片未变时免扣。
+- **历史额度账本**：`credit_grants`（订单幂等发放）+ `card_unlocks`（每张精致卡消耗 1 次，以 `card_id` 为主键）；余额 = 已发放 − 已消耗，扣减用单条 `INSERT … SELECT … WHERE 余额 > 已用` 原子完成。
+- **发布校验**：`POST /api/cards` 按主题和照片数量判断圣诞精致版。扣分时传 `walletId`、`expectedPoints`、`requestId`，余额不足返回 402。未明确确认扣分时只允许使用旧额度。同设备的圣诞卡带 `reuse` 且主题与照片未变时免扣。
 - **支付**：`POST /api/orders` 创建订单并返回收银台地址。通道优先级：`PAY_PROVIDER` 指定 > **Waffo Pancake**（配置了 `WAFFO_MERCHANT_ID` + `WAFFO_PRIVATE_KEY`）> Stripe（配置了 `STRIPE_SECRET_KEY`）> 内置模拟收银台 `/pay/mock`（测试用，不真实扣款）。
   - **Waffo Pancake**：Worker 内用 Web Crypto 实现 RSA-SHA256 请求签名（`METHOD\nPATH\nTIMESTAMP\nBASE64(SHA256(BODY))`），调用 `POST /v1/actions/checkout/create-session` 创建收银台（金额用 `priceSnapshot` 由服务端锁定，币种 zh→CNY / en→USD，`metadata.orderId` 透传）；`POST /api/webhooks/waffo` 用 Dashboard 的 Webhook Public Key 校验 `X-Waffo-Signature`（`t=<ms>,v1=<b64>`，签名原文 `${t}.${rawBody}`，容忍 45 分钟重试），`order.completed` 幂等入账。
   - **Stripe**：配置 `STRIPE_SECRET_KEY` 后自动走 Stripe Checkout，`POST /api/webhooks/stripe` 验签后幂等入账。
-- **回跳闭环**：支付前前端把待发布贺卡（含已上传照片 URL）存进 `localStorage`，回跳 `/?paid=1&order=...` 后轮询订单 → 刷新额度 → 自动完成封存并弹出分享弹窗。
-- **跨设备找回**：下单必填收据邮箱（存在 `orders.email`），钱包接口回传最近一次邮箱，为后续「邮箱魔法链接找回额度」预留了凭证。
 
 **上线收款（Waffo Pancake，推荐）**
 
-> Waffo 店铺审核（Business Details / KYB，约 1–3 个工作日）硬性要求：免登录可见的**独立定价页**（方案名、价格、计费周期、是否自动续费、包含功能）、完整的**服务条款 + 隐私政策**、**页脚法务链接与客服邮箱**（当前为 `support@yayble.com`，需与审核邮箱一致）。这些页面已内置在 `/pricing`、`/terms`、`/privacy` 及 `/zh/*` 版本，并已加入 sitemap、首页页脚、付费墙与 SEO 专题页页脚。店铺「输入网址自动创建」会读取线上定价页，因此需先部署站点再一键导入，导入后核对三个一次性商品与双币种价格。
+> Waffo 店铺审核（Business Details / KYB，约 1–3 个工作日）硬性要求：免登录可见的**独立定价页**（方案名、价格、计费周期、是否自动续费、包含功能）、完整的**服务条款 + 隐私政策**、**页脚法务链接与客服邮箱**（当前为 `support@yayble.com`，需与审核邮箱一致）。这些页面已内置在 `/pricing`、`/terms`、`/privacy` 及 `/zh/*` 版本，并已加入 sitemap、首页页脚、付费墙与 SEO 专题页页脚。店铺「输入网址自动创建」会读取线上定价页，因此需先部署站点再一键导入，导入后核对积分商品与双币种价格。
 >
-> 改价时三处同步：`src/worker.js` 的 `SKUS`、`public/index.html` 的 `FALLBACK_SKUS`（付费墙显示）、`src/seo-pages.js` 的 `PRICING_COPY` / `LEGAL_COPY`（定价页与条款）。
+> 积分单价、单位和扣分标准在 `src/new-year-offer.js`，修改后同步核对圣诞静态文案、测试及本说明。
 
 1. 在 Waffo Dashboard → **API & Development** 创建 API Key，拿到 `Merchant ID`（`MER_...`）和 RSA 私钥（PEM）。
-2. 在 **Products** 建三个一次性（One-time）产品：`单张精致版解锁`、`亲友包 · 5 张`、`节日包 · 10 张`，各填一个展示价即可（实际扣款金额由服务端 `priceSnapshot` 按价目表锁定：¥19.9 / $2.99、¥79 / $11.99、¥119 / $17.99）。
+2. 在 **Products** 建一次性产品「悦笺积分充值」，金额由服务端 `priceSnapshot` 根据购买数量锁定。
 3. 在 **Settings → Webhooks** 添加 HTTP Webhook：`https://yayble.com/api/webhooks/waffo`，勾选 `order.completed`，复制页面上的 **Webhook Public Key**（测试 / 生产各一把）。
 4. 配置密钥并部署：
 
 ```bash
 npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
 npx wrangler secret put WAFFO_PRIVATE_KEY          # -----BEGIN PRIVATE KEY----- 整段
-npx wrangler secret put WAFFO_PRODUCT_SINGLE       # PROD_... 单张解锁（或只配通用 WAFFO_PRODUCT_ID）
-npx wrangler secret put WAFFO_PRODUCT_PACK5        # PROD_... 亲友包 5 张（未配置时回退到单张产品，金额仍由 priceSnapshot 锁定）
-npx wrangler secret put WAFFO_PRODUCT_PACK10       # PROD_... 节日包
+npx wrangler secret put WAFFO_PRODUCT_POINTS       # PROD_... 积分充值
 npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Public Key
 npx wrangler deploy
 ```
 
-> 若三个套餐共用一个商品，可用 `npx wrangler secret put WAFFO_PRODUCT_ID` 配置通用商品 ID。商户 ID 和店铺 ID 不能代替商品 ID。若 `POST /api/orders` 返回 `503 product_not_configured`，请检查所选套餐对应的商品 ID 或通用商品 ID。
+> 若返回 `503 product_not_configured`，请检查 `WAFFO_PRODUCT_POINTS`。
 >
-> 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... WAFFO_PRODUCT_ID=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
+> 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... WAFFO_PRODUCT_POINTS=... WAFFO_WEBHOOK_PUBLIC_KEY=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
 >
-> 注意：不配置任何支付密钥时，任何人访问 `/pay/mock` 都能免费「模拟支付成功」，**正式上线前务必配置 Waffo Pancake（或 Stripe）**。Waffo 收银台没有 `cancelUrl`，买家关闭收银台不会自动跳回，需要自己返回站点；付款成功后在收银台成功页点 **Done** 才会跳到 `successUrl`（`/?paid=1&order=...`），前端会轮询订单状态约 30 秒等待 Webhook 入账。本地 `npm run dev` 下订单与额度保存在 `.local-db/db.json`。
+> 模拟积分支付只允许本机使用。生产环境请配置 Waffo 或 Stripe。Waffo 付款后返回 `/pricing?points=订单号` 或中文对应页，前端轮询到账状态。未确认时请重新查询，避免重复付款。
 
 ---
 

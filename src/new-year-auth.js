@@ -1,4 +1,4 @@
-// New Year points have their own session. The device cookie is only used
+// Site points have their own session. The device cookie is only used
 // for card attribution and never proves ownership of an email address.
 import { pointsSku } from './new-year-offer.js';
 
@@ -66,26 +66,64 @@ export async function currentWallet(db, request) {
   const hash = await digest(raw);
   const row = await db
     .prepare(
-      `SELECT w.id, w.email FROM ny_sessions AS s
-    JOIN ny_wallets AS w ON w.id = s.wallet_id WHERE s.token_hash = ?1 AND s.expires_at > ?2`,
+      `SELECT s.wallet_id AS id, w.email, (
+      SELECT o.email FROM ny_guest_orders g JOIN orders o ON o.id = g.order_id
+      WHERE g.wallet_id = s.wallet_id LIMIT 1
+    ) AS guest_email FROM ny_sessions AS s
+    LEFT JOIN ny_wallets AS w ON w.id = s.wallet_id WHERE s.token_hash = ?1 AND s.expires_at > ?2`,
     )
     .bind(hash, Date.now())
     .first();
-  return row ? { id: row.id, email: row.email, hash } : null;
+  if (!row?.email && !row?.guest_email) return null;
+  return { id: row.id, email: row.email || row.guest_email, guest: !row.email, hash };
+}
+
+// A receipt email is not proof of ownership. Give a new browser a random
+// session scoped to its own purchases, even if that address is already in use.
+export async function savePointOrder(db, request, wallet, insert, orderId) {
+  if (wallet && !wallet.guest) {
+    await insert.run();
+    return {};
+  }
+  const raw = token();
+  const now = Date.now();
+  const id = wallet?.id || crypto.randomUUID();
+  const lifetime = 365 * 86400_000;
+  const hash = wallet?.hash || await digest(raw);
+  const results = await db.batch([
+    insert,
+    ...(!wallet ? [
+      db.prepare('DELETE FROM ny_sessions WHERE expires_at <= ?1').bind(now),
+      db.prepare('INSERT INTO ny_sessions (token_hash, wallet_id, expires_at) VALUES (?1, ?2, ?3)')
+        .bind(hash, id, now + lifetime),
+    ] : []),
+    db.prepare(`INSERT INTO ny_guest_orders (order_id, wallet_id)
+      SELECT ?1, wallet_id FROM ny_sessions WHERE token_hash = ?2 AND expires_at > ?3`)
+      .bind(orderId, hash, now),
+  ]);
+  if (!results.at(-1).meta.changes) return null;
+  return wallet ? {} : { 'Set-Cookie': cookie(new URL(request.url), 'session', raw, lifetime) };
+}
+
+export async function ownsPointOrder(db, request, order) {
+  const wallet = await currentWallet(db, request);
+  if (!wallet || wallet.email !== normalizeEmail(order.email)) return false;
+  const guest = await db.prepare('SELECT wallet_id FROM ny_guest_orders WHERE order_id = ?1').bind(order.id).first();
+  return guest ? guest.wallet_id === wallet.id : !wallet.guest;
 }
 
 function codeMessage(to, from, code, en) {
   const title = en ? 'Verify your email' : '验证你的邮箱';
   const description = en
-    ? 'Enter this code in Yayble to access your New Year points.'
-    : '在悦笺输入以下验证码，查看和使用你的元旦积分。';
+    ? 'Enter this code in Yayble to recover your points.'
+    : '在悦笺输入以下验证码，查看和使用你的积分。';
   const note = en
     ? 'This code expires in 10 minutes. Never share it. If you didn’t request it, ignore this message.'
     : '验证码 10 分钟内有效，请勿转发。如非本人操作，忽略此邮件即可。';
   return {
     from: { email: from, name: en ? 'Yayble' : '悦笺 Yayble' },
     to,
-    subject: en ? 'Your Yayble verification code' : '悦笺 · 元旦积分验证码',
+    subject: en ? 'Your Yayble verification code' : '悦笺 · 积分验证码',
     text: [title, description, code, note].join('\n\n'),
     html: `<!doctype html><html lang="${en ? 'en' : 'zh-CN'}"><body style="margin:0;padding:28px 16px;background:#f4f3ef;color:#15213c;font:16px/1.65 system-ui,sans-serif">
     <div style="max-width:440px;margin:auto;padding:30px;border-radius:18px;background:#fff">
@@ -191,8 +229,18 @@ async function verifyCode(request, db, email, code, json) {
   if (result?.used !== 1) return invalid();
   const old = readCookie(request, 'session');
   const session = token();
+  // Each guest wallet has one receipt address. Revoke its sessions and
+  // transfer orders (including pending ones) and debits in one transaction.
+  // Namespace old request IDs to prevent collisions between guest wallets.
+  const guests = `SELECT g.wallet_id FROM ny_guest_orders g JOIN orders o
+    ON g.order_id = o.id WHERE lower(trim(o.email)) = ?1`;
   await db.batch([
     db.prepare(createWalletSQL).bind(crypto.randomUUID(), email, now),
+    db.prepare(`DELETE FROM ny_sessions WHERE wallet_id IN (${guests})`).bind(email),
+    db.prepare(`UPDATE ny_wallet_spends SET request_id = wallet_id || ':' || request_id,
+      wallet_id = (SELECT id FROM ny_wallets WHERE email = ?1)
+      WHERE wallet_id IN (${guests})`).bind(email),
+    db.prepare(`DELETE FROM ny_guest_orders WHERE wallet_id IN (${guests})`).bind(email),
     db
       .prepare(
         `INSERT INTO ny_sessions (token_hash, wallet_id, expires_at)

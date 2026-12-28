@@ -1,8 +1,13 @@
 // Only confirmed purchases count. Old device debits are attributed once
 // when creating a wallet. All subsequent spending belongs to that wallet.
-import { pointsSku, fireworksCost } from './new-year-offer.js';
+import { pointsSku } from './new-year-offer.js';
 
 export const nySchema = [
+  `CREATE TABLE IF NOT EXISTS ny_guest_orders (
+    order_id TEXT PRIMARY KEY,
+    wallet_id TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_ny_guest_wallet ON ny_guest_orders(wallet_id)`,
   `CREATE TABLE IF NOT EXISTS ny_spends (
     device_id TEXT NOT NULL,
     request_id TEXT NOT NULL,
@@ -56,9 +61,16 @@ export const nySchema = [
   `CREATE INDEX IF NOT EXISTS idx_ny_codes_time ON ny_codes(created_at)`,
 ];
 
+// Guest sessions can only use their own orders. A verified wallet sees
+// historical orders plus purchases explicitly recovered by verifying email.
 const balanceSQL = `(SELECT COALESCE(SUM(credits), 0) FROM orders
-    WHERE lower(trim(email)) = (SELECT email FROM ny_wallets WHERE id = ?1) AND sku = '${pointsSku}' AND status = 'paid')
-  - (SELECT legacy_debit FROM ny_wallets WHERE id = ?1)
+    WHERE id IN (SELECT order_id FROM ny_guest_orders WHERE wallet_id = ?1)
+      AND sku = '${pointsSku}' AND status = 'paid')
+  + (SELECT COALESCE(SUM(credits), 0) FROM orders
+    WHERE lower(trim(email)) = (SELECT email FROM ny_wallets WHERE id = ?1)
+      AND sku = '${pointsSku}' AND status = 'paid'
+      AND NOT EXISTS (SELECT 1 FROM ny_guest_orders WHERE order_id = orders.id))
+  - COALESCE((SELECT legacy_debit FROM ny_wallets WHERE id = ?1), 0)
   - (SELECT COALESCE(SUM(points), 0) FROM ny_wallet_spends WHERE wallet_id = ?1)`;
 
 export async function pointBalance(db, walletId) {
@@ -79,7 +91,7 @@ export async function findReceipt(db, walletId, key) {
 
 // The conditional debit and publication commit together in D1. A lost HTTP
 // response can be retried with the same key, even after the balance hits zero.
-export async function publishNamed(db, wallet, did, key, id, card, now) {
+export async function publishWithPoints(db, wallet, did, key, id, card, cost, now) {
   await db.batch([
     db
       .prepare(
@@ -88,7 +100,7 @@ export async function publishNamed(db, wallet, did, key, id, card, now) {
         AND EXISTS (SELECT 1 FROM ny_sessions WHERE token_hash = ?6 AND wallet_id = ?1 AND expires_at > ?5)
       ON CONFLICT(wallet_id, request_id) DO NOTHING`,
       )
-      .bind(wallet.id, key, id, fireworksCost, now, wallet.hash),
+      .bind(wallet.id, key, id, cost, now, wallet.hash),
     db
       .prepare(
         `INSERT INTO cards (id, mode, lang, sender, recipient, payload_json, views, premium, owner_did, created_at)
