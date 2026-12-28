@@ -103,8 +103,8 @@ test('both editors advertise the checkout price and keep billing out of recipien
     recipient = browser('r');
   await sender.login();
   for (const [lang, path, price] of [
-    ['zh', '/zh', '¥6.9'],
-    ['en', '/', '$0.99'],
+    ['zh', '/zh', '¥6.90'],
+    ['en', '/', '$1.00'],
   ]) {
     const html = await (await sender(path)).text();
     const orderData = await (await sender('/api/orders', { ...order, lang })).json();
@@ -118,6 +118,8 @@ test('both editors advertise the checkout price and keep billing out of recipien
     assert.ok(page.includes('data-premium="30"'));
     assert.ok(html.includes('data-price="' + orderData.amount + '"'));
     assert.ok(html.includes(price));
+    assert.ok(page.includes(price));
+    assert.deepEqual(Array.from(page.matchAll(/data-units="(\d+)"/g), m => Number(m[1])), [1, 3, 10]);
     await pay(sender, orderData.orderId);
     const { shareUrl } = await (
       await sender('/api/cards', { ...card, l: lang, requestId: card.requestId + lang })
@@ -202,11 +204,12 @@ test('points pricing, provider gates and legacy balances stay separate', async (
     assert.equal((await a('/api/orders', { ...order, quantity })).status, 400);
   }
   assert.equal((await a('/api/orders', { ...order, expectedAmount: 1 })).status, 409);
+  assert.equal((await a('/api/orders', { ...order, lang: 'en', expectedAmount: 99 })).status, 409);
   const prod = browser('p', 'https://yayble.com');
   await prod.login();
   assert.equal((await prod('/api/orders', order)).status, 503);
   const en = await (await a('/api/orders', { ...order, lang: 'en', quantity: 3 })).json();
-  assert.equal(en.amount, 297);
+  assert.equal(en.amount, 300);
   assert.equal(en.currency, 'usd');
   assert.equal(en.credits, 30);
   // In-flight historical orders can still settle.
@@ -341,6 +344,11 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
     body = JSON.parse(init.body);
     return Response.json({ sessionId: 'waffo-test', checkoutUrl: 'https://example.org/pay' });
   });
+  const usd = await browser('usd', 'https://yayble.com')('/api/orders', { ...order, lang: 'en', quantity: 3 });
+  assert.equal(usd.status, 201);
+  assert.equal(body.productId, 'points');
+  assert.equal(body.priceSnapshot.amount, '3.00');
+  assert.equal(body.currency, 'USD');
   const checkout = await user('/api/orders', { ...order, quantity: 2 });
   assert.equal(checkout.status, 201);
   assert.match(checkout.headers.get('set-cookie'), /^__Host-ny_session=[a-f0-9]{64}; HttpOnly; SameSite=Lax; Path=\/; Max-Age=31536000; Secure/);

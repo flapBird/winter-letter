@@ -30,7 +30,7 @@ for (const lang of ['en', 'zh']) {
     const service = JSON.parse(pricing.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(service['@type'], 'Service');
     const offers = service.hasOfferCatalog.itemListElement;
-    assert.deepEqual(offers.map(o => Number(o.price)), lang === 'zh' ? [0,6.9] : [0,0.99]);
+    assert.deepEqual(offers.map(o => Number(o.price)), lang === 'zh' ? [0,6.9] : [0,1]);
     for (const offer of offers) {
       assert.equal(offer.priceCurrency, lang === 'zh' ? 'CNY' : 'USD');
       assert.ok(pricing.includes('id="' + new URL(offer.url).hash.slice(1) + '"'));

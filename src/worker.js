@@ -56,7 +56,7 @@ const DEVICE_MAX_AGE = 31536000; // 1 年
 
 function formatMoney(amount, currency) {
   if (currency === 'usd') return '$' + (amount / 100).toFixed(2);
-  return '¥' + String(amount / 100);
+  return '¥' + (amount / 100).toFixed(2);
 }
 
 function getDevice(request) {

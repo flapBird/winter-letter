@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const zh = document.documentElement.lang.startsWith('zh');
 const t = (cn, en) => zh ? cn : en;
 const form = $('purchase');
+const presets = form.querySelectorAll('[data-units]');
 const email = $('receiptEmail');
 const message = form.querySelector('.error');
 const status = $('paymentStatus');
@@ -23,7 +24,7 @@ const christmas = source === 'christmas';
 const back = $('backEdit');
 if (editing || christmas) {
   back.hidden = false;
-  if (matchMedia('(max-width:760px)').matches) $('plan-points').scrollIntoView();
+  if (matchMedia('(max-width:800px)').matches) $('plan-points').scrollIntoView();
   back.href = editing ? t('/zh#resume', '/#resume') : t('/zh?theme=christmas', '/?theme=christmas');
   if (christmas) back.onclick = (event) => {
     event.preventDefault();
@@ -56,12 +57,16 @@ function render() {
   email.readOnly = paying || checking || !!wallet?.walletId;
   $('less').disabled = locked || quantity <= 1;
   $('more').disabled = locked || quantity >= max;
+  for (const button of presets) {
+    button.disabled = locked;
+    button.setAttribute('aria-pressed', String(quantity === Number(button.dataset.units)));
+  }
   $('payButton').disabled = locked;
   $('recover').disabled = $('signOut').disabled = paying || checking;
   $('quantity').textContent = units(quantity * credits);
   const amount = cents * quantity / 100;
   $('payButton').textContent = paying ? t('跳转中…', 'Opening…')
-    : t('去支付 · ¥' + amount, 'Pay · $' + amount.toFixed(2));
+    : t('支付 ¥', 'Pay $') + amount.toFixed(2);
 }
 
 async function refresh(initial = false) {
@@ -111,6 +116,12 @@ $('recover').onclick = recover;
 dialog.querySelector('.close').onclick = () => dialog.close();
 $('less').onclick = () => { quantity--; render(); };
 $('more').onclick = () => { quantity++; render(); };
+for (const button of presets) {
+  button.onclick = () => {
+    quantity = Number(button.dataset.units);
+    render();
+  };
+}
 
 form.onsubmit = async (event) => {
   event.preventDefault();

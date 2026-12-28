@@ -125,7 +125,7 @@ export function setupPoints(t, { save, restore, open, update, accountChanged }) 
   return {
     cost,
     costLabel: units(cost),
-    price: t('¥' + cents / 100, '$' + (cents / 100).toFixed(2)),
+    price: t('¥' + (cents / 100).toFixed(2), '$' + (cents / 100).toFixed(2)),
     refresh,
     topup,
     set,

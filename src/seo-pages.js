@@ -889,7 +889,7 @@ const INFO_PATHS = {
 };
 
 const pointPrice = {
-  zh: '¥' + pointUnit.price.cny / 100,
+  zh: '¥' + (pointUnit.price.cny / 100).toFixed(2),
   en: '$' + (pointUnit.price.usd / 100).toFixed(2),
 };
 const PRICING_COPY = {
@@ -1540,57 +1540,6 @@ const INFO_CSS = `
       margin: 0 0 20px;
       text-align: center;
     }
-    .pricing { max-width: 900px; margin: auto; padding: 44px 0 20px; }
-    .pricing [hidden] { display: none !important; }
-    .pricing button, .pricing input { font-family: inherit; color: inherit; }
-    .pricing button { cursor: pointer; }
-    .pricing button:disabled { opacity: .48; cursor: default; }
-    .pricing .text { border: 0; background: none; color: var(--gold); font-size: 14px; padding: 7px 0; }
-    .pricing .text:hover, .rates a:hover { text-decoration: underline; }
-    .pricing .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px,5vw,62px); }
-    .pricing h1 { font-size: clamp(32px,4.5vw,46px); margin: 0 0 12px; }
-    .pricing h2 { text-align: left; margin: 0; font-size: 23px; }
-    .pricing p { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
-    .rates { margin-top: 22px; }
-    .rates article { border-top: 1px solid var(--line); padding: 15px 0 2px; }
-    .pricing .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .rates strong { color: var(--gold); white-space: nowrap; }
-    .rates a { font: 600 19px/1.4 var(--serif); }
-    .pricing .box { background: linear-gradient(145deg,#1b3442,#0d1d32); border: 1px solid #e8c68b66;
-      padding: clamp(20px,3vw,32px); border-radius: 24px; box-shadow: 0 16px 50px #03131c55; }
-    .pricing .balance { padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-    .pricing .stepper { background: #07132299; border-radius: 16px; padding: 12px; margin: 15px 0 10px; }
-    .stepper strong { font: 600 25px var(--serif); }
-    .stepper button { border: 1px solid var(--line); background: transparent; border-radius: 50%; font-size: 22px; width: 42px; height: 42px; }
-    .pricing label { font-size: 14px; display: block; margin: 16px 0 8px; }
-    .pricing input { font-size: 16px; display: block; width: 100%; border: 1px solid #e8c68b66; background: #071322aa; border-radius: 12px; margin-top: 6px; padding: 12px; }
-    .pricing input:read-only { color: var(--muted); }
-    .pricing .btn-primary { background: linear-gradient(110deg,#f1ca87,#ffe5ad,#efbe74); color: #0d1d32; font-size: 16px; width: 100%; margin-top: 8px; }
-    .pricing .fine { font-size: 13px; }
-    .pricing .error, .pricing #paymentStatus { color: #ffdc9e; overflow-wrap: anywhere; }
-    .pricing dialog { max-width: min(420px,92vw); color: var(--ink); }
-    .pricing dialog::backdrop { background: #030b19bb; backdrop-filter: blur(5px); }
-    .pricing .close { font-size: 26px; padding: 0 5px; }
-    .pricing #sentTo { overflow-wrap: anywhere; }
-    .pricing .links { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:12px; }
-    @media(max-width:760px) {
-      .pricing { max-width:480px; padding-top:18px; }
-      .pricing h1 { margin-bottom:4px; }
-      .pricing h2 { font-size:20px; }
-      .pricing .box { padding:16px 18px; }
-      .pricing .balance { margin-bottom:10px; padding-bottom:6px; }
-      .pricing .stepper { padding:7px 10px; margin:8px 0; }
-      .pricing label { margin-top:8px; }
-      .pricing p { margin:4px 0 8px; line-height:1.5; }
-      .pricing .fine { margin-bottom:4px; }
-      .pricing .links { margin-top:4px; }
-      .pricing #plan-points { scroll-margin-top:72px; }
-      .pricing .panel { grid-template-columns: minmax(0,1fr); gap:10px; }
-      .rates { margin-top:12px; }
-      .rates article { padding-top:7px; }
-      .rates p { margin:3px 0 6px; font-size:13px; }
-      .rates a { font-size:17px; }
-    }
     .faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; margin: 0 auto; }
     .faq {
       border-radius: 14px;
@@ -1735,6 +1684,7 @@ ${ANALYTICS_HEAD_HTML}
   <meta name="twitter:description" content="${esc(description)}" />
   ${jsonLd}
   <style>${INFO_CSS}</style>
+  ${active === 'pricing' ? '<link rel="stylesheet" href="/pricing.css" />' : ''}
 </head>
 <body>
   <header class="topbar">
@@ -1776,10 +1726,17 @@ export function renderPricingPage(lang, origin) {
   const t = (zh, en) => isZh ? zh : en;
   const units = n => n + t(' 积分', ' points');
   const price = pointPrice[lang];
+  const unitPrice = pointUnit.price[t('cny','usd')];
+  const presets = [1, 3, 10].map(count => `
+            <button type="button" data-units="${count}" aria-pressed="${count === 1}" disabled>
+              <strong>${count * pointUnit.credits}</strong> ${t('积分','pts')}
+              <span>${t('¥','$')}${(unitPrice * count / 100).toFixed(2)}</span>
+            </button>`).join('');
+  const illustration = paths => `<svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
   const offers = [
     { id: 'free', name: t('标准贺卡', 'Standard cards'), price: 0,
-      desc: t('元旦烟花、经典圣诞照片树，含长信和最多 3 张照片。', 'New Year fireworks or a classic Christmas tree, a letter and up to 3 photos.') },
-    { id: 'points', name: units(pointUnit.credits), price: pointUnit.price[t('cny','usd')] / 100, desc: c.description },
+      desc: t('元旦烟花或经典圣诞树，可附长信和 3 张照片。', 'New Year fireworks or a classic Christmas tree, a letter and up to 3 photos.') },
+    { id: 'points', name: units(pointUnit.credits), price: unitPrice / 100, desc: c.description },
   ];
   const faqsHtml = c.faqs
     .map(
@@ -1792,47 +1749,61 @@ export function renderPricingPage(lang, origin) {
     .join('');
 
   const mainHtml = `<section class="pricing">
-    <div class="panel">
-      <div>
-        <h1>${t('定价与积分', 'Pricing & points')}</h1>
-        <p>${t('预览和收礼免费，发布付费贺卡时扣分。', 'Spend points when you publish an upgrade. Previews and viewing are free.')}</p>
-        <div class="rates">
-          <article id="plan-free">
-            <div class="row"><a href="${homeHref}#write">${offers[0].name} ↗</a><strong>${t('免费','Free')}</strong></div>
-            <p>${offers[0].desc}</p>
-          </article>
-          <article>
-            <div class="row"><a href="${homeHref}#fireworks">${t('姓名烟花','Name fireworks')} ↗</a><strong>${units(fireworksCost)}</strong></div>
-            <p>${t('让收件人的名字在新年夜空中绽放。','Light up the New Year sky with their name.')}</p>
-          </article>
-          <article>
-            <div class="row"><a href="${esc(ctaHref)}">${t('圣诞精致版','Christmas Premium')} ↗</a><strong>${units(premiumCost)}</strong></div>
-            <p>${t('4 套照片树主题，最多 12 张照片，去除品牌角标。','All 4 tree themes, up to 12 photos and no brand badge.')}</p>
-          </article>
+    <div class="scene">
+      <div class="panel">
+        <div class="intro">
+          <h1>${t('定价与积分', 'Pricing <em>&amp;</em> points')}</h1>
+          <p>${t(`标准贺卡、预览和收礼都免费。<br>姓名烟花每张 ${fireworksCost} 分，圣诞精致版每张 ${premiumCost} 分。`, `Standard cards are free. Name fireworks cost ${fireworksCost} points per card and Christmas Premium costs ${premiumCost}.`)}</p>
+          <a href="#rates">${t('查看贺卡详情','Compare cards')} <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="box" id="plan-points">
+          <h2>${t('购买积分','Buy points')}</h2>
+          <div class="row balance"><span id="currentBalance" aria-live="polite">${t('查询余额中…','Checking balance…')}</span>
+            <button type="button" class="text" id="recover">${t('找回积分','Recover points')}</button></div>
+          <p role="status" id="paymentStatus"></p>
+          <button id="retry" class="text" hidden>${t('重新查询','Check again')}</button>
+          <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
+            data-price="${unitPrice}" data-premium="${premiumCost}" data-limit="${maxUnits}">
+            <div class="presets" role="group" aria-label="${t('快捷选择','Choose a points amount')}">${presets}
+            </div>
+            <div class="row adjust">
+              <span>${t('购买数量','Total points')}</span>
+              <div class="row stepper">
+                <button type="button" id="less" aria-label="${t('减少积分','Fewer points')}" disabled>−</button>
+                <strong id="quantity" aria-live="polite">${units(pointUnit.credits)}</strong>
+                <button type="button" id="more" aria-label="${t('增加积分','More points')}" disabled>+</button>
+              </div>
+            </div>
+            <label>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
+            <p class="fine">${t('付款后积分自动到账，换设备时可用此邮箱找回。','Points are added after payment. Use this email to recover them on another device.')}</p>
+            <p class="error" role="alert"></p>
+            <button id="payButton" type="submit" class="btn btn-primary" disabled>${t('支付','Pay')} ${price}</button>
+            <p class="terms">${t('一次性付款 · 不自动续费 · 积分长期有效','One-time payment · Points never expire')}</p>
+            <div class="links"><a class="text" id="backEdit" hidden>${t('返回编辑','Return to editor')} →</a>
+              <button id="signOut" class="text" type="button" hidden>${t('退出','Sign out')}</button></div>
+          </form>
+          <noscript>${t('请开启 JavaScript 以购买积分。','Enable JavaScript to buy points.')}</noscript>
         </div>
       </div>
-      <div class="box" id="plan-points">
-        <div class="row balance"><span id="currentBalance" aria-live="polite">${t('查询余额中…','Checking balance…')}</span>
-          <button type="button" class="text" id="recover">${t('找回积分','Recover points')}</button></div>
-        <h2>${t('购买积分','Buy points')}</h2>
-        <p>${units(pointUnit.credits)} · ${price} · ${t('一次性付款，不自动续费','No subscription')}</p>
-        <p role="status" id="paymentStatus"></p>
-        <button id="retry" class="text" hidden>${t('重新查询','Check again')}</button>
-        <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
-          data-price="${pointUnit.price[t('cny','usd')]}" data-premium="${premiumCost}" data-limit="${maxUnits}">
-          <div class="row stepper">
-            <button type="button" id="less" aria-label="${t('减少积分','Fewer points')}" disabled>−</button>
-            <strong id="quantity" aria-live="polite">${units(pointUnit.credits)}</strong>
-            <button type="button" id="more" aria-label="${t('增加积分','More points')}">+</button>
-          </div>
-          <label>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
-          <p class="fine">${t('付款后即可使用，换设备时可用此邮箱找回。','Use points here after payment. Recover them on another device with this email.')}</p>
-          <p class="error" role="alert"></p>
-          <button id="payButton" type="submit" class="btn btn-primary" disabled>${t('去支付','Pay')} · ${price}</button>
-          <div class="links"><a class="text" id="backEdit" hidden>${t('返回编辑','Return to editor')} →</a>
-            <button id="signOut" class="text" type="button" hidden>${t('退出','Sign out')}</button></div>
-        </form>
-        <noscript>${t('请开启 JavaScript 以购买积分。','Enable JavaScript to buy points.')}</noscript>
+    </div>
+    <div id="rates">
+      <h2>${t('每张贺卡需要多少积分？','Points per card')}</h2>
+      <div class="rates">
+        <article id="plan-free">
+          ${illustration('<rect x="5" y="14" width="38" height="27" rx="4" fill="#ffedce"/><path d="m6 17 18 13 18-13M7 39l11-12m23 12L30 27"/><path fill="#e98970" d="M24 24c-6-6-11 2 0 9 11-7 6-15 0-9Z"/>')}
+          <div class="row"><a href="${homeHref}#write">${offers[0].name}</a><strong>${t('免费','Free')}</strong></div>
+          <p>${offers[0].desc}</p>
+        </article>
+        <article>
+          ${illustration('<path stroke="#b24b35" d="M23 4v10M7 11l8 7M3 26l11-1m-3 15 7-8m5 1v11m6-14 8 9m-4-15h10M31 17l8-9"/><path fill="#ffc668" d="M23 15q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z"/><path d="m13 6 1 2m-9 9 2 1M5 34l2-1m24 9-1-2m12-8-2-1m1-15-2 1M30 6l-1 2"/>')}
+          <div class="row"><a href="${homeHref}#fireworks">${t('姓名烟花','Name fireworks')}</a><strong>${units(fireworksCost)}</strong></div>
+          <p>${t('让收件人的名字在新年夜空中绽放。','Light up the New Year sky with their name.')}</p>
+        </article>
+        <article>
+          ${illustration('<path fill="#93c2ac" d="m24 10-11 13h6L9 33h6L6 41h36l-9-8h6L29 23h6Z"/><path d="M24 41v4m-6-15 11-4"/><path fill="#ffca70" d="m24 2 2 4 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1Z"/>')}
+          <div class="row"><a href="${esc(ctaHref)}">${t('圣诞精致版','Christmas Premium')}</a><strong>${units(premiumCost)}</strong></div>
+          <p>${t('4 套主题，最多 12 张照片，无品牌角标。','All 4 tree themes, up to 12 photos and no brand badge.')}</p>
+        </article>
       </div>
     </div>
     <dialog id="checkout" aria-labelledby="checkoutTitle" class="box">
@@ -1855,7 +1826,7 @@ export function renderPricingPage(lang, origin) {
     </dialog>
     <script type="module" src="/pricing.js"></script>
   </section>
-  <section><h2>${t('常见问题','Pricing FAQ')}</h2><div class="faq-list">${faqsHtml}</div></section>`;
+  <section class="questions"><h2>${t('常见问题','Pricing FAQ')}</h2><div class="faq-list">${faqsHtml}</div></section>`;
 
   const faqLd = {
     '@context': 'https://schema.org',

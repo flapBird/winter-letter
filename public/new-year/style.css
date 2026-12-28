@@ -132,34 +132,6 @@ body.scrolled header {
   font-size: 27px;
   letter-spacing: 0.12em;
 }
-.brand span {
-  position: relative;
-  display: block;
-  color: var(--gold);
-  transform: rotate(-9deg);
-  margin-top: 4px;
-}
-.brand .i-mail {
-  width: 35px;
-  height: 35px;
-  stroke-width: 1.4;
-}
-.brand .i-star {
-  position: absolute;
-  width: 15px;
-  height: 15px;
-  top: -5px;
-  left: 14px;
-  background: #040b21;
-  border-radius: 50%;
-}
-.brand .i-star:last-child {
-  width: 9px;
-  height: 9px;
-  top: -8px;
-  left: 27px;
-  background: none;
-}
 nav,
 .tools,
 .actions,
@@ -1217,16 +1189,9 @@ noscript {
   :lang(zh) .brand {
     font-size: 23px;
   }
-  .brand .i-mail {
-    width: 30px;
-    height: 30px;
-  }
-  .brand .i-star {
-    left: 11px;
-    width: 13px;
-  }
-  .brand .i-star:last-child {
-    left: 23px;
+  .brand img {
+    width: 32px;
+    height: 32px;
   }
   nav {
     display: none;

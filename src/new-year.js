@@ -176,7 +176,7 @@ export function newYearResponse(origin, lang, record = null) {
 </head>
 <body${card ? ' class="recipient"' : ''}>
   <header>
-    <a class="brand" href="${home}"><span>${icon('mail')}${icon('star')}${icon('star')}</span>${t('悦笺', 'Yayble')}</a>
+    <a class="brand" href="${home}"><img src="/favicon.svg" width="38" height="38" alt="">${t('悦笺', 'Yayble')}</a>
     ${
       card
         ? ''
