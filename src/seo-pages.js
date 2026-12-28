@@ -5,7 +5,7 @@
  * - 动态生成 /sitemap.xml 与 /robots.txt（自动适配任意绑定的自定义域名）
  */
 
-import { fireworksCost, premiumCost, pointUnit, pointsSku, maxUnits } from './new-year-offer.js';
+import { fireworksCost, premiumCost, pointUnit, pointsSku, packUnits } from './new-year-offer.js';
 
 function socialImageTags(origin, isZh, newYear = false) {
   if (newYear) {
@@ -1727,7 +1727,7 @@ export function renderPricingPage(lang, origin) {
   const units = n => n + t(' 积分', ' points');
   const price = pointPrice[lang];
   const unitPrice = pointUnit.price[t('cny','usd')];
-  const presets = [1, 3, 10].map(count => `
+  const presets = packUnits.map(count => `
             <button type="button" data-units="${count}" aria-pressed="${count === 1}" disabled>
               <strong>${count * pointUnit.credits}</strong> ${t('积分','pts')}
               <span>${t('¥','$')}${(unitPrice * count / 100).toFixed(2)}</span>
@@ -1736,7 +1736,10 @@ export function renderPricingPage(lang, origin) {
   const offers = [
     { id: 'free', name: t('标准贺卡', 'Standard cards'), price: 0,
       desc: t('元旦烟花或经典圣诞树，可附长信和 3 张照片。', 'New Year fireworks or a classic Christmas tree, a letter and up to 3 photos.') },
-    { id: 'points', name: units(pointUnit.credits), price: unitPrice / 100, desc: c.description },
+    ...packUnits.map(count => ({
+      id: 'points', name: units(count * pointUnit.credits), price: count * unitPrice / 100,
+      desc: t('一次性购买，积分长期有效。', 'One-time purchase. Points never expire.'),
+    })),
   ];
   const faqsHtml = c.faqs
     .map(
@@ -1763,16 +1766,8 @@ export function renderPricingPage(lang, origin) {
           <p role="status" id="paymentStatus"></p>
           <button id="retry" class="text" hidden>${t('重新查询','Check again')}</button>
           <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
-            data-price="${unitPrice}" data-premium="${premiumCost}" data-limit="${maxUnits}">
-            <div class="presets" role="group" aria-label="${t('快捷选择','Choose a points amount')}">${presets}
-            </div>
-            <div class="row adjust">
-              <span>${t('购买数量','Total points')}</span>
-              <div class="row stepper">
-                <button type="button" id="less" aria-label="${t('减少积分','Fewer points')}" disabled>−</button>
-                <strong id="quantity" aria-live="polite">${units(pointUnit.credits)}</strong>
-                <button type="button" id="more" aria-label="${t('增加积分','More points')}" disabled>+</button>
-              </div>
+            data-price="${unitPrice}" data-premium="${premiumCost}">
+            <div class="presets" role="group" aria-label="${t('选择积分包','Choose a points pack')}">${presets}
             </div>
             <label>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
             <p class="fine">${t('付款后积分自动到账，换设备时可用此邮箱找回。','Points are added after payment. Use this email to recover them on another device.')}</p>

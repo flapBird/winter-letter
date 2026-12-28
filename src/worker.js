@@ -20,7 +20,7 @@ import {
   buildRobotsTxt,
 } from './seo-pages.js';
 import { localizeHomeHtml } from './home-i18n.js';
-import { pointsSku, pointUnit, maxUnits, fireworksCost, premiumCost } from './new-year-offer.js';
+import { pointsSku, pointUnit, packUnits, fireworksCost, premiumCost } from './new-year-offer.js';
 import { currentWallet, savePointOrder, ownsPointOrder, handleWalletAuth, normalizeEmail, sameSiteJson } from './new-year-auth.js';
 import {
   nySchema, pointBalance, publishWithPoints, findReceipt, record, activity, attribution, metrics,
@@ -927,7 +927,7 @@ export default {
       const lang = body.lang === 'en' ? 'en' : 'zh';
       const currency = lang === 'en' ? 'usd' : 'cny';
       const quantity = body.quantity;
-      if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxUnits) return jsonResp({ error: 'invalid_quantity' }, 400);
+      if (!packUnits.includes(quantity)) return jsonResp({ error: 'invalid_quantity' }, 400);
       const amount = pointUnit.price[currency] * quantity;
       const credits = pointUnit.credits * quantity;
       let did = getDevice(request);

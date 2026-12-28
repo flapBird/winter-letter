@@ -1,9 +1,9 @@
-// All prices are in the smallest currency unit. One top-up may include
-// several units. Spending points and buying them are separate actions.
+// Prices are in the smallest currency unit. Each order buys exactly one pack.
 export const pointsSku = 'ny_points';
 export const fireworksCost = 10;
 export const premiumCost = 30;
-export const maxUnits = 50;
+// Allowed order quantities, in ascending multiples of pointUnit.
+export const packUnits = [1, 3, 10];
 export const pointUnit = {
   credits: 10,
   price: { cny: 690, usd: 100 },

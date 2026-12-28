@@ -11,9 +11,9 @@ const status = $('paymentStatus');
 const params = new URLSearchParams(location.search);
 const credits = Number(form.dataset.credits);
 const cents = Number(form.dataset.price);
-const max = Number(form.dataset.limit);
+const packUnits = Array.from(presets, button => Number(button.dataset.units));
 const units = (n) => n + t(' 积分', ' points');
-let wallet, quantity = 1, paying = false, checking = false, revision = 0;
+let wallet, quantity = packUnits[0], paying = false, checking = false, revision = 0;
 let source = params.get('from');
 const orderId = params.get('points');
 try {
@@ -55,15 +55,12 @@ async function post(path, body) {
 function render() {
   const locked = paying || checking || !wallet;
   email.readOnly = paying || checking || !!wallet?.walletId;
-  $('less').disabled = locked || quantity <= 1;
-  $('more').disabled = locked || quantity >= max;
   for (const button of presets) {
     button.disabled = locked;
     button.setAttribute('aria-pressed', String(quantity === Number(button.dataset.units)));
   }
   $('payButton').disabled = locked;
   $('recover').disabled = $('signOut').disabled = paying || checking;
-  $('quantity').textContent = units(quantity * credits);
   const amount = cents * quantity / 100;
   $('payButton').textContent = paying ? t('跳转中…', 'Opening…')
     : t('支付 ¥', 'Pay $') + amount.toFixed(2);
@@ -80,7 +77,10 @@ async function refresh(initial = false) {
     wallet = data;
     $('signOut').hidden = !data.walletId;
     $('currentBalance').textContent = t('余额 ', 'Balance ') + units(data.points || 0);
-    if (initial && christmas) quantity = Math.max(1, Math.ceil((Number(form.dataset.premium) - data.points) / credits));
+    if (initial && christmas) {
+      const shortfall = Number(form.dataset.premium) - (data.points || 0);
+      quantity = packUnits.find(count => count * credits >= shortfall) ?? packUnits[0];
+    }
     if (!checking) $('retry').hidden = true;
   } catch {
     if (turn !== revision) return;
@@ -114,8 +114,6 @@ function recover() {
 }
 $('recover').onclick = recover;
 dialog.querySelector('.close').onclick = () => dialog.close();
-$('less').onclick = () => { quantity--; render(); };
-$('more').onclick = () => { quantity++; render(); };
 for (const button of presets) {
   button.onclick = () => {
     quantity = Number(button.dataset.units);

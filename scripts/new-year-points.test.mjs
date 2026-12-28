@@ -119,6 +119,7 @@ test('both editors advertise the checkout price and keep billing out of recipien
     assert.ok(html.includes('data-price="' + orderData.amount + '"'));
     assert.ok(html.includes(price));
     assert.ok(page.includes(price));
+    assert.doesNotMatch(page, /id="(?:quantity|less|more)"|data-limit=/);
     assert.deepEqual(Array.from(page.matchAll(/data-units="(\d+)"/g), m => Number(m[1])), [1, 3, 10]);
     await pay(sender, orderData.orderId);
     const { shareUrl } = await (
@@ -200,9 +201,10 @@ test('points pricing, provider gates and legacy balances stay separate', async (
   const { browser, db } = setup();
   const a = browser('c');
   await a.login();
-  for (const quantity of [-1, 0, 0.5, '10', 51]) {
+  for (const quantity of [-1, 0, 0.5, '10', 2, 4, 9, 11, 50, 51]) {
     assert.equal((await a('/api/orders', { ...order, quantity })).status, 400);
   }
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM orders').get().n, 0);
   assert.equal((await a('/api/orders', { ...order, expectedAmount: 1 })).status, 409);
   assert.equal((await a('/api/orders', { ...order, lang: 'en', expectedAmount: 99 })).status, 409);
   const prod = browser('p', 'https://yayble.com');
@@ -349,12 +351,12 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
   assert.equal(body.productId, 'points');
   assert.equal(body.priceSnapshot.amount, '3.00');
   assert.equal(body.currency, 'USD');
-  const checkout = await user('/api/orders', { ...order, quantity: 2 });
+  const checkout = await user('/api/orders', { ...order, quantity: 10 });
   assert.equal(checkout.status, 201);
   assert.match(checkout.headers.get('set-cookie'), /^__Host-ny_session=[a-f0-9]{64}; HttpOnly; SameSite=Lax; Path=\/; Max-Age=31536000; Secure/);
   const { orderId } = await checkout.json();
   assert.equal(body.productId, 'points');
-  assert.equal(body.priceSnapshot.amount, '13.80');
+  assert.equal(body.priceSnapshot.amount, '69.00');
   assert.equal(body.currency, 'CNY');
   assert.equal(body.successUrl, 'https://yayble.com/zh/pricing?points=' + orderId);
   const evt = JSON.stringify({
@@ -371,7 +373,7 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
     });
     assert.equal(result.status, 200);
   }
-  assert.equal(await points(user), 20);
+  assert.equal(await points(user), 100);
 });
 
 test('a receipt address or a matching device cookie alone cannot open a wallet', async () => {
@@ -420,9 +422,11 @@ test('clearing cookies and signing in on other devices restores one shared balan
   const laptop = browser('l'),
     phone = browser('p');
   const first = await laptop.login();
-  const { orderId } = await (await laptop('/api/orders', { ...order, email: undefined, quantity: 2 })).json();
+  const { orderId } = await (await laptop('/api/orders', { ...order, email: undefined })).json();
   assert.equal(db.prepare('SELECT email FROM orders').get().email, order.email);
   await pay(laptop, orderId);
+  const extra = await (await laptop('/api/orders', order)).json();
+  await pay(laptop, extra.orderId);
   const second = await phone.login(' TEST@Example.org ');
   assert.equal(second.walletId, first.walletId);
   assert.equal(second.points, 20);
@@ -602,11 +606,11 @@ test('checkout without email verification shares one paid balance across both ed
   delete env.NY_EMAIL;
   assert.equal((await buyer('/api/orders', { ...order, email: 'bad' })).status, 400);
   assert.equal((await buyer('/api/orders', order, { Origin: 'https://elsewhere.example.org' })).status, 403);
-  const result = await buyer('/api/orders', { ...order, quantity: 4 });
+  const result = await buyer('/api/orders', { ...order, quantity: 3 });
   assert.equal(result.status, 201);
   const { orderId, credits, amount } = await result.json();
-  assert.equal(credits, 40);
-  assert.equal(amount, 2760);
+  assert.equal(credits, 30);
+  assert.equal(amount, 2070);
   const initial = await (await buyer('/api/ny/wallet')).json();
   assert.equal(initial.guest, true);
   assert.equal(initial.points, 0);
@@ -618,6 +622,9 @@ test('checkout without email verification shares one paid balance across both ed
   assert.equal((await buyer('/api/cards', { ...premium, expectedPoints: 10 })).status, 409);
   assert.equal((await buyer('/api/cards', { th: 1 })).status, 402);
   assert.equal((await buyer('/api/cards', { th: 0 })).status, 201);
+  assert.equal(await points(buyer), 30);
+  const extra = await (await buyer('/api/orders', order)).json();
+  await pay(buyer, extra.orderId);
   assert.equal(await points(buyer), 40);
   const [first, second] = await Promise.all([buyer('/api/cards', premium), buyer('/api/cards', premium)]);
   const published = await first.json();
@@ -642,11 +649,11 @@ test('unverified browsers with the same receipt address stay isolated until reco
     who.walletId = (await (await who('/api/ny/wallet')).json()).walletId;
     return orderId;
   };
-  const original = await purchase(owner, 2);
+  const original = await purchase(owner, 1);
   await pay(owner, original);
-  const one = await purchase(first, 4);
+  const one = await purchase(first, 3);
   await pay(first, one);
-  const two = await purchase(second, 2);
+  const two = await purchase(second, 3);
   await pay(second, two);
   const pending = await purchase(second, 1);
   assert.equal(mail.length, 1);
@@ -654,18 +661,18 @@ test('unverified browsers with the same receipt address stay isolated until reco
   assert.equal((await first('/api/orders/' + two)).status, 404);
   assert.equal((await pay(first, pending)).status, 404);
   assert.equal((await owner('/api/orders/' + one)).status, 404);
-  assert.equal(await points(owner), 20);
-  assert.equal(await points(first), 40);
-  assert.equal(await points(second), 20);
+  assert.equal(await points(owner), 10);
+  assert.equal(await points(first), 30);
+  assert.equal(await points(second), 30);
   for (const who of [first, second]) assert.equal((await who('/api/cards', card)).status, 201);
   const recovered = await browser('b').login();
-  assert.equal(recovered.points, 60);
+  assert.equal(recovered.points, 50);
   assert.equal(await points(first), null);
   assert.equal(await points(second), null);
-  assert.equal(await points(owner), 60);
+  assert.equal(await points(owner), 50);
   await pay(owner, pending);
-  assert.equal(await points(owner), 70);
-  assert.equal((await first.login()).points, 70);
+  assert.equal(await points(owner), 60);
+  assert.equal((await first.login()).points, 60);
 });
 
 test('a photo upgrade and name fireworks cannot overspend one guest balance', async () => {
