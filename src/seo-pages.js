@@ -59,8 +59,8 @@ export const SEO_PAGES = {
     badge: '3D DIGITAL GREETING CARD · NO APP REQUIRED',
     h1: 'Interactive 3D Christmas Card You Can Send as a Link',
     lead: 'Skip postage delays and flat static ecards. Turn your photos, personal letter, and holiday melody into a gold-foil greeting card that unfolds into a glowing Christmas tree right in any browser.',
-    primaryCta: { label: '✨ Create Your 3D Christmas Card', href: '/?mode=gift&openStudio=1&tab=cover' },
-    secondaryCta: { label: '👁️ Preview the 3D Card', href: '/' },
+    primaryCta: { label: '✨ Create Your 3D Christmas Card', href: '/christmas#write' },
+    secondaryCta: { label: '👁️ Preview the 3D Card', href: '/christmas#preview' },
     highlights: [
       {
         icon: '🎴',
@@ -75,7 +75,7 @@ export const SEO_PAGES = {
       {
         icon: '📷',
         title: 'Hanging Polaroid Photo Tree',
-        desc: 'Upload 3–12 personal or family photos. Each image is framed as a vintage Polaroid with handwritten captions swaying on the pine branches.',
+        desc: 'Upload up to 3 photos for free or up to 12 with Premium. Each image is framed as a vintage Polaroid with handwritten captions swaying on the pine branches.',
       },
       {
         icon: '💌',
@@ -123,16 +123,16 @@ export const SEO_PAGES = {
     altPath: '/zh/christmas-tree-album',
     title: 'Online Photo Christmas Tree — Hang Polaroids on a 3D Tree Free | Yayble',
     description:
-      'Turn your couple, family or friend photos into a glowing online Christmas tree. Upload 3–12 pictures, add a melody and send one link—no app, no sign-up.',
+      'Turn your couple, family or friend photos into a glowing online Christmas tree. Add up to 12 pictures, add a melody and send one link—no app, no sign-up.',
     badge: 'PHOTO MEMORY TREE · 360° VIEW',
     h1: 'Online Photo Christmas Tree You Can Share With One Link',
     lead: 'Instead of a plain photo collage, hang your favorite memories as vintage Polaroids on a snow-dusted 3D pine tree. Rotate it 360°, tap any photo to zoom in, and send it to the people who matter.',
-    primaryCta: { label: '📷 Create My Photo Christmas Tree', href: '/?mode=gift&openStudio=1&tab=photos' },
+    primaryCta: { label: '📷 Create My Photo Christmas Tree', href: '/christmas#photos' },
     secondaryCta: { label: '📖 See the Full 3D Card', href: '/3d-christmas-card' },
     highlights: [
       {
         icon: '📷',
-        title: 'Hang 3–12 Real Photos',
+        title: 'Hang up to 12 Photos',
         desc: 'Every upload is framed as a vintage Polaroid with a handwritten caption and gently sways on the pine branches.',
       },
       {
@@ -154,13 +154,13 @@ export const SEO_PAGES = {
     stepsTitle: 'How to Build Your Photo Christmas Tree in 3 Steps',
     steps: [
       { n: '01', title: 'Open the 3-Step Studio', desc: 'Tap "Create My Card" on the homepage, write a short wish and fill in who the card is for.' },
-      { n: '02', title: 'Upload Your Photos', desc: 'Pick 3–12 pictures from your phone or computer. They are compressed automatically for fast loading on any device.' },
+      { n: '02', title: 'Upload Your Photos', desc: 'Pick one or more pictures from your phone or computer. They are compressed automatically for fast loading on any device.' },
       { n: '03', title: 'Pick Music & Share', desc: 'Choose a holiday melody, seal the card and share the link or QR poster. Your tree lights up with fireworks on open.' },
     ],
     compareTitle: 'Yayble Photo Tree vs. Photo Collage Apps & Printed Albums',
     compareHeaders: ['Capability', 'Yayble (Online 3D Tree)', 'Photo Collage Apps', 'Printed Photo Album'],
     compareRows: [
-      ['Add Photos in Seconds', 'Upload 3–12 photos in browser', 'Export & re-import', 'Days to print'],
+      ['Add Photos in Seconds', 'Add up to 12 photos in your browser', 'Export & re-import', 'Days to print'],
       ['3D Rotation & Fireworks', '360° WebGL tree + celebration FX', 'Flat 2D grid', 'Static pages'],
       ['Built-in Holiday Music', '3 soothing Christmas classics', 'Add-on / silent', 'None'],
       ['Share via Link or QR Poster', 'Private /c/ link + 9:16 PNG', 'Watermarked export', 'Ship physically'],
@@ -169,7 +169,7 @@ export const SEO_PAGES = {
     faqs: [
       {
         q: 'How many photos can I hang on the tree?',
-        a: 'You can upload 3–12 photos. Each one is automatically compressed to a lightweight WebP file so the tree loads quickly for the recipient.',
+        a: 'Free cards include up to 3 photos. Premium cards take up to 12 photos for 30 points per card. Each one is automatically compressed to a lightweight WebP file so the tree loads quickly for the recipient.',
       },
       {
         q: 'Can the recipient zoom in on each photo?',
@@ -195,8 +195,8 @@ export const SEO_PAGES = {
     badge: '3D 电子贺卡 · 免注册免下载',
     h1: '在线定制一张会打开的 3D 圣诞电子贺卡',
     lead: '不用等快递，也不用发一张静态图片。选一首圣诞配乐、挂上几张合照、写一句祝福，30 秒生成一条专属收礼短链；对方点开烫金贺卡，就会看到金尘升空、圣诞树生长与漫天烟花。',
-    primaryCta: { label: '✨ 立即定制我的 3D 贺卡', href: '/zh?mode=gift&openStudio=1&tab=cover' },
-    secondaryCta: { label: '👁️ 先看看收礼效果', href: '/zh' },
+    primaryCta: { label: '✨ 立即定制我的 3D 贺卡', href: '/zh/christmas#write' },
+    secondaryCta: { label: '👁️ 先看看收礼效果', href: '/zh/christmas#preview' },
     highlights: [
       {
         icon: '🎴',
@@ -211,7 +211,7 @@ export const SEO_PAGES = {
       {
         icon: '📷',
         title: '拍立得记忆树',
-        desc: '上传 3～12 张真实照片，自动装裱成复古拍立得挂在松枝上，可 360° 旋转放大细看。',
+        desc: '免费版最多可放 3 张照片，精致版最多 12 张。转动圣诞树，轻点松枝上的拍立得就能放大细看。',
       },
       {
         icon: '💌',
@@ -222,7 +222,7 @@ export const SEO_PAGES = {
     stepsTitle: '3 步做好一张 3D 圣诞电子贺卡',
     steps: [
       { n: '01', title: '写下祝福与署名', desc: '点「立即定制我的贺卡」，填好收件人和署名，选一句主祝福语，其余都可以直接用默认。' },
-      { n: '02', title: '挂上照片、选配乐', desc: '可选上传 3～12 张合照并给每张写一句手写配文，再挑一首圣诞配乐与圣诞树配色。' },
+      { n: '02', title: '挂上照片、选配乐', desc: '挑选合照，为每张照片写一句配文，再选一首圣诞曲和喜欢的配色。' },
       { n: '03', title: '生成专属收礼短链', desc: '点「生成收礼链接」封存云端，得到 /c/ 短链与 9:16 扫码海报，发给微信好友即可。' },
     ],
     compareTitle: '3D 互动电子贺卡 vs 纸质立体卡 & 静态图片贺卡',
@@ -259,16 +259,16 @@ export const SEO_PAGES = {
     altPath: '/online-christmas-tree',
     title: '3D 圣诞树照片相册｜把合照挂上圣诞树，360° 旋转欣赏 | 悦笺',
     description:
-      '把情侣、家人、朋友的合照变成挂满松枝的 3D 拍立得圣诞树：上传 3～12 张照片、写手写配文、配一首圣诞名曲，生成一条可旋转的专属收礼链接。',
+      '把和恋人、家人、朋友的合照挂上 3D 圣诞树。最多可放 12 张照片，附上配文和音乐，用一条链接送出圣诞贺卡。',
     badge: '照片记忆树 · 360° 可旋转',
     h1: '把合照挂上圣诞树，做成一本会发光的 3D 照片相册',
-    lead: '不用再拼九宫格。上传 3～12 张合照，每张都会装裱成复古拍立得，带一句手写配文轻轻摇晃在雪松枝头；对方打开链接就能 360° 旋转、点开放大细看。',
-    primaryCta: { label: '📷 制作我的照片圣诞树', href: '/zh?mode=gift&openStudio=1&tab=photos' },
+    lead: '把合照挂上圣诞树，每张都会变成一张带配文的拍立得，轻轻摇晃在松枝上。对方打开链接就能转动圣诞树，点开照片细看。',
+    primaryCta: { label: '📷 制作我的照片圣诞树', href: '/zh/christmas#photos' },
     secondaryCta: { label: '📖 了解完整 3D 贺卡玩法', href: '/zh/3d-christmas-card' },
     highlights: [
       {
         icon: '📷',
-        title: '上传 3～12 张合照',
+        title: '最多挂 12 张合照',
         desc: '支持一次多选，自动压缩为轻量 WebP，对方打开秒加载，不占内存。',
       },
       {
@@ -290,13 +290,13 @@ export const SEO_PAGES = {
     stepsTitle: '3 步做一棵挂满合照的 3D 圣诞树',
     steps: [
       { n: '01', title: '打开极简制卡台', desc: '在首页点「立即定制我的贺卡」，写下收件人与一句主祝福语。' },
-      { n: '02', title: '上传照片并写配文', desc: '在「挂上照片」里一次选中 3～12 张合照，展开配文列表给每张照片写一句手写字。' },
+      { n: '02', title: '上传照片并写配文', desc: '在「挂上照片」里选择一张或多张合照，展开「照片配文」，给每张照片写一句话。' },
       { n: '03', title: '选配乐并生成链接', desc: '挑一首圣诞名曲与配色，点「生成收礼链接」，对方打开就能看到长满拍立得的圣诞树。' },
     ],
     compareTitle: '悦笺照片树 vs 拼图 App & 纸质相册',
     compareHeaders: ['对比项', '悦笺（在线 3D 照片树）', '拼图 / 相册 App', '纸质相册'],
     compareRows: [
-      ['导入照片速度', '浏览器一次多选 3～12 张', '需导出再导入', '需冲印'],
+      ['导入照片速度', '一次最多选 12 张', '需导出再导入', '需冲印'],
       ['3D 旋转与烟花', '360° WebGL + 庆典礼花', '平面九宫格', '静态纸页'],
       ['内置圣诞配乐', '3 首治愈名曲', '多为静音或另配', '无'],
       ['分享方式', '专属 /c/ 短链 + 9:16 扫码海报', '带水印导出', '实物寄送'],
@@ -305,7 +305,7 @@ export const SEO_PAGES = {
     faqs: [
       {
         q: '最多可以挂多少张照片？',
-        a: '建议上传 3～12 张，最多支持 16 张。每张都会自动压缩为轻量 WebP 并存入云端，保证对方打开时秒加载。',
+        a: '免费版最多可放 3 张照片，精致版每张贺卡 30 积分，最多可放 12 张照片。生成链接时，照片会自动压缩为 WebP 格式后上传。',
       },
       {
         q: '不传照片可以制作吗？',
@@ -346,16 +346,32 @@ export const HOME_SEO = {
   },
 };
 
-/**
- * 为首页（/ 英文、/zh 中文）构建干净的纯语言 TDK + Canonical + Hreflang + WebApplication JSON-LD
- */
+export const CHRISTMAS_SEO = {
+  en: {
+    title: 'Make a Christmas Card with a 3D Photo Tree | Yayble',
+    description: 'Hang your favorite photos on a 3D Christmas tree, write a letter and choose a melody. Send your Christmas card with one link. Free to start, no sign-up.',
+    ogTitle: 'Light up a Christmas tree · Yayble',
+    ogDesc: 'Open a gold-foil card to find a Christmas tree filled with photos, music and a letter.',
+  },
+  zh: {
+    title: '在线制作圣诞贺卡与 3D 圣诞照片树｜悦笺 Yayble',
+    description: '把合照挂上 3D 圣诞树，写封信，选一首圣诞配乐。免费制作圣诞贺卡，分享一个链接，让对方亲手点亮圣诞树。',
+    ogTitle: '点亮一棵圣诞树 · 悦笺',
+    ogDesc: '打开烫金贺卡，听着音乐，看看挂在圣诞树上的照片和藏在卡片里的信。',
+  },
+};
+
+/** Both card makers have their own canonical URL and language alternates. */
 export function buildHomeSeoHead(origin, lang, canonicalPath = '/', newYearFaq = null) {
-  const meta = HOME_SEO[lang === 'zh' ? 'zh' : 'en'];
+  const christmas = canonicalPath === '/christmas' || canonicalPath === '/zh/christmas';
+  const meta = (christmas ? CHRISTMAS_SEO : HOME_SEO)[lang === 'zh' ? 'zh' : 'en'];
+  const english = christmas ? '/christmas' : '/';
+  const chinese = christmas ? '/zh/christmas' : '/zh';
   const canonicalUrl = `${origin}${canonicalPath}`;
   const webAppLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: lang === 'zh' ? '悦笺 · 3D 互动电子贺卡' : 'Yayble — 3D Greeting Cards with Music & Photos',
+    name: christmas ? meta.ogTitle : (lang === 'zh' ? '悦笺 · 3D 互动电子贺卡' : 'Yayble — 3D Greeting Cards with Music & Photos'),
     url: canonicalUrl,
     applicationCategory: 'LifestyleApplication',
     operatingSystem: 'Web Browser (iOS, Android, Desktop)',
@@ -368,24 +384,25 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/', newYearFaq =
     description: meta.description,
   };
 
-  const faqItems = lang === 'zh'
+  const faqItems = newYearFaq || (lang === 'zh'
     ? [
-        ['真的免费吗？需要注册登录吗？', '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；手机和电脑浏览器都能直接打开。'],
-        ['收礼人需要登录才能看吗？', '不需要。点开你发的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。'],
+        ['真的免费吗？需要注册登录吗？', '免费定制、免费生成收礼短链，不需要注册登录，也不用下载 App；经典红绿金主题、3 张以内照片与 3 首配乐永久免费。使用精致版主题或更多照片时，每张消耗 30 积分。'],
+        ['精致版怎么收费？', '精致版每张消耗 30 积分。在定价页购买积分，生成链接时扣分，不自动续费。'],
+        ['收礼人需要登录才能看吗？', '不需要。点开你发去的短链就是纯净收礼页：没有编辑按钮，自动播放你选的配乐，轻点贺卡就会点亮圣诞树。'],
         ['照片和祝福语会公开吗？', '不会。照片和祝福只保存在你生成的贺卡链接里，只有拿到链接的人才能看到；不生成链接就不会上传云端。'],
-        ['可以放几张照片？不放照片可以吗？', '最多 12 张，上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。'],
-        ['收礼人可以回赠吗？', '可以。Ta 看完后点「制作同款送朋友」或长信里的「回赠一封给 Ta」，会自动填好你的名字，30 秒就能寄回一张。'],
+        ['可以放几张照片？不放照片可以吗？', '免费版最多发布 3 张照片，精致版最多 12 张；上传时自动压缩为清晰的 WebP 并同步云端。不放照片也可以，会使用 12 张冬日手绘插画。'],
       ]
     : [
-        ['Is it really free? Do I need an account?', 'Creating a card and generating a gift link are free. No sign-up, no login and no app — it works in any phone or desktop browser.'],
+        ['Is it really free? Do I need an account?', 'Creating a card and generating a gift link are free — no sign-up, no login and no app. Classic Red & Gold theme, up to 3 photos and all 3 melodies are always free. Premium themes or more photos cost 30 points per card.'],
+        ['How much does Premium cost?', 'Each Premium card costs 30 points. Buy points on the Pricing page and spend them when you create a link. No subscription.'],
         ['Does the recipient need to log in?', 'No. Your short link opens a pure recipient page with no editing controls, plays your chosen melody and lights the tree when they tap the card.'],
         ['Are my photos and words public?', 'No. Photos and greetings live only in the card link you generate — only someone with the link can see them. Nothing is uploaded to the cloud until you seal the card.'],
-        ['Can the recipient send a card back?', 'Yes. After opening, they can tap “Create Yours Free” or “Reply with a Card” in the letter — your name is pre-filled and their reply is ready in 30 seconds.'],
-      ];
+        ['How many photos can I add? What if I add none?', 'Free cards can publish up to 3 photos; Premium unlocks up to 12. Photos are auto-compressed to crisp WebP and synced to the cloud. Without photos, 12 hand-drawn winter illustrations are used.'],
+      ]);
   const faqLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: (newYearFaq || faqItems).map(([q, a]) => ({
+    mainEntity: faqItems.map(([q, a]) => ({
       '@type': 'Question',
       name: q,
       acceptedAnswer: { '@type': 'Answer', text: a },
@@ -396,9 +413,9 @@ export function buildHomeSeoHead(origin, lang, canonicalPath = '/', newYearFaq =
     <title>${esc(meta.title)}</title>
     <meta name="description" content="${esc(meta.description)}" />
     <link rel="canonical" href="${esc(canonicalUrl)}" />
-    <link rel="alternate" hreflang="en" href="${esc(origin)}/" />
-    <link rel="alternate" hreflang="zh-CN" href="${esc(origin)}/zh" />
-    <link rel="alternate" hreflang="x-default" href="${esc(origin)}/" />
+    <link rel="alternate" hreflang="en" href="${esc(origin)}${english}" />
+    <link rel="alternate" hreflang="zh-CN" href="${esc(origin)}${chinese}" />
+    <link rel="alternate" hreflang="x-default" href="${esc(origin)}${english}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${esc(canonicalUrl)}" />
     <meta property="og:title" content="${esc(meta.ogTitle)}" />
@@ -890,7 +907,7 @@ const INFO_PATHS = {
 };
 
 // Bump both URLs together when changing the pricing form's markup contract.
-const PRICING_ASSET_VERSION = 2;
+const PRICING_ASSET_VERSION = 3;
 const pointPrice = {
   zh: '¥' + (pointUnit.price.cny / 100).toFixed(2),
   en: '$' + (pointUnit.price.usd / 100).toFixed(2),
@@ -1690,7 +1707,8 @@ ${ANALYTICS_HEAD_HTML}
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   ${jsonLd}
-  ${pricing ? `<link rel="stylesheet" href="/new-year/style.css" />
+  ${pricing ? `<link rel="stylesheet" href="/site.css" />
+  <link rel="stylesheet" href="/new-year/style.css" />
   <link rel="stylesheet" href="/pricing.css?v=${PRICING_ASSET_VERSION}" />` : `<style>${INFO_CSS}</style>`}
 </head>
 <body>
@@ -1727,7 +1745,7 @@ export function renderPricingPage(lang, origin) {
   const path = INFO_PATHS.pricing[isZh ? 'zh' : 'en'];
   const altPath = INFO_PATHS.pricing[isZh ? 'en' : 'zh'];
   const homeHref = isZh ? '/zh' : '/';
-  const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/?mode=gift&openStudio=1&tab=cover';
+  const ctaHref = isZh ? '/zh/christmas#write' : '/christmas#write';
   const canonicalUrl = `${origin}${path}`;
 
   const t = (zh, en) => isZh ? zh : en;
@@ -1875,7 +1893,7 @@ export function renderLegalPage(kind, lang, origin) {
   const path = INFO_PATHS[k][isZh ? 'zh' : 'en'];
   const altPath = INFO_PATHS[k][isZh ? 'en' : 'zh'];
   const homeHref = isZh ? '/zh' : '/';
-  const ctaHref = isZh ? '/zh?mode=gift&openStudio=1&tab=cover' : '/?mode=gift&openStudio=1&tab=cover';
+  const ctaHref = isZh ? '/zh/christmas#write' : '/christmas#write';
   const canonicalUrl = `${origin}${path}`;
 
   const sectionsHtml = c.sections
@@ -1941,6 +1959,8 @@ export function buildSitemapXml(origin) {
     // 英文首页唯一地址为 /（/en 已 301 到 /），中文首页为 /zh
     { loc: '/', prio: '1.0', alts: true },
     { loc: '/zh', prio: '0.95', alts: true },
+    { loc: '/christmas', prio: '0.95', alt: '/zh/christmas', lang: 'en' },
+    { loc: '/zh/christmas', prio: '0.95', alt: '/christmas', lang: 'zh' },
     ...Object.keys(SEO_PAGES).map((p) => ({ loc: p, prio: '0.85', alt: SEO_PAGES[p].altPath, lang: SEO_PAGES[p].lang })),
     { loc: INFO_PATHS.pricing.en, prio: '0.8', alt: INFO_PATHS.pricing.zh, lang: 'en' },
     { loc: INFO_PATHS.pricing.zh, prio: '0.8', alt: INFO_PATHS.pricing.en, lang: 'zh' },

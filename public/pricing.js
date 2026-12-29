@@ -175,7 +175,7 @@ async function start() {
     $('language').search = '?from=' + source;
     back.hidden = false;
     if (matchMedia('(max-width:875px)').matches) $('plan-points').scrollIntoView();
-    back.href = editing ? t('/zh#resume', '/#resume') : t('/zh?theme=christmas', '/?theme=christmas');
+    back.href = editing ? t('/zh#resume', '/#resume') : t('/zh/christmas#write', '/christmas#write');
     if (christmas) back.onclick = (event) => {
       event.preventDefault();
       notifyEditors();

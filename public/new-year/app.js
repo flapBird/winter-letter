@@ -6,10 +6,9 @@ import { createSound } from './sound.js';
 // Some early offline Christmas links only carried a fragment. The server
 // cannot see it, so hand it to the original decoder without sending its data.
 if (!document.getElementById('giftData')) {
-  if (/^#gift=[\w-]+$/.test(location.hash)) {
-    location.replace(location.pathname + '?view=recipient' + location.hash);
-  } else if (['#homeFeedback', '#features'].includes(location.hash)) {
-    location.replace(location.pathname + '?theme=christmas' + location.hash);
+  if (/^#gift=[\w-]+$/.test(location.hash) || ['#homeFeedback', '#features'].includes(location.hash)) {
+    const christmas = document.documentElement.lang === 'en' ? '/christmas' : '/zh/christmas';
+    location.replace(christmas + location.hash);
   }
 }
 

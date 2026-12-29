@@ -26,18 +26,21 @@ export function siteHeader(t, page) {
   const root = t('/zh', '');
   const home = root || '/';
   const pricing = page === 'pricing';
+  const christmas = page === 'christmas';
   const card = page === 'recipient';
   const anchor = pricing ? home : '';
-  const alternate = pricing ? t('/pricing', '/zh/pricing') : t('/', '/zh');
+  const section = christmas ? '/christmas' : pricing ? '/pricing' : '';
+  const alternate = t(section || '/', '/zh' + section);
+  const showMotion = !pricing && !christmas;
   const create = t('制作贺卡', 'Create a card');
-  return `<header>
+  return `<header class="site-header">
     <a class="brand" href="${home}"><img src="/favicon.svg" width="38" height="38" alt="">${t('悦笺', 'Yayble')}</a>
     ${
       card
         ? ''
         : `<nav id="nav" aria-label="${t('主导航', 'Main')}">
-      <a href="${home}"${pricing ? '' : ' aria-current="page"'}>${t('新年贺卡', 'New Year')}</a>
-      <a href="${home}?theme=christmas">${t('圣诞贺卡', 'Christmas')}</a>
+      <a href="${home}"${pricing || christmas ? '' : ' aria-current="page"'}>${t('新年贺卡', 'New Year')}</a>
+      <a href="${root}/christmas"${christmas ? ' aria-current="page"' : ''}>${t('圣诞贺卡', 'Christmas')}</a>
       <a href="${anchor}#how">${t('制作指南', 'How it works')}</a>
       <a id="pointsMenu" href="${root}/pricing"${pricing ? ' aria-current="page"' : ''}>${t('定价', 'Pricing')}</a>
       <a id="history" hidden href="${anchor}#myCards">${t('我的贺卡', 'My cards')}</a>
@@ -47,10 +50,10 @@ export function siteHeader(t, page) {
       ${!card ? `<a id="language" hreflang="${t('en', 'zh-CN')}" href="${alternate}">${icon('globe')}${t('EN', '中文')}</a>` : ''}
       ${pricing
         ? `<a class="round" href="${home}#write" aria-label="${create}" title="${create}">${icon('pen')}</a>`
-        : `<button class="round" id="music" aria-label="${t('背景音乐', 'Music')}" aria-pressed="false">${icon('sound')}${icon('mute')}</button>
-      <button class="round" id="motion" aria-label="${t('暂停动画', 'Pause motion')}" aria-pressed="false">${icon('pause')}${icon('play')}</button>`}
+        : `<button class="round" id="${christmas ? 'christmasMusic' : 'music'}" aria-label="${t('背景音乐', 'Music')}" aria-pressed="false">${icon('sound')}${icon('mute')}</button>`}
+      ${showMotion ? `<button class="round" id="motion" aria-label="${t('暂停动画', 'Pause motion')}" aria-pressed="false">${icon('pause')}${icon('play')}</button>` : ''}
       ${card ? '' : `<button class="round" id="menu" aria-label="${t('菜单', 'Menu')}" aria-controls="nav" aria-expanded="false">${icon('menu')}${icon('close')}</button>`}
-      ${pricing ? '' : `<button class="round" id="exit" hidden aria-label="${t('返回', 'Back')}">${icon('close')}</button>`}
+      ${pricing || christmas ? '' : `<button class="round" id="exit" hidden aria-label="${t('返回', 'Back')}">${icon('close')}</button>`}
     </div>
   </header>`;
 }

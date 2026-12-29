@@ -1,6 +1,6 @@
 # 悦笺 · Yayble（单 Cloudflare Worker 全栈 + 双语 SEO 部署包）
 
-> 悦笺 Yayble 的默认首页为 2027 元旦烟花贺卡。导航栏保留「冬夜来信 / Winter Night Letters」圣诞照片树入口。两种贺卡共用 Worker `winter-letter`、D1 库 `winter-letter-db`、上传接口和本地制卡记录。
+> 悦笺 Yayble 的默认首页为 2027 元旦烟花贺卡。导航栏「圣诞贺卡 / Christmas」进入独立的圣诞照片树页面。两种贺卡共用 Worker `winter-letter`、D1 库 `winter-letter-db`、上传接口和本地制卡记录。
 >
 > **架构说明**：采用 Cloudflare 官方最新 **Workers + Static Assets (`run_worker_first`)** 单体架构——**只需部署这一个 Worker，无需再额外部署 Cloudflare Pages**。全站静态页、云端 API、短链预注入与全套双语 SEO 落地页全部在一个 Worker 内完成。
 
@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | `/` | 英文（默认） | 元旦烟花贺卡，服务端输出英文正文与 FAQ。旧地址 `/?lang=zh`、`/?lang=en` 301 至 `/zh`、`/` 并保留其他参数 |
 | `/zh` | 中文 | 元旦烟花贺卡，服务端输出中文正文与 FAQ |
-| `/?theme=christmas`、`/zh?theme=christmas` | 英/中 | 圣诞照片树。专题制卡、离线收礼和支付回跳参数仍进入圣诞应用 |
+| `/christmas`、`/zh/christmas` | 英/中 | 圣诞贺卡与 3D 照片树。旧入口 `/?theme=christmas`、`/zh?theme=christmas` 301 到相应语言的独立页面 |
 | `/en`、`/en/`、`/en/*` | — | 301 到无 `/en` 前缀的英文规范地址（`/en` → `/`、`/en/pricing` → `/pricing`，保留其余查询参数） |
 | `/3d-christmas-card` | 英文 | 核心主词页：`Interactive 3D Christmas Card`, `Send 3D Christmas Card as a Link` |
 | `/online-christmas-tree` | 英文 | 照片树页：`Online Photo Christmas Tree`, `Photo Christmas Tree` |
@@ -62,6 +62,7 @@ npx wrangler deploy
 ## 四、两种贺卡的使用与维护
 
 - **元旦首页**由 `src/new-year.js` 渲染，样式、插画和音频在 `public/new-year/`。首屏提供制作与预览，往下是制作步骤、本机最近 8 个链接（有记录时显示）和常见问题。`/zh#write` 与 `/#write` 可直达中英文元旦编辑器。
+- **圣诞贺卡**由 `src/christmas.js` 加载 `public/index.html`，使用 `public/christmas.css` 和全站共用的 `public/site.css`。英文 `/christmas` 与中文 `/zh/christmas` 可加 `#write`、`#photos`、`#music`、`#letter` 或 `#preview` 直达制作步骤或预览，打开后恢复简洁地址。旧制卡入口、离线收礼链接及支付回跳仍可使用。
 - **动画**由 `app.js` 和 `night.js` 控制。轻点封面翻开贺卡，三秒倒数后烟花汇成 2027，祝福和署名逐行出现。点夜空可加放烟花，可暂停、静音和重播。系统开启减弱动效时直接显示祝福。页面隐藏、舞台离开视口或打开对话框时暂停绘制。
 - **制作与分享**由 `studio.js` 负责。可写 80 字祝福、600 字长信和添加至多 3 张照片，免费且无需登录。预览留在本机，生成链接时才上传照片和内容。可复制链接、保存 1080 × 1920 扫码海报，支持浏览器原生分享。收礼人读信、看照片后可回赠，浏览器允许时自动对调双方称呼。
 - **历史兼容**由 `src/worker.js` 按 `payload_json.occasion` 分流，只有 `ny2027` 使用元旦收礼页。没有该字段的卡继续使用 `public/index.html` 中的圣诞应用，中文静态文案由 `src/home-i18n.js` 提供。两端共用 `public/qr.js` 和 `winter-letter-my-cards`，无需迁移数据库。
@@ -144,7 +145,7 @@ npx wrangler deploy
 
 ## 六、首页留言板（反馈 / 问题上报）
 
-从元旦首页页脚进入留言板（中文 `/zh?theme=christmas#homeFeedback`，英文 `/?theme=christmas#homeFeedback`）。圣诞页底部保留留言表单和公开留言列表。
+从元旦首页页脚进入留言板（中文 `/zh/christmas#homeFeedback`，英文 `/christmas#homeFeedback`）。圣诞页底部保留留言表单和公开留言列表。
 
 - **表单**：昵称（可选，≤20 字）、留言内容（2–300 字，带字数统计）、蜜罐字段；留言正文与昵称公开展示。不收集联系方式，也不做分类选择（表单只有昵称 + 内容两项）。
 - **接口**：`GET /api/feedback?limit=6&before=<createdAt>` 读取公开留言；`POST /api/feedback` 发布（服务端校验长度、拦截网址/域名、蜜罐、同一设备 10 分钟内最多 3 条，返回 `too_short / too_long / has_link / rate_limited`）。

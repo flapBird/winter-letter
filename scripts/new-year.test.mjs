@@ -72,7 +72,10 @@ for (const [path, lang] of [
     const html = await res.text();
     assert.ok(html.includes('<html lang="' + lang + '">'));
     assert.ok(html.includes('rel="canonical" href="' + origin + path + '"'));
-    assert.ok(html.includes('href="' + path + '?theme=christmas"'));
+    const christmas = lang === 'en' ? '/christmas' : '/zh/christmas';
+    assert.ok(html.includes(`href="${christmas}"`));
+    assert.ok(html.includes(`href="${christmas}#homeFeedback"`));
+    assert.doesNotMatch(html, /theme=christmas|openStudio=1/);
     assert.ok(html.includes(lang === 'en' ? 'Create a card' : '制作我的贺卡'));
     assert.match(html, /id="editor"/);
     const pricing = lang === 'en' ? '/pricing' : '/zh/pricing';
@@ -155,24 +158,96 @@ test('a free New Year card opens as a private recipient page with unmodified, in
   assert.equal(redirect.headers.get('location'), shareUrl);
 });
 
-test('legacy Christmas cards, checkout and editor deep links still use the Christmas app', async () => {
-  const { post, get } = fixture();
-  for (const path of [
-    '/?theme=christmas',
-    '/zh?mode=gift',
-    '/?openStudio=1&tab=photos',
-    '/zh?view=recipient',
-    '/?paid=1&order=demo',
-  ]) {
-    const html = await (await get(path)).text();
+for (const root of ['', '/zh']) {
+  const path = root + '/christmas';
+  test(path + ' renders an independent, localized card maker with the shared navigation', async () => {
+    const { get } = fixture();
+    const res = await get(path);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    const head = html.slice(0, html.indexOf('</head>'));
+    const body = html.slice(html.indexOf('<body>'), html.indexOf('<script src="/qr.js"'));
+    assert.ok(html.includes(`<html lang="${root ? 'zh-CN' : 'en'}">`));
+    assert.match(head, root ? /<title>[^<]*圣诞贺卡/ : /<title>[^<]*Christmas Card/);
+    assert.ok(head.includes(`rel="canonical" href="${origin}${path}"`));
+    assert.ok(head.includes(`property="og:url" content="${origin}${path}"`));
+    assert.ok(head.includes(`hreflang="en" href="${origin}/christmas"`));
+    assert.ok(head.includes(`hreflang="zh-CN" href="${origin}/zh/christmas"`));
+    const [app, faq] = Array.from(head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      (match) => JSON.parse(match[1]));
+    assert.equal(app.url, origin + path);
+    assert.equal(app.inLanguage, root ? 'zh-CN' : 'en');
+    assert.equal(faq['@type'], 'FAQPage');
+    assert.ok(faq.mainEntity.some((item) => item.acceptedAnswer.text.includes(root ? '30 积分' : '30 points')));
+    for (const { name, acceptedAnswer } of faq.mainEntity) {
+      assert.ok(body.includes(`<summary>${name}</summary><p>${acceptedAnswer.text.replaceAll('&', '&amp;')}</p>`), name);
+    }
+    assert.ok(body.includes(`href="${path}" aria-current="page">${root ? '圣诞贺卡' : 'Christmas'}</a>`));
+    assert.equal(body.match(/aria-current="page"/g).length, 1);
+    assert.ok(body.includes(`href="${root ? '/christmas' : '/zh/christmas'}"`));
+    assert.ok(body.includes(`id="pointsMenu" href="${root}/pricing"`));
+    assert.equal(body.match(/<h1\b/g).length, 1);
+    assert.match(body, root ? /id="homeTitleEnd">圣诞树/ : /id="homeTitleEnd">Christmas tree/);
+    assert.ok(body.includes(`id="cardBrandBadge" href="${path}#write"`));
+    assert.ok(body.includes(`id="drawerTitle">${root ? '制作圣诞贺卡' : 'Christmas card'}</h2>`));
+    assert.ok(body.includes(`id="sealShareBtn">${root ? '生成链接' : 'Create link'}</button>`));
     assert.match(html, /window\.__INITIAL_ROUTE__=/);
-    assert.match(html, /src="\/qr.js"/);
-    assert.doesNotMatch(html, /new-year\/app.js/);
-    if (path.startsWith('/zh')) assert.match(html, /点亮一棵圣诞树/);
+    assert.doesNotMatch(html, /new-year\/app.js|theme=christmas|openStudio=1/);
+    for (const file of ['site.css', 'christmas.css', 'site-header.js', 'qr.js', 'new-year/lake.webp']) {
+      assert.ok(html.includes('/' + file), file);
+      assert.ok(existsSync(asset('/' + file)));
+    }
+    const sitemap = await (await get('/sitemap.xml')).text();
+    assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`));
+    assert.doesNotMatch(sitemap, /theme=christmas|openStudio=1/);
+    for (const [guide, anchor] of [
+      [root + '/3d-christmas-card', 'write'],
+      [root ? '/zh/christmas-tree-album' : '/online-christmas-tree', 'photos'],
+    ]) {
+      const page = await (await get(guide)).text();
+      assert.ok(page.includes(`href="${path}#${anchor}"`));
+      if (anchor === 'write') assert.ok(page.includes(`href="${path}#preview"`));
+    }
+  });
+}
+
+test('old Christmas links preserve editor targets, language, attribution and checkout state', async () => {
+  const { get } = fixture();
+  for (const [from, to, status = 301] of [
+    ['/?theme=christmas', '/christmas'],
+    ['/zh?theme=christmas&utm_source=card', '/zh/christmas?utm_source=card'],
+    ['/zh?mode=gift', '/zh/christmas'],
+    ['/?openStudio=1&tab=photos', '/christmas#photos'],
+    ['/zh?mode=gift&openStudio=1&tab=cover', '/zh/christmas#write'],
+    ['/zh?theme=christmas&openStudio=1&tab=letter', '/zh/christmas#letter'],
+    ['/christmas?openStudio=1&tab=music', '/christmas#music'],
+    ['/christmas?openStudio=1&tab=unknown', '/christmas#write'],
+    ['/christmas/', '/christmas'],
+    ['/zh/christmas/', '/zh/christmas'],
+    ['/en/christmas', '/christmas'],
+    ['/zh?view=recipient', '/zh/christmas?view=recipient', 302],
+    ['/?paid=1&order=demo', '/christmas?paid=1&order=demo', 302],
+    ['/zh?theme=christmas&paid=1&order=demo', '/zh/christmas?paid=1&order=demo', 302],
+    ['/zh/christmas?id=card1234', '/c/card1234', 302],
+  ]) {
+    const res = await get(from);
+    assert.equal(res.status, status, from);
+    assert.equal(res.headers.get('Location'), origin + to, from);
+    if (!to.startsWith('/c/')) assert.equal((await get(to)).status, 200, to);
   }
+  assert.match(await (await get('/?theme=other')).text(), /new-year\/app.js/);
+});
+
+test('legacy Christmas cards still open as private recipient pages', async () => {
+  const { post, get } = fixture();
   for (const occasion of [undefined, 'unknown']) {
     const { shareUrl } = await (await post({ l: 'en', t: 'Kim', occasion })).json();
-    const html = await (await get(shareUrl)).text();
+    const res = await get(shareUrl);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('cache-control'), /private, no-store/);
+    assert.match(res.headers.get('x-robots-tag'), /noindex/);
+    const html = await res.text();
+    assert.ok(html.includes(`property="og:url" content="${shareUrl}"`));
     assert.match(html, /window\.__PRELOADED_CARD__=/);
     assert.match(html, /src="\/qr.js"/);
     assert.doesNotMatch(html, /"occasion":|new-year\/app.js/);
@@ -197,11 +272,12 @@ test('pricing shows both editors using one points offer', async () => {
     const html = await res.text();
     assert.ok(html.includes(`href="${root}/pricing" aria-current="page">${root ? '定价' : 'Pricing'}</a>`));
     assert.ok(html.includes(`href="${root || '/'}#how"`));
-    assert.ok(html.includes(`href="${root || '/'}?theme=christmas"`));
+    assert.ok(html.includes(`href="${root}/christmas"`));
     assert.ok(html.includes('href="/new-year/style.css"'));
     assert.match(html, /href="\/pricing\.css\?v=\d+"/);
     assert.ok(html.includes('href="' + (root || '/') + '#write"'));
-    assert.ok(html.includes((root || '/') + '?mode=gift'));
+    assert.ok(html.includes(`href="${root}/christmas#write"`));
+    assert.doesNotMatch(html, /theme=christmas|openStudio=1/);
     assert.match(html, root ? /圣诞精致版.*30 积分/ : /Christmas Premium.*30 points/);
     assert.match(html, root ? /姓名烟花.*10 积分/ : /Name fireworks.*10 points/);
     assert.doesNotMatch(html, /Friends Pack|Holiday Pack|亲友包|节日包/);

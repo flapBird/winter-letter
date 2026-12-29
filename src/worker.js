@@ -1,7 +1,7 @@
 /**
  * 《悦笺 · Yayble》单 Worker 全栈服务端（含完整双语 SEO 路由与内页 SSR）
  * - 首页（/ 英文、/zh 中文）：按语言输出纯净中/英文 TDK、Canonical、Hreflang 与 WebApplication JSON-LD；
- *   元旦首页按语言直接渲染，圣诞卡静态壳由 localizeHomeHtml 换回中文正文
+ * - 圣诞贺卡（/christmas、/zh/christmas）独立渲染，旧首页参数重定向到对应语言的圣诞页
  * - /en、/en/* 统一 301 到无前缀的英文规范地址（英文首页唯一地址为 /）
  * - 4 个 SEO 专题内页：直接 SSR 吐出完整语义 HTML + FAQPage JSON-LD，点击按钮直达 3D 制卡台
  * - 自动生成 /sitemap.xml 与 /robots.txt（自动匹配你绑定的任何域名）
@@ -10,16 +10,13 @@
 
 import {
   SEO_PAGES,
-  HOME_SEO,
-  buildHomeSeoHead,
-  buildRecipientSeoHead,
   renderSeoLandingPage,
   renderPricingPage,
   renderLegalPage,
   buildSitemapXml,
   buildRobotsTxt,
 } from './seo-pages.js';
-import { localizeHomeHtml } from './home-i18n.js';
+import { christmasResponse, legacyChristmasTarget } from './christmas.js';
 import { pointsSku, pointUnit, packUnits, fireworksCost, premiumCost } from './new-year-offer.js';
 import { currentWallet, savePointOrder, ownsPointOrder, handleWalletAuth, normalizeEmail, sameSiteJson } from './new-year-auth.js';
 import {
@@ -454,21 +451,6 @@ function jsonResp(data, status = 200, extraHeaders = {}) {
   });
 }
 
-function safeJsonForScript(obj) {
-  return JSON.stringify(obj).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
-}
-
-function injectSeoHead(html, seoHeadHtml, htmlLang, preloadScript = '') {
-  let out = html.replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`);
-  // The standalone Christmas page also works via file://. Deep links need the root asset URL.
-  out = out.replace('src="./qr.js"', 'src="/qr.js"');
-  out = out.replace(/<!-- __CF_SEO_HEAD_START__ -->[\s\S]*?<!-- __CF_SEO_HEAD_END__ -->/, seoHeadHtml);
-  if (preloadScript) {
-    out = out.replace('<!-- __CF_SSR_PRELOAD__ -->', preloadScript);
-  }
-  return out;
-}
-
 async function loadCard(env, cardId, incrementView = false) {
   if (!env.DB) return null;
   await ensureSchema(env);
@@ -696,7 +678,8 @@ export default {
     }
 
     // ── 0.55 统一 URL 形态：页面路径带尾斜杠（/zh/、/pricing/ 等）301 到无尾斜杠版本 ──
-    const isPageRoute = pathname === '/zh' || SEO_PAGES[pathname] || INFO_ROUTES[pathname];
+    const christmas = pathname === '/christmas' || pathname === '/zh/christmas';
+    const isPageRoute = christmas || pathname === '/zh' || SEO_PAGES[pathname] || INFO_ROUTES[pathname];
     if (request.method === 'GET' && isPageRoute && rawPath !== pathname) {
       return Response.redirect(`${url.origin}${pathname}${url.search}`, 301);
     }
@@ -738,52 +721,17 @@ export default {
       });
     }
 
-    // ── 2. 首页：/ 为唯一英文首页（服务端直接输出英文正文），/zh 为中文首页（服务端换回中文正文）──
-    if (request.method === 'GET' && (pathname === '/' || pathname === '/zh')) {
-      const lang = pathname === '/zh' ? 'zh' : 'en';
+    // ── 2. 元旦首页与圣诞贺卡，各有独立的英、中文地址 ──
+    if (request.method === 'GET' && (christmas || pathname === '/' || pathname === '/zh')) {
+      const lang = pathname.startsWith('/zh') ? 'zh' : 'en';
       const params = url.searchParams;
       const cardId = params.get('id');
       if (cardId && /^[a-z0-9_-]{4,24}$/i.test(cardId)) {
         return Response.redirect(`${url.origin}/c/${cardId}`, 302);
       }
-      // 圣诞专题入口、历史离线链接和支付回跳继续使用原来的制卡器。
-      const winter =
-        params.get('theme') === 'christmas' ||
-        params.get('mode') === 'gift' ||
-        params.get('openStudio') === '1' ||
-        params.get('view') === 'recipient' ||
-        params.has('paid');
-      if (!winter) return newYearResponse(url.origin, lang);
-
-      const assetReq = new Request(new URL('/index.html', url.origin), request);
-      const assetRes = await env.ASSETS.fetch(assetReq);
-      if (!assetRes.ok) return assetRes;
-
-      // 语言只由路径决定：/ 恒英文、/zh 恒中文，不再按 ?lang= 在同一地址输出另一种语言
-      const canonicalPath = pathname === '/zh' ? '/zh' : '/';
-      const seoHead = buildHomeSeoHead(url.origin, lang, canonicalPath);
-      const initRoute = {
-        lang,
-        mode: url.searchParams.get('mode') || '',
-        // 供前端语言切换时同步 <title>/描述/OG，避免「UI 英文但 head 仍是中文」
-        seo: {
-          zh: { title: HOME_SEO.zh.title, description: HOME_SEO.zh.description, ogTitle: HOME_SEO.zh.ogTitle, ogDesc: HOME_SEO.zh.ogDesc },
-          en: { title: HOME_SEO.en.title, description: HOME_SEO.en.description, ogTitle: HOME_SEO.en.ogTitle, ogDesc: HOME_SEO.en.ogDesc },
-        },
-      };
-      const preload = `<script>window.__INITIAL_ROUTE__=${safeJsonForScript(initRoute)};</script>`;
-
-      const rawHtml = await assetRes.text();
-      // 静态壳默认英文；中文页在服务端把正文换回中文，保证不执行 JS 抓到的也是纯中文
-      const localizedHtml = localizeHomeHtml(rawHtml, lang);
-      const html = injectSeoHead(localizedHtml, seoHead, lang === 'zh' ? 'zh-CN' : 'en', preload);
-      return new Response(html, {
-        status: 200,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-cache',
-        },
-      });
+      const redirect = legacyChristmasTarget(url, lang, christmas);
+      if (redirect) return redirect;
+      return christmas ? christmasResponse(request, env, lang) : newYearResponse(url.origin, lang);
     }
 
     // ── 3. 上传前端压缩后的拍立得照片 (POST /api/upload) ──
@@ -1384,24 +1332,8 @@ export default {
       if (record?.data?.occasion === 'ny2027') {
         return newYearResponse(url.origin, record.data.l, record);
       }
-      const assetReq = new Request(new URL('/index.html', url.origin), request);
-      const assetRes = await env.ASSETS.fetch(assetReq);
-      if (!record) return assetRes;
-
-      const cardLang = record.data?.l === 'en' ? 'en' : 'zh';
-      const rawHtml = await assetRes.text();
-      const seoHead = buildRecipientSeoHead(url.origin, cardId, record.data);
-      const preload = `<script>window.__PRELOADED_CARD__=${safeJsonForScript(record)};</script>`;
-      const html = injectSeoHead(localizeHomeHtml(rawHtml, cardLang), seoHead, cardLang === 'en' ? 'en' : 'zh-CN', preload);
-
-      return new Response(html, {
-        status: 200,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-cache',
-          'X-Robots-Tag': 'noindex, nofollow',
-        },
-      });
+      if (!record) return env.ASSETS.fetch(new Request(new URL('/index.html', url.origin), request));
+      return christmasResponse(request, env, record.data?.l === 'en' ? 'en' : 'zh', record);
     }
 
     // ── 8. 其余静态资源请求交由 Worker Static Assets 托管 ──

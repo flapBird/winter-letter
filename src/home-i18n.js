@@ -1,8 +1,8 @@
 /**
  * 圣诞应用静态壳（public/index.html）的服务端语言本地化
  *
- * 圣诞入口（/?theme=christmas）与旧收礼页使用英文静态壳。
- * 中文入口（/zh?theme=christmas）与中文圣诞收礼页由 Worker 通过词表替换为中文。
+ * 圣诞入口（/christmas）与旧收礼页使用英文静态壳。
+ * 中文入口（/zh/christmas）与中文圣诞收礼页由 Worker 通过词表替换为中文。
  * 元旦页由 src/new-year.js 直接输出对应语言。
  *
  * 词表只在 <script>/<style> 之外的区域生效，不会误伤内联 JS/CSS。
@@ -12,12 +12,13 @@
 
 export const HOME_MARKUP_I18N = [
   // ── 顶栏与舞台 ──
+  ['id="cardBrandBadge" href="/christmas#write"', 'id="cardBrandBadge" href="/zh/christmas#write"'],
   ['class="new-year-link" href="/"', 'class="new-year-link" href="/zh"'],
   ['<span>New Year</span>', '<span>新年贺卡</span>'],
   ['Gilt greeting card and 3D Christmas tree interactive scene', '烫金贺卡与三维圣诞树互动场景'],
   ['Yayble — Back to home', '悦笺 — 回到首页'],
   ['title="Back to home"', 'title="回到首页"'],
-  ['aria-label="Yayble · 3D Christmas Card">Yayble</h1>', 'aria-label="悦笺 · 3D 圣诞树互动贺卡">悦笺</h1>'],
+  ['aria-label="Yayble · 3D Christmas Card">Yayble</span>', 'aria-label="悦笺 · 3D 圣诞树互动贺卡">悦笺</span>'],
   ['title="Edit your card"', 'title="编辑定制贺卡"'],
   ['>Customize</span>', '>定制送礼</span>'],
   ['title="Preview what the recipient actually sees on their phone"', 'title="查看收礼人手机上真实看到的纯净效果"'],
@@ -43,14 +44,12 @@ export const HOME_MARKUP_I18N = [
   ['aria-label="Hero preview"', 'aria-label="首屏体验"'],
   ['aria-label="Tap to open the card preview"', 'aria-label="轻点打开贺卡预览"'],
   ['Winter Night Letters', '冬夜来信 · 圣诞限定'],
-  ['Light up a Christmas tree', '点亮一棵圣诞树'],
+  ['id="homeTitleStart">Light up a', 'id="homeTitleStart">点亮一棵'],
+  ['id="homeTitleEnd">Christmas tree', 'id="homeTitleEnd">圣诞树'],
   ['Hang your photos on a 3D tree. Add a song and a wish, then send them together in one link.', '把合照挂上圣诞树，选首歌，写封信。让对方打开链接，亲手点亮这棵树。'],
   ['Create a card', '制作我的贺卡'],
   ['Play preview', '预览动画'],
-  ['Free to start · No sign-up needed', '免费制作 · 无需注册'],
-  ['Scroll to see how it works ↓', '下滑看玩法 ↓'],
-  ['aria-label="Scroll to see how it works"', 'aria-label="下滑看玩法"'],
-  ['>Scroll to see how it works</span>', '>下滑看玩法</span>'],
+  ['id="homeScrollCueText">How it works', 'id="homeScrollCueText">探索制作步骤'],
 
   // ── 三步玩法 ──
   ['Three steps to a card worth keeping', '三步，做一张会被收藏的贺卡'],
@@ -61,7 +60,7 @@ export const HOME_MARKUP_I18N = [
   ['aria-label="View a larger image of the studio editor"', 'aria-label="查看定制界面大图"'],
   ['Real studio editor: recipient name, greeting and photos', '真实定制界面：填写收件人昵称、祝福语并挂上照片'],
   ['Write a wish, add photos', '写下祝福，挂上照片'],
-  ['Enter their name and main greeting, upload 3–12 photos, then pick a melody and palette. Add a wax-seal letter if you want to say more.', '填收件人昵称和主祝福语，上传 3–12 张合照，再挑一首圣诞名曲与配色；想更郑重，可以附一封火漆长信。'],
+  ['Write a wish, add photos and pick a melody. For a longer message, tuck a letter inside the card.', '写下祝福，挂上合照，再挑一首圣诞曲。还有很多话想说的话，可以在贺卡里附一封信。'],
   ['>About 30 seconds<', '>约 30 秒<'],
   ['aria-label="View a larger image of the share dialog"', 'aria-label="查看封存分享弹窗大图"'],
   ['Real share dialog: gift link, QR code and share buttons', '真实封存结果：专属收礼短链、二维码与分享按钮'],
@@ -80,7 +79,7 @@ export const HOME_MARKUP_I18N = [
   ['>Gilt Card Unboxing<', '>烫金贺卡开箱<'],
   ['Their name is embossed in gold foil. Tap the cover to open it and watch golden dust light up the tree.', '收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。'],
   ['>Polaroid Memory Tree<', '>拍立得记忆树<'],
-  ['Hang 3–12 photos, orbit 360°, zoom in, and add a handwritten caption to each one.', '挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。'],
+  ['Hang up to 12 photos on the tree. Give each a caption, spin the tree and tap a photo to see it up close.', '最多挂 12 张照片，每张都能写一句配文。转动圣诞树，轻点照片就能放大细看。'],
   ['>3 Holiday Melodies<', '>3 首圣诞名曲<'],
   ['Music-box Jingle Bells, starlight harp Silent Night and warm carillon Merry Wish play as the card opens.', '八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。'],
   ['>Wax-Seal Letter<', '>火漆长信<'],
@@ -219,31 +218,31 @@ export const HOME_MARKUP_I18N = [
   ['>Recapture Current 3D Angle</button>', '>重新截取当前视角</button>'],
   ['>Share to Instagram Stories, TikTok or WhatsApp Status with scannable QR</p>', '>也可长按贺卡图片保存</p>'],
   ['aria-label="Card studio"', 'aria-label="定制贺卡工作台"'],
-  ['>✦ Customize Yayble Card</h2>', '>✦ 定制悦笺贺卡</h2>'],
-  ['Just 3 steps: write a wish → add photos → create your link. Everything else works with defaults.', '只需 3 步：写下祝福语 → 挂上照片 → 生成收礼链接，其余都可以直接用默认。'],
+  ['>Christmas card</h2>', '>制作圣诞贺卡</h2>'],
+  ['Write a wish, add photos and choose a song. Preview your card before sharing.', '写下祝福，挑选照片和配乐。预览满意后再生成分享链接。'],
   ['>Who It\'s For</span>', '>写给谁</span>'],
-  ['>Recipient Name (To)</span>', '>收件人昵称 (To)</span>'],
+  ['>To</span>', '>收件人</span>'],
   ['placeholder="Sarah"', 'placeholder="林小满 / Sarah"'],
-  ['>Your Name (From)</span>', '>你的署名 (From)</span>'],
+  ['>From</span>', '>署名</span>'],
   ['placeholder="Alex"', 'placeholder="阿泽 / Alex"'],
-  ['>Main Greeting</span>', '>主祝福语</span>'],
-  ['>Editable custom greeting</small>', '>支持自由改写</small>'],
+  ['>Your wish</span>', '>祝福语</span>'],
+  ['>Up to 44 characters</small>', '>最多 44 字</small>'],
   ['>Add Photos</span>', '>挂上照片</span>'],
   ['>Current: 12 illustrations<', '>当前：12 张插画<'],
-  ['>Select Photos for Tree</span>', '>从相册选照片挂上树</span>'],
-  ['>Restore Illustrations</span>', '>恢复默认插画</span>'],
-  ['Optional: select 3–12 photos (free cards publish up to 3; Premium up to 12); auto-compressed to crisp WebP &amp; synced to cloud. Without photos, 12 winter illustrations are used.', '可选：一次多选 3～12 张照片（免费版最多发布 3 张，精致版 12 张），封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。'],
-  ['>Handwritten Polaroid Captions (Optional)</summary>', '>给每张照片写一句手写配文（可选）</summary>'],
+  ['>Choose photos</span>', '>选择照片</span>'],
+  ['>Use illustrations</span>', '>使用插画</span>'],
+  ['Add up to 3 photos for free or up to 12 with Premium. Leave this empty to use our winter illustrations.', '免费版最多可放 3 张照片，精致版最多 12 张。不选照片时，树上会挂满冬日插画。'],
+  ['>Photo captions (optional)</summary>', '>照片配文（可选）</summary>'],
   ['>Music &amp; Palette</span>', '>配乐与配色</span>'],
-  ['>🎵 Choose Background Melody</span>', '>🎵 选择收礼背景音乐</span>'],
+  ['>Music</span>', '>背景音乐</span>'],
   ['>Tap to preview · Plays when the card opens</small>', '>点击试听 · 打开贺卡自动响起</small>'],
-  ['>🎨 Choose Tree &amp; Card Palette</span>', '>🎨 选择圣诞树与封面配色</span>'],
-  ['>💌 Add a Wax-Seal Letter (Optional)</summary>', '>💌 附一封火漆长信（可选）</summary>'],
+  ['>Card and tree colors</span>', '>贺卡与圣诞树配色</span>'],
+  ['>Add a letter (optional)</summary>', '>附一封信（可选）</summary>'],
   ['>Optional—templates for partner / friend / family are ready by default.</p>', '>不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。</p>'],
   ['>Premium: 4 themes · 12 photos · no badge</span>', '>精致版：4 套主题 · 12 张照片 · 去角标</span>'],
   ['>Pricing</button>', '>定价</button>'],
-  ['>👁️ Recipient View</button>', '>👁️ 看收礼效果</button>'],
-  ['>✨ Create Card Link</button>', '>✨ 生成收礼链接</button>'],
+  ['>Preview</button>', '>预览</button>'],
+  ['>Create link</button>', '>生成链接</button>'],
   ['>Dearest you,</div>', '>致 亲爱的你：</div>'],
   ['>— Yayble</div>', '>— 悦笺</div>'],
   ['>💌 Keep This Letter</button>', '>💌 收下这封信</button>'],

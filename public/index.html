@@ -3,7 +3,7 @@
   <head><!-- self-host: removed bilibili top-level redirect -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#0a1824" />
+    <meta name="theme-color" content="#040c23" />
     <link rel="modulepreload" href="/runtime/three-0.170.0/build/three.module.js" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -217,14 +217,14 @@
         box-shadow: 0 6px 18px #02081259;
         transition: transform 0.25s ease, box-shadow 0.25s ease;
       }
-      .brand h1 {
+      .brand #brandTitle {
         margin: 0;
         font: 600 21px/1.1 var(--serif);
         letter-spacing: 0.14em;
         transition: color 0.25s ease;
       }
-      .brand-home:hover h1,
-      .brand-home:focus-visible h1 {
+      .brand-home:hover #brandTitle,
+      .brand-home:focus-visible #brandTitle {
         color: #f3d9a4;
       }
       .brand-home:hover .seal {
@@ -849,7 +849,7 @@
           height: 34px;
           border-radius: 10px;
         }
-        .brand h1 {
+        .brand #brandTitle {
         margin: 0;
           font-size: 18px;
         }
@@ -1513,7 +1513,7 @@
         }
       }
       /* ── v2 双语商业裂变版：送礼定制态 vs 纯净收礼态分离与高定视觉 ── */
-      html[lang='en'] .brand h1 {
+      html[lang='en'] .brand #brandTitle {
         letter-spacing: 0.06em;
         font-family: Georgia, 'Times New Roman', var(--serif);
       }
@@ -1627,46 +1627,25 @@
       }
       /* 封面底部悬浮题词条：精确落于书本正下方雪地空白处，绝不压住书本底边 */
       .dedication-bar {
-        position: absolute;
-        left: 50%;
-        bottom: calc(var(--bottom) + 72px);
-        transform: translateX(-50%);
-        z-index: 3;
+        max-width: min(90vw, 540px);
+        margin: 0 auto 16px;
         text-align: center;
         pointer-events: none;
-        width: min(92vw, 460px);
-        transition: opacity 0.38s ease, transform 0.38s ease;
       }
-      @media (max-width: 760px) {
-        .dedication-bar {
-          bottom: calc(var(--bottom) + 58px);
-        }
-      }
-      .turning-book .dedication-bar {
-        opacity: 0;
-        transform: translate(-50%, 8px);
-      }
-      .dedication-pill {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 7px 18px 8px;
-        border-radius: 999px;
-        background: rgba(9, 20, 30, 0.68);
-        border: 1px solid rgba(230, 199, 140, 0.36);
-        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+      .dedication-to, .dedication-from {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        text-shadow: 0 2px 6px #030817;
       }
       .dedication-to {
-        font: 600 clamp(12.5px, 1.25vw, 15px)/1.25 Georgia, var(--serif);
-        color: var(--gold);
-        letter-spacing: 0.08em;
+        font: 500 clamp(20px, 2.2vw, 30px)/1.3 var(--serif);
+        color: var(--paper);
       }
       .dedication-from {
-        font-size: 10.5px;
-        color: rgba(248, 242, 229, 0.74);
+        font-size: 15px;
+        color: var(--body);
+        margin-top: 4px;
       }
       /* 树顶祝福语下方轻巧信笺与祝福墙入口 */
       .blessing-subactions {
@@ -2238,60 +2217,6 @@
       .home-landing::-webkit-scrollbar-track {
         background: transparent;
       }
-      .landing-hero {
-        position: relative;
-        min-height: 100%;
-        display: flex;
-        align-items: center;
-        padding: calc(var(--top) + 76px) max(var(--pad), env(safe-area-inset-left)) 96px;
-        background: linear-gradient(180deg, rgba(7, 18, 29, 0) 0%, rgba(7, 18, 29, 0) 78%, rgba(8, 20, 31, 0.55) 92%, #08141f 100%);
-      }
-      .landing-hero::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, rgba(5, 14, 24, 0.78) 0%, rgba(5, 14, 24, 0.42) 26%, transparent 46%);
-        pointer-events: none;
-        z-index: 0;
-      }
-      .hero-copy {
-        position: relative;
-        z-index: 2;
-        width: min(408px, 34vw);
-        pointer-events: auto;
-      }
-      .home-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        color: var(--gold);
-        background: rgba(230, 199, 140, 0.14);
-        border: 1px solid rgba(230, 199, 140, 0.38);
-      }
-      .hero-title {
-        margin: 14px 0 12px;
-        font: 600 clamp(28px, 3.2vw, 44px)/1.26 var(--serif);
-        color: #fff7e6;
-        letter-spacing: 0.02em;
-        text-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
-      }
-      .hero-desc {
-        margin: 0 0 20px;
-        font-size: clamp(13px, 1.15vw, 14.5px);
-        line-height: 1.78;
-        color: #c3d2d4;
-      }
-      .hero-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-        margin-bottom: 12px;
-      }
       .home-cta-btn {
         min-height: 44px;
         padding: 0 14px;
@@ -2304,63 +2229,6 @@
         gap: 5px;
         white-space: nowrap;
       }
-      .hero-trust {
-        font-size: 11.5px;
-        color: #8fa6aa;
-        letter-spacing: 0.02em;
-      }
-      .hero-cue-inline {
-        display: none;
-        margin-top: 10px;
-        font-size: 11.5px;
-        color: var(--gold);
-        text-decoration: none;
-        letter-spacing: 0.06em;
-      }
-      .hero-scroll-cue {
-        position: absolute;
-        left: 50%;
-        bottom: 22px;
-        transform: translateX(-50%);
-        z-index: 2;
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        color: #d9c79f;
-        font-size: 11px;
-        letter-spacing: 0.16em;
-        text-decoration: none;
-        opacity: 0.82;
-        pointer-events: auto;
-        animation: landingCue 2.4s ease-in-out infinite;
-      }
-      .hero-scroll-cue svg {
-        width: 18px;
-        height: 18px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.6;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      @keyframes landingCue {
-        0%, 100% { transform: translate(-50%, 0); opacity: 0.72; }
-        50% { transform: translate(-50%, 6px); opacity: 1; }
-      }
-      .hero-card-hit {
-        position: absolute;
-        left: 50%;
-        top: 49.5%;
-        width: min(40vw, 540px);
-        height: min(70vh, 640px);
-        transform: translate(-50%, -50%);
-        z-index: 1;
-        border-radius: 28px;
-        pointer-events: auto;
-        cursor: pointer;
-      }
-
       /* 内容区 */
       .landing-section {
         position: relative;
@@ -3173,70 +3041,13 @@
       }
 
       @media (max-width: 1080px) {
-        .brand h1 {
+        .brand #brandTitle {
           font-size: 16px;
           letter-spacing: 0.08em;
           white-space: nowrap;
         }
         .tools {
           gap: 5px;
-        }
-        .hero-actions > * {
-          min-width: 0;
-        }
-        .hero-actions .home-cta-btn {
-          white-space: normal;
-          line-height: 1.25;
-          padding: 4px 8px;
-        }
-        body.landing-mode .role-switch {
-          transition: opacity 0.18s ease, visibility 0.18s ease;
-        }
-        body.landing-scrolled .role-switch {
-          opacity: 0;
-          visibility: hidden;
-          pointer-events: none;
-        }
-        .landing-hero {
-          align-items: flex-end;
-          padding: calc(var(--top) + 68px) 16px calc(16px + env(safe-area-inset-bottom));
-          background: linear-gradient(180deg, rgba(7, 18, 29, 0) 0%, rgba(7, 18, 29, 0) 54%, rgba(7, 18, 29, 0.7) 76%, #08141f 100%);
-        }
-        .landing-hero::before {
-          display: none;
-        }
-        .hero-copy {
-          width: min(100%, 540px);
-          margin: 0 auto;
-          text-align: center;
-        }
-        .hero-title {
-          margin: 10px 0 8px;
-          font-size: clamp(21px, 5.8vw, 30px);
-        }
-        .hero-desc {
-          margin: 0 auto 12px;
-          max-width: 480px;
-          font-size: 12.5px;
-          line-height: 1.68;
-        }
-        .hero-actions {
-          gap: 8px;
-          margin-bottom: 9px;
-        }
-        .hero-trust {
-          font-size: 10.5px;
-        }
-        .hero-cue-inline {
-          display: inline-flex;
-        }
-        .hero-scroll-cue {
-          display: none;
-        }
-        .hero-card-hit {
-          top: 47%;
-          width: min(76vw, 340px);
-          height: min(50vh, 420px);
         }
         .landing-section {
           scroll-margin-top: 112px;
@@ -3376,17 +3187,6 @@
         }
         .landing-footer {
           padding-bottom: calc(24px + env(safe-area-inset-bottom));
-        }
-      }
-      @media (max-width: 1080px) and (max-height: 720px) {
-        .hero-desc {
-          display: none;
-        }
-        .hero-title {
-          font-size: clamp(19px, 5.2vw, 26px);
-        }
-        .hero-cue-inline {
-          display: none;
         }
       }
       @media (max-width: 420px) {
@@ -3693,48 +3493,9 @@
         white-space: nowrap;
       }
       body.landing-mode .new-year-link:hover { text-decoration: underline; }
-      body.landing-mode .home-badge {
-        background: none;
-        padding: 0;
-        border: none;
-        font-size: 14px;
-        letter-spacing: .15em;
-      }
-      @media (min-width: 1081px) {
-        .landing-hero { padding-inline: 10vw; }
-        .hero-copy { width: min(40vw, 510px); }
-        .hero-title { font-size: clamp(42px, 5vw, 72px); line-height: 1.1; margin: 22px 0; text-wrap: balance; }
-        .hero-title:lang(zh) { max-width: 4.5em; line-height: 1.24; text-wrap: wrap; }
-        .hero-desc { max-width: 400px; font-size: 17px; margin-bottom: 28px; text-wrap: balance; }
-        .hero-actions { max-width: 380px; }
-        .hero-card-hit { left: 69%; }
-      }
-      @media (min-width: 541px) and (max-width: 1080px) and (orientation: landscape) {
-        .landing-hero { align-items: center; padding: 70px 6vw 36px; }
-        .landing-hero::before { display: block; }
-        .hero-card-hit { left: 69%; top: 50%; width: min(47vw, 54vh); height: 68vh; }
-        .hero-copy { margin: 0; width: 39vw; text-align: left; }
-        .hero-title { font-size: clamp(28px, 4.5vw, 48px); text-wrap: balance; }
-        .hero-title:lang(zh) { max-width: 4.5em; text-wrap: wrap; }
-        .hero-desc { text-wrap: balance; }
-        .hero-cue-inline { display: none; }
-      }
-      @media (min-width: 541px) and (orientation: landscape) and (max-height: 460px) {
-        .hero-title { font-size: clamp(25px, 8vh, 36px); }
-        body.landing-mode #guidesBtn { display: none; }
-      }
-      @media (max-width: 1080px) and (orientation: portrait) {
-        .hero-card-hit { top: 40%; width: min(76vw, 44vh); height: 52vh; }
-        .hero-title { font-size: clamp(23px, 7vw, 32px); text-wrap: balance; }
-        .hero-desc { font-size: 14px; text-wrap: balance; }
-        .hero-copy { margin-bottom: clamp(0px, 18vh - 130px, 38px); }
-      }
-      @media (max-width: 540px) {
-        body.landing-mode #guidesBtn { display: none; }
-        body.landing-mode .new-year-link { font-size: 13px; padding-inline: 2px; }
-        body.landing-mode .new-year-link .icon { display: none; }
-      }
     </style>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./christmas.css" />
     <script type="importmap">
       {
         "imports": {
@@ -3752,8 +3513,11 @@
   </head>
   <body>
     <script>
-      // 仅普通首页提前展示服务端正文，收礼、支付和编辑器深链由应用决定初始状态。
-      if (['/', '/zh'].includes(location.pathname) && location.search === '?theme=christmas' && !location.hash) {
+      // The gift payload stays in the fragment and must never flash the creator UI.
+      const firstParams = new URLSearchParams(location.search);
+      if (['/christmas', '/zh/christmas'].includes(location.pathname) &&
+          !['paid', 'id', 'view', 'openStudio'].some(key => firstParams.has(key)) &&
+          !/^#(gift=|write$|photos$|music$|letter$|preview$)/.test(location.hash)) {
         document.body.classList.add('landing-mode', 'home-first-paint');
         // 正文可能先于主模块到达，保留用户在此期间的首次操作。
         const rememberTap = (event) => {
@@ -3879,6 +3643,7 @@
         </symbol>
       </defs>
     </svg>
+    <!-- __CF_SITE_HEADER__ -->
     <main id="stage" tabindex="0" aria-label="Gilt greeting card and 3D Christmas tree interactive scene"></main>
     <div class="shade" aria-hidden="true"></div>
     <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
@@ -3887,7 +3652,7 @@
         <div class="brand">
           <a class="brand-home" id="brandHome" href="/" aria-label="Yayble — Back to home" title="Back to home">
             <img class="seal" src="/favicon.svg" alt="" width="42" height="42" decoding="async" />
-            <h1 id="brandTitle" aria-label="Yayble · 3D Christmas Card">Yayble</h1>
+            <span id="brandTitle" aria-label="Yayble · 3D Christmas Card">Yayble</span>
           </a>
           <a class="new-year-link" href="/" id="newYearLink"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>New Year</span></a>
           <!-- Creator / recipient view switch (auto-hidden on real gift links for a 100% pure recipient page) -->
@@ -3925,31 +3690,30 @@
         <svg class="icon"><use href="#i-star" /></svg
         ><span id="hint" aria-live="polite">Tap the gilt greeting card to open your private winter wish</span>
       </div>
-      <div class="dedication-bar" id="dedicationBar">
-        <div class="dedication-pill">
-          <div class="dedication-to" id="dedicationTo">✦ For Someone Special · Open Tonight ✦</div>
-          <div class="dedication-from" id="dedicationFrom">A Private Yayble Card from Someone Special · Tap to Play Music</div>
-          <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 1 person has lit this letter</div>
-        </div>
-      </div>
-
       <!-- Scrollable home landing: hero card + how it works + features + reply loop + occasions + guides + FAQ + footer (auto-hidden when a gift link / open card / drawer / modal is active) -->
       <div class="home-landing" id="homeLanding" aria-label="About Yayble">
         <section class="landing-hero" id="landingHero" aria-label="Hero preview">
           <button type="button" class="hero-card-hit" id="heroOpenCardBtn" aria-label="Tap to open the card preview"></button>
-          <div class="hero-copy">
-            <span class="home-badge" id="homeBadgeText">Winter Night Letters</span>
-            <h2 class="hero-title" id="homeIntroTitle">Light up a Christmas tree</h2>
+          <div class="intro hero-copy">
+            <div class="edition">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11C9 11 11 9 12 1Z" fill="currentColor" stroke="none"/></svg>
+              <span id="homeBadgeText">Winter Night Letters</span>
+            </div>
+            <h1 class="hero-title" id="homeIntroTitle"><span id="homeTitleStart">Light up a</span><br><em id="homeTitleEnd">Christmas tree</em></h1>
             <p class="hero-desc" id="homeIntroDesc">Hang your photos on a 3D tree. Add a song and a wish, then send them together in one link.</p>
             <div class="hero-actions">
-              <button type="button" class="primary home-cta-btn" id="homeStartGiftBtn">Create a card</button>
-              <button type="button" class="secondary home-cta-btn" id="homeDemoRecipientBtn">Play preview</button>
+              <button type="button" class="primary" id="homeStartGiftBtn">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20H4v-7L15 2l7 7L12 20Zm0-15 7 7M4 20l6-6M3 21h17"/><circle cx="11.6" cy="12.3" r="2.4"/></svg>
+                <span id="homeStartLabel">Create a card</span>
+              </button>
+              <button type="button" class="play-preview" id="homeDemoRecipientBtn">
+                <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.8v16.4a1 1 0 0 0 1.5.84l13-8.2a1 1 0 0 0 0-1.68l-13-8.2A1 1 0 0 0 6 3.8Z" fill="currentColor" stroke="none"/></svg></span>
+                <span id="homePreviewLabel">Play preview</span>
+              </button>
             </div>
-            <div class="hero-trust" id="homeHeroTrust">Free to start · No sign-up needed</div>
-            <a class="hero-cue-inline" href="#how" id="homeCueInline">Scroll to see how it works ↓</a>
           </div>
-          <a class="hero-scroll-cue" href="#how" aria-label="Scroll to see how it works">
-            <span id="homeScrollCueText">Scroll to see how it works</span>
+          <a class="hero-scroll-cue" href="#how" aria-label="How it works">
+            <span id="homeScrollCueText">How it works</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </a>
         </section>
@@ -3968,7 +3732,7 @@
                 </a>
                 <span class="how-step-num">01</span>
                 <h4>Write a wish, add photos</h4>
-                <p>Enter their name and main greeting, upload 3–12 photos, then pick a melody and palette. Add a wax-seal letter if you want to say more.</p>
+                <p>Write a wish, add photos and pick a melody. For a longer message, tuck a letter inside the card.</p>
                 <span class="how-step-meta">About 30 seconds</span>
               </li>
               <li class="how-step">
@@ -4013,7 +3777,7 @@
                   <span class="feature-icon" aria-hidden="true"><svg><use href="#i-feat-photo" /></svg></span>
                   <strong>Polaroid Memory Tree</strong>
                 </span>
-                <span class="feature-desc">Hang 3–12 photos, orbit 360°, zoom in, and add a handwritten caption to each one.</span>
+                <span class="feature-desc">Hang up to 12 photos on the tree. Give each a caption, spin the tree and tap a photo to see it up close.</span>
               </button>
               <button type="button" class="feature-card" data-go="studio" data-tab="music">
                 <span class="feature-head">
@@ -4234,6 +3998,13 @@
       </div>
       <div class="footer">
       <section class="album-controls" id="hero" aria-label="Album controls">
+        <div class="dedication-bar" id="dedicationBar">
+          <div class="dedication-pill">
+            <div class="dedication-to" id="dedicationTo">✦ For Someone Special · Open Tonight ✦</div>
+            <div class="dedication-from" id="dedicationFrom">A Private Yayble Card from Someone Special · Tap to Play Music</div>
+            <div class="recipient-stats-pill" id="recipientStatsPill" hidden>✨ 1 person has lit this letter</div>
+          </div>
+        </div>
         <div class="controls">
           <button id="primary" class="primary">
             <svg class="icon"><use href="#i-book" /></svg><span>Open Preview</span></button
@@ -4257,7 +4028,7 @@
           <div class="effects" id="effects"></div>
         </nav>
         <!-- Brand badge at the bottom of free recipient pages (auto-hidden for Premium cards) -->
-        <a class="card-brand-badge" id="cardBrandBadge" href="/" target="_blank" rel="noopener" hidden>
+        <a class="card-brand-badge" id="cardBrandBadge" href="/christmas#write" target="_blank" rel="noopener" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-snow" /></svg>
           <span id="cardBrandBadgeText">Made with Yayble · Create your own</span>
         </a>
@@ -4339,30 +4110,30 @@
       <!-- 1. All-in-one card studio drawer (write a wish → add photos → pick music & palette → create a link) -->
       <aside class="studio-drawer" id="studioDrawer" aria-label="Card studio">
         <div class="drawer-head">
-          <h2 id="drawerTitle">✦ Customize Yayble Card</h2>
+          <h2 id="drawerTitle">Christmas card</h2>
           <button type="button" class="modal-close" id="closeStudioBtn" aria-label="Close"><svg class="icon"><use href="#i-x" /></svg></button>
         </div>
         <div class="drawer-body" id="studioBody">
-          <p class="studio-lead" id="studioLead">Just 3 steps: write a wish → add photos → create your link. Everything else works with defaults.</p>
+          <p class="studio-lead" id="studioLead">Write a wish, add photos and choose a song. Preview your card before sharing.</p>
 
           <div class="studio-step">
             <div class="studio-step-title"><span class="studio-step-num">1</span><span id="lblStepTo">Who It's For</span></div>
             <div class="row-2 field-group" style="margin-bottom:10px">
               <div>
-                <div class="field-label"><span id="lblTo">Recipient Name (To)</span></div>
-                <input type="text" class="pro-input" id="inpTo" maxlength="24" placeholder="Sarah" />
+                <div class="field-label"><span id="lblTo">To</span></div>
+                <input type="text" class="pro-input" id="inpTo" aria-labelledby="lblTo" maxlength="24" placeholder="Sarah" />
               </div>
               <div>
-                <div class="field-label"><span id="lblFrom">Your Name (From)</span></div>
-                <input type="text" class="pro-input" id="inpFrom" maxlength="24" placeholder="Alex" />
+                <div class="field-label"><span id="lblFrom">From</span></div>
+                <input type="text" class="pro-input" id="inpFrom" aria-labelledby="lblFrom" maxlength="24" placeholder="Alex" />
               </div>
             </div>
             <div class="field-group" style="margin-bottom:0">
               <div class="field-label">
-                <span id="lblHeadline">Main Greeting</span>
-                <small id="lblHeadlineTip">Editable custom greeting</small>
+                <span id="lblHeadline">Your wish</span>
+                <small id="lblHeadlineTip">Up to 44 characters</small>
               </div>
-              <input type="text" class="pro-input" id="inpHeadline" maxlength="44" />
+              <input type="text" class="pro-input" id="inpHeadline" aria-labelledby="lblHeadline" maxlength="44" />
               <div class="mini-chips" id="studioHeadlineChips"></div>
             </div>
           </div>
@@ -4372,18 +4143,18 @@
             <div class="field-group" style="margin-bottom:8px">
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="primary" id="studioUploadBtn" style="flex:1;min-height:38px">
-                  <svg class="icon"><use href="#i-upload" /></svg><span id="studioUploadLabel">Select Photos for Tree</span>
+                  <svg class="icon"><use href="#i-upload" /></svg><span id="studioUploadLabel">Choose photos</span>
                 </button>
                 <button type="button" class="secondary" id="studioResetPhotosBtn" style="min-height:38px">
-                  <span id="studioResetPhotosLabel">Restore Illustrations</span>
+                  <span id="studioResetPhotosLabel">Use illustrations</span>
                 </button>
               </div>
               <p class="modal-tip" id="studioPhotoTip" style="text-align:left;margin-top:6px">
-                Optional: select 3–12 photos (free cards publish up to 3; Premium up to 12); auto-compressed to crisp WebP &amp; synced to cloud. Without photos, 12 winter illustrations are used.
+                Add up to 3 photos for free or up to 12 with Premium. Leave this empty to use our winter illustrations.
               </p>
             </div>
             <details class="studio-details" id="photoCaptionDetails">
-              <summary id="lblCaptionList">Handwritten Polaroid Captions (Optional)</summary>
+              <summary id="lblCaptionList">Photo captions (optional)</summary>
               <div class="caption-list" id="studioCaptionList" style="margin-top:8px"></div>
             </details>
           </div>
@@ -4392,22 +4163,22 @@
             <div class="studio-step-title"><span class="studio-step-num">3</span><span id="lblStepLook">Music &amp; Palette</span></div>
             <div class="field-group" style="margin-bottom:10px">
               <div class="field-label">
-                <span id="lblPickMusic">🎵 Choose Background Melody</span>
+                <span id="lblPickMusic">Music</span>
                 <small id="lblPickMusicSub">Tap to preview · Plays when the card opens</small>
               </div>
               <div class="music-track-list" id="studioMusicList"></div>
             </div>
             <div class="field-group" style="margin-bottom:0">
-              <div class="field-label"><span id="lblPickTheme">🎨 Choose Tree &amp; Card Palette</span></div>
+              <div class="field-label"><span id="lblPickTheme">Card and tree colors</span></div>
               <div class="studio-theme-grid" id="studioThemeGrid"></div>
             </div>
           </div>
 
           <details class="studio-details" id="letterDetails">
-            <summary id="lblLetter">💌 Add a Wax-Seal Letter (Optional)</summary>
+            <summary id="lblLetter">Add a letter (optional)</summary>
             <div class="field-group" style="margin-top:8px;margin-bottom:0">
               <div class="mini-chips" id="letterTplChips" style="margin-top:0;margin-bottom:6px"></div>
-              <textarea class="pro-textarea" id="inpLetter" rows="4" maxlength="600"></textarea>
+              <textarea class="pro-textarea" id="inpLetter" aria-labelledby="lblLetter" rows="4" maxlength="600"></textarea>
               <p class="modal-tip" id="lblLetterTplHint" style="text-align:left;margin-top:5px">Optional—templates for partner / friend / family are ready by default.</p>
             </div>
           </details>
@@ -4417,8 +4188,8 @@
           </div>
         </div>
         <div class="drawer-foot">
-          <button type="button" class="secondary" id="previewRecipientBtn">👁️ Recipient View</button>
-          <button type="button" class="primary" id="sealShareBtn">✨ Create Card Link</button>
+          <button type="button" class="secondary" id="previewRecipientBtn">Preview</button>
+          <button type="button" class="primary" id="sealShareBtn">Create link</button>
         </div>
       </aside>
 
@@ -4969,7 +4740,7 @@
           fx.update({ ...state, magic: v.formation, bookOrigin });
           skyMat.uniforms.indoor.value = f;
           skyMat.uniforms.orbit.value = orbit;
-          ground.material.opacity = 1 - f;
+          ground.material.opacity = v.landing ? 0 : 1 - f;
           contactShadows(v);
           sheenMat.uniforms.t.value = v.t;
           sheenMat.uniforms.form.value = v.formation;
@@ -5023,6 +4794,7 @@
           update,
           hit,
           refreshFoil: () => book.refreshFoil(),
+          refreshSky: () => { textures[0].needsUpdate = true; },
           captureFrame,
           trigger: fx.trigger,
           dispose() {
@@ -9818,9 +9590,10 @@
         let bookPose;
         function locateBook() {
           const f = v.shrink,
-            h0 = Math.min(height * (width > 760 ? 0.52 : 0.43), width * 0.67),
+            h0 = v.landing ? Math.min(height * v.coverSize * .95, width * (v.coverShift > .1 ? .43 : .78))
+              : Math.min(height * (width > 760 ? 0.52 : 0.43), width * 0.67),
             w0 = 0.79 * h0;
-          const tilt = ease(v.open * 0.48 + v.pages * 0.52);
+          const tilt = v.landing ? 0 : ease(v.open * 0.48 + v.pages * 0.52);
           const w = blend(w0 * (1 - 0.085 * tilt), unit * 0.58, f),
             h = blend(h0 * (1 - 0.48 * tilt), unit * 0.31, f);
           const centerX = blend(cx, project(0.51-(v.orbit||0), 0.74, 0.19).x, f) + w * 0.44 * ease(v.open);
@@ -11465,6 +11238,7 @@
         $('hint').textContent = info.hint;
         app.classList.toggle('turning-book', transition?.kind === 'book');
         $('dedicationBar').hidden = fsm !== 'BOOK';
+        app.classList.toggle('on-cover', fsm === 'BOOK');
         $('returnBook').hidden = fsm !== 'TREE';
         $('primary').disabled = !canUse();
         $('returnBook').disabled = !canUse();
@@ -11482,6 +11256,7 @@
           .forEach((b) => (b.disabled = !canUse()));
         $('blessBox').hidden = chapter < blessingPhase || focused;
         app.classList.toggle('has-tree', chapter >= blessingPhase && !focused);
+        if (syncProUI) syncProUI(activeTree);
         if (world) {
           const a = world.album;
           $('photoCount').hidden = !a.customCount || !!window.__isRecipientView;
@@ -11493,7 +11268,6 @@
             ? (a.index + 1) + ' / ' + a.count
             : '第 ' + (a.index + 1) + ' / 共 ' + a.count + ' 张';
         }
-        if (syncProUI) syncProUI(activeTree);
         syncHomeShowcase();
       }
       function chooseTheme(n) {
@@ -11559,12 +11333,16 @@
       };
       function updateMusicButton(on, playing) {
         const b = $('music');
-        const label = playing ? '关闭音乐' : on ? '播放音乐' : '开启音乐';
+        const label = currentLang === 'en'
+          ? (playing ? 'Mute music' : 'Play music')
+          : (playing ? '关闭音乐' : on ? '播放音乐' : '开启音乐');
+        $('christmasMusic')?.setAttribute('aria-pressed', String(playing));
         b.setAttribute('aria-pressed', String(playing));
         b.setAttribute('aria-label', label);
         b.title = label;
         b.innerHTML = icon(playing ? 'audio' : 'mute');
       }
+      if ($('christmasMusic')) $('christmasMusic').onclick = () => $('music').click();
       $('music').onclick = () => {
         const on = audioSystem.toggle();
         userManuallyMuted = !on;
@@ -11845,6 +11623,7 @@
           notify(en ? 'These images could not be loaded — please choose a browser-supported image format.' : '这些图片未能读入，请选择浏览器支持的图片格式。');
         } finally {
           albumBusy = false;
+          renderStudioCaptionList();
           refresh();
         }
       }
@@ -11987,6 +11766,7 @@
       );
       document.addEventListener('keydown', (e) => {
         if (e.isComposing || ['INPUT', 'TEXTAREA', 'SUMMARY'].includes(e.target.tagName)) return;
+        if (document.body.classList.contains('landing-mode')) return;
         if (e.key === 'Escape') {
           if (closeAnyModal()) {
             e.preventDefault();
@@ -12044,14 +11824,25 @@
       });
       // ── 运行循环：可见性、平滑镜头、性能分档与网络/图形故障回退 ──
       let coverShift = null, coverLift = null, coverDistance = null;
+      const coverButton = $('heroOpenCardBtn');
+      const coverCopy = document.querySelector('.hero-copy');
+      let coverCenter = .5, coverSize = .6, stacked = false;
+      function measureCover() {
+        // Both renderers aim at the actual space above the localized copy.
+        stacked = getComputedStyle(coverButton).getPropertyValue('--stacked') === '1';
+        const top = document.querySelector('.site-header')?.offsetHeight || 64;
+        const space = Math.max(100, coverCopy.offsetTop - top);
+        coverCenter = stacked ? (top + space / 2) / canvasH : canvasH < 540 ? .54 : .5;
+        coverSize = stacked ? Math.min(space * .88, canvasW * .88, canvasH * .49) / canvasH : .62;
+        coverButton.style.top = (coverCenter * 100) + '%';
+        coverButton.style.height = (coverSize * 100) + '%';
+      }
       function snapshot(dt) {
         const landing = document.body.classList.contains('landing-mode');
-        // 与首屏排版同步。横屏为左侧文字留白，竖屏把书放在标题上方。
-        const columns = canvasW > 1080 || (canvasW > 540 && canvasW > canvasH);
-        const targetShift = landing && columns ? .19 : 0;
-        const targetLift = landing && !columns ? (canvasW <= 760 ? .048 : .103) : 0;
-        // 7.1 是播放镜头的最近距离。以它为下限，平板点开封面时不会突然放大。
-        const minDistance = !landing ? 7.1 : columns ? Math.max(7.2, 8.85 * canvasH / canvasW) : 10.5;
+        const targetShift = landing && !stacked ? .2 : 0;
+        const opticalCenter = canvasW <= 760 && canvasH > canvasW ? .44 : .48;
+        const targetLift = landing ? opticalCenter - coverCenter : 0;
+        const minDistance = !landing ? 7.1 : Math.max(5.18 / coverSize, stacked ? 10.5 : 10.4 * canvasH / canvasW);
         const follow = 1 - Math.exp(-dt * 9);
         coverShift = mix(coverShift ?? targetShift, targetShift, follow);
         coverLift = mix(coverLift ?? targetLift, targetLift, follow);
@@ -12104,6 +11895,8 @@
           coverShift,
           coverLift,
           coverDistance,
+          landing,
+          coverSize,
           open: range(chapter, .006, .12),
           pages: 1,
           // 贺卡完全打开、露出内页后再随金尘隐去；树脚空出后小卡在树旁显现，合卡时沿原曲线返回。
@@ -12138,6 +11931,7 @@
       function resize() {
         canvasW = Math.max(1, stage.clientWidth || innerWidth);
         canvasH = Math.max(1, stage.clientHeight || innerHeight);
+        measureCover();
         world?.resize(canvasW, canvasH);
       }
       function resetClock() {
@@ -12286,6 +12080,19 @@
           (error) => ({ error }),
         );
         assets = makeWinterSkies(compactDevice);
+        // Keep the illustrated sky for offline and gift links. On the maker,
+        // share the site's lake with both the WebGL and Canvas renderers.
+        if (webRuntime && !isStrictRecipientUrl) {
+          const lake = new Image();
+          lake.onload = () => {
+            const sky = assets[0];
+            const ctx = sky.getContext('2d');
+            ctx.resetTransform();
+            ctx.drawImage(lake, 0, 0, sky.width, sky.height);
+            world?.refreshSky?.();
+          };
+          lake.src = '/new-year/lake.webp';
+        }
         audioSystem = createAudio(updateMusicButton, cardState.music || 'silent');
         resize();
         activateFlat('');
@@ -12311,7 +12118,7 @@
           if (error) {
             clearTimeout(flatRevealTimer);
             revealStage();
-            notify('三维组件未能加载，已使用兼容画面。仍可上传照片、转动树和施放特效。', 6200);
+            console.warn('Using the Canvas card viewer', error);
             return;
           }
           let next = null;
@@ -12357,15 +12164,16 @@
             clearTimeout(flatRevealTimer);
             revealStage();
             console.warn('已启用兼容画面', err);
-            let reason = '三维场景启动失败';
-            if (err instanceof MaterialCompileError) reason = '三维材质编译失败';
-            else if (/^Error creating WebGL context\b/.test(err?.message)) reason = '当前浏览器未能开启 WebGL 2';
-            notify(reason + '，已切换到兼容画面。', 5500);
           }
         })();
         await readyBackend;
       }
       window.addEventListener('resize', resize);
+      if ('ResizeObserver' in window) {
+        const layout = new ResizeObserver(measureCover);
+        layout.observe(coverCopy);
+        layout.observe($('landingHero'));
+      }
       document.addEventListener('visibilitychange', () => {
         audioSystem?.visibility(document.hidden);
         if (document.hidden) {
@@ -12465,8 +12273,8 @@
           returnBook: '合上贺卡',
           footSender: '制卡模式：可自由切换配乐与主题，点顶部「收礼人视角」查看对方收到的纯净画面',
           footRecipientGift: '拖动可 360° 赏树 · 点拍立得放大细看 · 也可以免费制作同款送给重要的人',
-          dedicationTo: (to) => `✦ 致 ${to || '特别的你'} · 冬日亲启 ✦`,
-          dedicationFromGift: (from) => `来自 ${from || '冬日寄信人'} 的专属悦笺贺卡 · 点开聆听八音盒`,
+          dedicationTo: (to) => `致 ${to || '特别的你'}`,
+          dedicationFromGift: (from) => `来自 ${from || '冬日寄信人'}`,
           presets: [
             '愿你平安夜有雪，2027 眼里有光',
             '把树上最亮的那颗星，留给你。',
@@ -12490,26 +12298,26 @@
             },
           ],
           drawer: {
-            title: '✦ 定制悦笺贺卡',
-            lead: '只需 3 步：写下祝福语 → 挂上照片 → 生成收礼链接，其余都可以直接用默认。',
+            title: '制作圣诞贺卡',
+            lead: '写下祝福，挑选照片和配乐。预览满意后再生成分享链接。',
             stepTo: '写给谁',
             stepPhotos: '挂上照片',
             stepLook: '配乐与配色',
-            to: '收件人昵称 (To)',
-            from: '你的署名 (From)',
-            headline: '主祝福语',
-            headlineTip: '支持自由改写',
-            pickMusic: '🎵 选择收礼背景音乐',
+            to: '收件人',
+            from: '署名',
+            headline: '祝福语',
+            headlineTip: '最多 44 字',
+            pickMusic: '背景音乐',
             pickMusicSub: '点击试听 · 打开贺卡自动响起',
-            pickTheme: '🎨 选择圣诞树与封面配色',
-            uploadBtn: '从相册选照片挂上树',
-            resetBtn: '恢复默认插画',
-            photoTip: '可选：一次多选 3～12 张照片（免费版最多发布 3 张，精致版 12 张），封存时自动压缩为轻量 WebP 存入云端。不传照片也会使用 12 张默认冬日插画。',
-            captionList: '给每张照片写一句手写配文（可选）',
-            letter: '💌 附一封火漆长信（可选）',
+            pickTheme: '贺卡与圣诞树配色',
+            uploadBtn: '选择照片',
+            resetBtn: '使用插画',
+            photoTip: '免费版最多可放 3 张照片，精致版最多 12 张。不选照片时，树上会挂满冬日插画。',
+            captionList: '照片配文（可选）',
+            letter: '附一封信（可选）',
             letterHint: '不写也可以，默认已按情侣 / 朋友 / 家人场景准备好模板。',
-            previewBtn: '👁️ 看收礼效果',
-            sealBtn: '✨ 生成收礼链接',
+            previewBtn: '预览',
+            sealBtn: '生成链接',
           },
           poster: {
             topTitle: '冬 日 贺 卡',
@@ -12524,17 +12332,16 @@
           },
           home: {
             badge: '冬夜来信 · 圣诞限定',
-            title: '点亮一棵圣诞树',
+            title: ['点亮一棵', '圣诞树'],
             desc: '把合照挂上圣诞树，选首歌，写封信。让对方打开链接，亲手点亮这棵树。',
             ctaGift: '制作我的贺卡',
             ctaDemo: '预览动画',
-            trust: '免费制作 · 无需注册',
-            scrollCue: '下滑看玩法',
+            scrollCue: '探索制作步骤',
             howEyebrow: 'HOW IT WORKS',
             howTitle: '三步，做一张会被收藏的贺卡',
             howSub: '不用注册、不用下载 App，全程在浏览器里完成。',
             steps: [
-              { n: '01', img: '/img/how-step1-zh.webp', imgAlt: '真实定制界面：填写收件人昵称、祝福语并挂上照片', t: '写下祝福，挂上照片', d: '填收件人昵称和主祝福语，上传 3–12 张合照，再挑一首圣诞名曲与配色；想更郑重，可以附一封火漆长信。', meta: '约 30 秒' },
+              { n: '01', img: '/img/how-step1-zh.webp', imgAlt: '真实定制界面：填写收件人昵称、祝福语并挂上照片', t: '写下祝福，挂上照片', d: '写下祝福，挂上合照，再挑一首圣诞曲。还有很多话想说的话，可以在贺卡里附一封信。', meta: '约 30 秒' },
               { n: '02', img: '/img/how-step2-zh.webp', imgAlt: '真实封存结果：专属收礼短链、二维码与分享按钮', t: '一键封存，生成收礼短链', d: '照片自动压缩并同步云端，生成专属 /c/ 收礼短链和带二维码的 9:16 纪念海报；发微信、朋友圈、小红书都方便。', meta: '专属短链 + 海报' },
               { n: '03', img: '/img/how-step3-zh.webp', imgAlt: '真实收礼页：挂满拍立得的 3D 圣诞树被点亮', t: 'Ta 点开贺卡，点亮圣诞树', d: 'Ta 看到的是没有编辑按钮的纯净现场：烫金贺卡翻开、金尘升起、3D 圣诞树亮起，拍立得在松枝间缓缓旋转。', meta: '纯净收礼页' },
             ],
@@ -12543,7 +12350,7 @@
             featuresSub: '不是一张静态图片，而是一个可以打开、旋转、阅读、回赠的 3D 礼物现场。',
             features: [
               { icon: 'i-feat-card', t: '烫金贺卡开箱', d: '收件人昵称实时烫金压印，轻点封面翻开，金尘升空点亮整棵圣诞树。', go: 'studio', tab: 'cover' },
-              { icon: 'i-feat-photo', t: '拍立得记忆树', d: '挂 3–12 张合照，360° 旋转、缩放、点开细看，每张都能写一句手写配文。', go: 'studio', tab: 'photos' },
+              { icon: 'i-feat-photo', t: '拍立得记忆树', d: '最多挂 12 张照片，每张都能写一句配文。转动圣诞树，轻点照片就能放大细看。', go: 'studio', tab: 'photos' },
               { icon: 'i-feat-music', t: '3 首圣诞名曲', d: '八音盒《铃儿响叮当》、星空竖琴《平安夜》、暖冬钟琴《圣诞颂歌》，打开自动响起。', go: 'studio', tab: 'music' },
               { icon: 'i-feat-letter', t: '火漆长信', d: '把说不出口的话写进一封带火漆封印的长信，等树亮起后慢慢展信阅读。', go: 'studio', tab: 'letter' },
               { icon: 'i-feat-qr', t: '专属短链 + 扫码海报', d: '一条 /c/ 短链直达收礼现场，还能生成 9:16 带二维码的纪念海报晒朋友圈。', go: 'demo' },
@@ -12688,8 +12495,8 @@
           returnBook: 'Close Card',
           footSender: 'Creator Mode: Customize music & theme, or tap "Recipient View" above to preview',
           footRecipientGift: 'Drag 360° to explore · Tap any Polaroid to zoom in · Create your own card for someone special',
-          dedicationTo: (to) => `✦ For ${to || 'Someone Special'} · Open Tonight ✦`,
-          dedicationFromGift: (from) => `A Private Yayble Card from ${from || 'Someone Special'} · Tap to Play Music`,
+          dedicationTo: (to) => `For ${to || 'Someone Special'}`,
+          dedicationFromGift: (from) => `From ${from || 'Someone Special'}`,
           presets: [
             'Merry Christmas & A Bright 2027',
             'Saving the brightest star on the tree for you.',
@@ -12713,26 +12520,26 @@
             },
           ],
           drawer: {
-            title: '✦ Customize Yayble Card',
-            lead: 'Just 3 steps: write a wish → add photos → create your link. Everything else works with defaults.',
+            title: 'Christmas card',
+            lead: 'Write a wish, add photos and choose a song. Preview your card before sharing.',
             stepTo: 'Who It\'s For',
             stepPhotos: 'Add Photos',
             stepLook: 'Music & Palette',
-            to: 'Recipient Name (To)',
-            from: 'Your Name (From)',
-            headline: 'Main Greeting',
-            headlineTip: 'Editable custom greeting',
-            pickMusic: '🎵 Choose Background Melody',
+            to: 'To',
+            from: 'From',
+            headline: 'Your wish',
+            headlineTip: 'Up to 44 characters',
+            pickMusic: 'Music',
             pickMusicSub: 'Tap to preview · Plays when the card opens',
-            pickTheme: '🎨 Choose Tree & Card Palette',
-            uploadBtn: 'Select Photos for Tree',
-            resetBtn: 'Restore Illustrations',
-            photoTip: 'Optional: select 3–12 photos (free cards publish up to 3; Premium up to 12); auto-compressed to crisp WebP & synced to cloud. Without photos, 12 winter illustrations are used.',
-            captionList: 'Handwritten Polaroid Captions (Optional)',
-            letter: '💌 Add a Wax-Seal Letter (Optional)',
+            pickTheme: 'Card and tree colors',
+            uploadBtn: 'Choose photos',
+            resetBtn: 'Use illustrations',
+            photoTip: 'Add up to 3 photos for free or up to 12 with Premium. Leave this empty to use our winter illustrations.',
+            captionList: 'Photo captions (optional)',
+            letter: 'Add a letter (optional)',
             letterHint: 'Optional—templates for partner / friend / family are ready by default.',
-            previewBtn: '👁️ Recipient View',
-            sealBtn: '✨ Create Card Link',
+            previewBtn: 'Preview',
+            sealBtn: 'Create link',
           },
           poster: {
             topTitle: 'WINTER CARD',
@@ -12747,17 +12554,16 @@
           },
           home: {
             badge: 'Winter Night Letters',
-            title: 'Light up a Christmas tree',
+            title: ['Light up a', 'Christmas tree'],
             desc: 'Hang your photos on a 3D tree. Add a song and a wish, then send them together in one link.',
             ctaGift: 'Create a card',
             ctaDemo: 'Play preview',
-            trust: 'Free to start · No sign-up needed',
-            scrollCue: 'Scroll to see how it works',
+            scrollCue: 'How it works',
             howEyebrow: 'HOW IT WORKS',
             howTitle: 'Three steps to a card worth keeping',
             howSub: 'No account, no app download — everything happens in your browser.',
             steps: [
-              { n: '01', img: '/img/how-step1-en.webp', imgAlt: 'Real studio editor: recipient name, greeting and photos', t: 'Write a wish, add photos', d: 'Enter their name and main greeting, upload 3–12 photos, then pick a melody and palette. Add a wax-seal letter if you want to say more.', meta: 'About 30 seconds' },
+              { n: '01', img: '/img/how-step1-en.webp', imgAlt: 'Real studio editor: recipient name, greeting and photos', t: 'Write a wish, add photos', d: 'Write a wish, add photos and pick a melody. For a longer message, tuck a letter inside the card.', meta: 'About 30 seconds' },
               { n: '02', img: '/img/how-step2-en.webp', imgAlt: 'Real share dialog: gift link, QR code and share buttons', t: 'Seal it & get a short link', d: 'Photos are compressed and synced to the cloud, and you get a /c/ gift link plus a 9:16 QR story poster — easy to share anywhere.', meta: 'Short link + poster' },
               { n: '03', img: '/img/how-step3-en.webp', imgAlt: 'Real recipient view: the 3D tree lit with hanging Polaroids', t: 'They open it & light the tree', d: 'They see a pure recipient page with no editing controls: the gilt card opens, golden dust rises, the 3D tree lights up and Polaroids orbit its branches.', meta: 'Pure recipient page' },
             ],
@@ -12766,7 +12572,7 @@
             featuresSub: 'Not a static image — an interactive 3D gift they can open, orbit, read and send back.',
             features: [
               { icon: 'i-feat-card', t: 'Gilt Card Unboxing', d: 'Their name is embossed in gold foil. Tap the cover to open it and watch golden dust light up the tree.', go: 'studio', tab: 'cover' },
-              { icon: 'i-feat-photo', t: 'Polaroid Memory Tree', d: 'Hang 3–12 photos, orbit 360°, zoom in, and add a handwritten caption to each one.', go: 'studio', tab: 'photos' },
+              { icon: 'i-feat-photo', t: 'Polaroid Memory Tree', d: 'Hang up to 12 photos on the tree. Give each a caption, spin the tree and tap a photo to see it up close.', go: 'studio', tab: 'photos' },
               { icon: 'i-feat-music', t: '3 Holiday Melodies', d: 'Music-box Jingle Bells, starlight harp Silent Night and warm carillon Merry Wish play as the card opens.', go: 'studio', tab: 'music' },
               { icon: 'i-feat-letter', t: 'Wax-Seal Letter', d: 'Pour the things you never say into a sealed letter and read it slowly after the tree lights up.', go: 'studio', tab: 'letter' },
               { icon: 'i-feat-qr', t: 'Short Link + QR Poster', d: 'One /c/ link opens the gift page, plus a 9:16 story poster with a scannable QR code.', go: 'demo' },
@@ -12899,7 +12705,7 @@
 
       const initRoute = window.__INITIAL_ROUTE__ || {};
       const routeLang = initRoute.lang || (location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : (location.pathname === '/zh' || location.pathname.startsWith('/zh/') ? 'zh' : ''));
-      const explicitLang = incomingData?.l || urlParams.get('lang') || routeLang;
+      const explicitLang = incomingData?.l || routeLang || urlParams.get('lang');
       // 默认英文：只有明确指定 zh（/zh 路径、?lang=zh、中文贺卡）时才用中文，不再按浏览器语言自动切中文
       currentLang = explicitLang === 'zh' ? 'zh' : 'en';
 
@@ -13197,10 +13003,12 @@
       });
 
       // 语言切换时同步 <title>/描述/OG/Canonical 与地址栏语言路径，避免「UI 已切英文、head 还是中文」
+      function christmasPath() {
+        return currentLang === 'en' ? '/christmas' : '/zh/christmas';
+      }
       function syncHomeSeoHead(updateUrl = false) {
         if (isStrictRecipientUrl) return;
-        const rawPath = location.pathname.replace(/\/+$/, '') || '/';
-        if (!['/', '/en', '/zh'].includes(rawPath)) return;
+        if (!['/christmas', '/zh/christmas'].includes(location.pathname)) return;
         const seo = window.__INITIAL_ROUTE__?.seo?.[currentLang === 'en' ? 'en' : 'zh'];
         if (seo) {
           document.title = seo.title;
@@ -13215,8 +13023,11 @@
           setMeta('meta[name="twitter:description"]', seo.ogDesc);
         }
         if (updateUrl) {
-          // 英文首页的唯一规范地址是 `/`（/en 已 301 到 /），中文首页为 `/zh`
-          const targetPath = currentLang === 'en' ? '/' : '/zh';
+          const image = new URL('/img/how-step3-' + currentLang + '.webp', location.origin);
+          for (const tag of document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]')) {
+            tag.content = image.href;
+          }
+          const targetPath = christmasPath();
           const canonical = `${location.origin}${targetPath}`;
           const can = document.head.querySelector('link[rel="canonical"]');
           if (can) can.setAttribute('href', canonical);
@@ -13227,7 +13038,14 @@
           }
         }
       }
+      // Keep locally selected photos and unsent text when the author switches languages.
+      if ($('language')) $('language').onclick = (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        $('langBtn').click();
+      };
       $('langBtn').onclick = () => {
+        $('notice').classList.remove('show');
         const prevLang = currentLang;
         const prevDef = defaultCardConfig(prevLang);
         currentLang = currentLang === 'zh' ? 'en' : 'zh';
@@ -13250,8 +13068,10 @@
             ? $('letterDetails')
             : (tabName === 'music' ? $('secLook') : $('studioBody')));
         if (target === $('letterDetails')) $('letterDetails').open = true;
-        if (target && target.scrollIntoView) {
-          try { target.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch {}
+        if (target) {
+          const drawer = $('studioBody');
+          drawer.scrollTop = target === drawer ? 0 : drawer.scrollTop +
+            target.getBoundingClientRect().top - drawer.getBoundingClientRect().top - 12;
         }
         renderStudioCaptionList();
       }
@@ -13261,22 +13081,17 @@
         isStrictRecipientUrl = false;
         syncDrawerInputsFromState();
         if (openDrawer) {
-          switchDrawerTab(tab);
           $('studioDrawer').classList.add('open');
+          switchDrawerTab(tab);
         }
         refresh();
       }
       function enterRecipientPreview() {
+        $('notice').classList.remove('show');
         $('studioDrawer').classList.remove('open');
         isLocalPreviewingRecipient = true;
         letterRead = false;
         refresh();
-        notify(
-          currentLang === 'en'
-            ? 'Recipient View: All editing tools are hidden—this is exactly what your friend sees!'
-            : '已切换为「收礼人看到的画面」：所有编辑与切歌按钮已隐藏，自动锁定你选好的音乐与配色！',
-          4500,
-        );
       }
 
       $('roleSenderBtn').onclick = () => {
@@ -13303,7 +13118,7 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'mini-chip';
-          b.textContent = txt.length > 18 ? txt.slice(0, 18) + '…' : txt;
+          b.textContent = txt;
           b.onclick = () => {
             cardState.headline = txt;
             $('inpHeadline').value = txt;
@@ -13342,8 +13157,8 @@
           const album = world?.album;
           const custom = album?.customCount || 0;
           statEl.textContent = currentLang === 'en'
-            ? (custom ? `${album.count} custom photos` : '12 vintage prints')
-            : (custom ? `已选 ${album.count} 张真机照片` : '当前 12 张默认插画');
+            ? (custom ? `${album.count} photo${album.count === 1 ? '' : 's'}` : '12 vintage prints')
+            : (custom ? `已选 ${album.count} 张照片` : '当前 12 张默认插画');
         }
         list.innerHTML = '';
         if (!world) return;
@@ -13359,7 +13174,7 @@
           inp.type = 'text';
           inp.className = 'pro-input';
           inp.style.padding = '6px 10px';
-          inp.style.fontSize = '12px';
+          inp.setAttribute('aria-label', currentLang === 'en' ? `Photo ${idx + 1} caption` : `第 ${idx + 1} 张配文`);
           inp.maxLength = 50;
           inp.value = cap;
           inp.oninput = () => {
@@ -13403,13 +13218,7 @@
       $('studioResetPhotosBtn').onclick = async () => {
         await changePhotos([], true);
         cardState.photos = [];
-        renderStudioCaptionList();
       };
-      $('picker').addEventListener('change', () => {
-        setTimeout(() => {
-          renderStudioCaptionList();
-        }, 550);
-      });
 
       // ── 火漆亲笔长信阅读 ──
       function openLetterModal() {
@@ -13454,7 +13263,8 @@
         cardState.theme = 0;
         if (themeIndex !== 0) chooseTheme(0);
         if (history.replaceState && ['http:', 'https:'].includes(location.protocol)) {
-          try { history.replaceState(null, '', (currentLang === 'en' ? '/' : '/zh') + '?theme=christmas'); } catch {}
+          try { history.replaceState(null, '', christmasPath()); } catch {}
+          syncHomeSeoHead(true);
         }
         const en = currentLang === 'en';
         cardState.to = '';
@@ -13464,8 +13274,8 @@
         enterSenderStudio(true, 'cover');
         notify(
           en
-            ? 'Creator Studio ready! Write a wish, add photos & tap "Create Card Link".'
-            : '已进入定制模式！写下祝福、传上照片，即可生成你的专属收礼短链。',
+            ? 'Write a wish, then select “Create link” to share your card.'
+            : '写下祝福后，点「生成链接」即可分享贺卡。',
         );
       }
 
@@ -13657,8 +13467,7 @@
         if (!badge) return;
         const show = !!window.__isRecipientView && !currentCardIsPremium();
         badge.hidden = !show;
-        // 「我也做一张」入口按收礼语言跳到对应语言的首页，避免中文收礼人点进英文站
-        badge.href = currentLang === 'zh' ? '/zh' : '/';
+        badge.href = christmasPath() + '#write';
         if (show) $('cardBrandBadgeText').textContent = payCopy().badge;
       }
 
@@ -13772,7 +13581,7 @@
           const clean = new URL(location.href);
           clean.searchParams.delete('paid');
           clean.searchParams.delete('order');
-          clean.searchParams.set('theme','christmas');
+          clean.searchParams.delete('theme');
           history.replaceState(null, '', clean.pathname + (clean.search || '') + clean.hash);
         } catch {}
 
@@ -13836,7 +13645,7 @@
       function buildOfflineFallbackUrl() {
         const compact = buildCompactPayload([]);
         const base = location.href.split('?')[0].split('#')[0];
-        return `${base}?view=recipient#gift=${encodeCardPayload(compact)}`;
+        return `${base}#gift=${encodeCardPayload(compact)}`;
       }
 
       async function sealAndPublishCard() {
@@ -14290,10 +14099,20 @@
         } catch {}
       }
 
-      // 支持从 SEO 内页直达制卡抽屉（如 /?lang=en&openStudio=1&tab=photos）
-      const initMode = urlParams.get('mode') || initRoute.mode || '';
-      if (!incomingData && initMode === 'gift') {
-        cardState.cardMode = 'gift';
+      // On web routes the Worker maps legacy editor queries to these fragments.
+      const studioTargets = new Map([['#write', 'cover'], ['#photos', 'photos'], ['#music', 'music'], ['#letter', 'letter']]);
+      function followChristmasLink() {
+        if (isStrictRecipientUrl) return;
+        const tab = studioTargets.get(location.hash);
+        if (tab || location.hash === '#preview') {
+          if (tab) openHomeStudio(tab);
+          else enterRecipientPreview();
+          // Refreshing a closed editor should return to the Christmas cover.
+          if (webRuntime) history.replaceState(null, '', location.pathname + location.search);
+        } else if (isHomeContext() && ['#homeFeedback', '#features', '#how', '#myCards', '#faq', '#guides'].includes(location.hash)) {
+          const hash = location.hash;
+          requestAnimationFrame(() => scrollLandingTo(hash, 'instant'));
+        }
       }
 
       function syncGuideLanguage() {
@@ -14645,17 +14464,21 @@
         document.body.classList.toggle('landing-mode', show);
         document.body.classList.remove('home-first-paint');
         syncLandingScrolled();
-        document.body.classList.toggle('studio-open', $('studioDrawer').classList.contains('open'));
+        const editing = $('studioDrawer').classList.contains('open');
+        if (document.body.classList.contains('studio-open') !== editing) {
+          document.body.classList.toggle('studio-open', editing);
+          if (canvasW !== stage.clientWidth) resize();
+        }
         document.body.classList.toggle('is-strict-recipient', isStrictRecipientUrl);
         if (show && !$('guide').hidden) showGuide(false);
       }
 
-      function scrollLandingTo(sel) {
+      function scrollLandingTo(sel, behavior = 'smooth') {
         const box = $('homeLanding');
         const target = typeof sel === 'string' && sel.startsWith('#') ? document.querySelector(sel) : sel;
         if (!box || !target) return;
-        const offset = matchMedia('(max-width: 1080px)').matches ? 104 : 70;
-        box.scrollTo({ top: Math.max(0, target.offsetTop - offset), behavior: 'smooth' });
+        const offset = document.querySelector('.site-header')?.offsetHeight || 70;
+        box.scrollTo({ top: Math.max(0, target.offsetTop - offset), behavior });
       }
 
       function renderHomeLanding() {
@@ -14663,12 +14486,12 @@
         if (!h || !$('homeLanding')) return;
         const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
         set('homeBadgeText', h.badge);
-        set('homeIntroTitle', h.title);
+        set('homeTitleStart', h.title[0]);
+        set('homeTitleEnd', h.title[1]);
         set('homeIntroDesc', h.desc);
-        set('homeStartGiftBtn', h.ctaGift);
-        set('homeDemoRecipientBtn', h.ctaDemo);
-        set('homeHeroTrust', h.trust);
-        set('homeCueInline', h.scrollCue + ' ↓');
+        set('homeStartLabel', h.ctaGift);
+        set('homePreviewLabel', h.ctaDemo);
+        document.querySelector('.hero-scroll-cue').setAttribute('aria-label', h.scrollCue);
         set('homeScrollCueText', h.scrollCue);
         set('homeHowEyebrow', h.howEyebrow);
         set('homeHowTitle', h.howTitle);
@@ -14761,6 +14584,7 @@
         const h = tDict().home;
         const list = readMyCards();
         section.hidden = !list.length;
+        if ($('history')) $('history').hidden = !list.length;
         if (!list.length) return;
         const en = currentLang === 'en';
         const origin = ['http:', 'https:'].includes(location.protocol) ? location.origin : 'https://wintercard.app';
@@ -14976,6 +14800,30 @@
         goOpen();
       }
       function syncHomeLanguage() {
+        const lang = $('language');
+        const en = currentLang === 'en';
+        if (lang && lang.hreflang === (en ? 'en' : 'zh-CN')) {
+          const root = en ? '' : '/zh';
+          const brand = document.querySelector('.site-header .brand');
+          brand.lastChild.textContent = tDict().brand;
+          brand.href = root || '/';
+          const nav = $('nav');
+          nav.setAttribute('aria-label', en ? 'Main' : '主导航');
+          const [newYear, christmas, how] = nav.querySelectorAll('a');
+          newYear.href = brand.href;
+          newYear.textContent = en ? 'New Year' : '新年贺卡';
+          christmas.href = christmasPath();
+          christmas.textContent = en ? 'Christmas' : '圣诞贺卡';
+          how.textContent = en ? 'How it works' : '制作指南';
+          $('pointsMenu').href = root + '/pricing';
+          $('pointsMenu').textContent = en ? 'Pricing' : '定价';
+          $('history').textContent = en ? 'My cards' : '我的贺卡';
+          $('menu').setAttribute('aria-label', en ? 'Menu' : '菜单');
+          $('christmasMusic').setAttribute('aria-label', en ? 'Music' : '背景音乐');
+          lang.href = en ? '/zh/christmas' : '/christmas';
+          lang.hreflang = en ? 'zh-CN' : 'en';
+          lang.lastChild.textContent = tDict().langSwitch;
+        }
         renderHomeLanding();
       }
 
@@ -15028,7 +14876,7 @@
       $('brandHome').addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const rawPath = location.pathname.replace(/\/+$/, '') || '/';
-        const onHome = ['/', '/en', '/zh'].includes(rawPath);
+        const onHome = ['/christmas', '/zh/christmas'].includes(rawPath);
         if (!onHome || isStrictRecipientUrl || isHomeContext()) return;
         e.preventDefault();
         closeAnyModal();
@@ -15119,10 +14967,10 @@
       };
 
       applyLanguageAndState(false);
-      if (isHomeContext() && ['#homeFeedback', '#features'].includes(location.hash)) {
-        requestAnimationFrame(() => scrollLandingTo(location.hash));
-      }
-      Promise.all([boot(), fetchCloudCardIfNeeded()])
+      window.addEventListener('hashchange', followChristmasLink);
+      const ready = boot();
+      followChristmasLink();
+      Promise.all([ready, fetchCloudCardIfNeeded()])
         .then(async () => {
           if (cardState.theme && cardState.theme !== themeIndex) chooseTheme(cardState.theme);
           applyLanguageAndState(true);
@@ -15133,10 +14981,6 @@
             document.body.classList.add('is-strict-recipient');
             updateRecipientStats();
             setTimeout(() => celebration.ambient(), 600);
-          }
-          if (!isStrictRecipientUrl && urlParams.get('openStudio') === '1') {
-            const tab = ['cover', 'photos', 'music', 'letter'].includes(urlParams.get('tab')) ? urlParams.get('tab') : 'cover';
-            enterSenderStudio(true, tab);
           }
           syncHomeSeoHead(false);
           refreshWallet();

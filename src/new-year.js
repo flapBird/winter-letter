@@ -45,7 +45,7 @@ function homeContent(t, root, faq) {
   </section>
   <footer>
     <span>© 2026 Yayble</span>
-    <a href="${root}?theme=christmas#homeFeedback">${t('留言板', 'Feedback')}</a>
+    <a href="${root}/christmas#homeFeedback">${t('留言板', 'Feedback')}</a>
     <a href="${root}/3d-christmas-card">${t('圣诞贺卡指南', 'Christmas guide')}</a>
     <a href="${root}/pricing">${t('定价', 'Pricing')}</a>
     <a href="${root}/terms">${t('服务条款', 'Terms')}</a>
@@ -148,6 +148,7 @@ export function newYearResponse(origin, lang, record = null) {
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" as="image" href="/new-year/lake.webp">
   <link rel="preload" as="image" href="/new-year/cover.webp">
+  <link rel="stylesheet" href="/site.css" />
   <link rel="stylesheet" href="/new-year/style.css">
   ${ANALYTICS_HEAD_HTML}
   ${card ? `<script type="application/json" id="giftData">${JSON.stringify(card).replace(/</g, '\\u003c')}</script>` : '<script defer src="/qr.js"></script>'}

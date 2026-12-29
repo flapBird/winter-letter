@@ -9,7 +9,7 @@ export function loadCards() {
   }
 }
 
-export function setupHeader() {
+export function setupHeader(scrollRoot = window) {
   const $ = (id) => document.getElementById(id);
   const menu = $('menu');
   menu.onclick = (e) => {
@@ -25,7 +25,7 @@ export function setupHeader() {
     menu.setAttribute('aria-expanded', 'false');
     menu.focus();
   });
-  const updateHeader = () => document.body.classList.toggle('scrolled', scrollY > 30);
+  const updateHeader = () => document.body.classList.toggle('scrolled', (scrollRoot.scrollTop ?? window.scrollY) > 30);
   updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
+  scrollRoot.addEventListener('scroll', updateHeader, { passive: true });
 }
