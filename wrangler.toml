@@ -37,12 +37,15 @@ database_id = "3d539dd4-0637-4d9e-8bf0-4dabc88ccd75"
 #
 # ── Waffo Pancake（推荐，MoR 支付，支持卡 / Apple Pay / Google Pay / 微信 / 支付宝等）──
 # 在 Waffo Dashboard → API & Development 创建 API Key，拿到 Merchant ID 与 RSA 私钥；
-# 在 Products 建一次性产品（全站积分充值，实际扣款金额由服务端 priceSnapshot 锁定），
+# 10、30、100 积分分别对应三个一次性商品，实际金额由服务端 priceSnapshot 锁定。
 # 在 Settings → Webhooks 添加 HTTP Webhook：https://yayble.com/api/webhooks/waffo ，勾选 order.completed，
 # 并复制 Dashboard 上的 Webhook Public Key（测试 / 生产各一把）。
 #   npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
 #   npx wrangler secret put WAFFO_PRIVATE_KEY          # PEM 私钥（-----BEGIN PRIVATE KEY----- 整段）
-#   npx wrangler secret put WAFFO_PRODUCT_POINTS       # 全站积分充值商品
+#   npx wrangler secret put WAFFO_PRODUCT_POINTS_10    # 10 积分
+#   npx wrangler secret put WAFFO_PRODUCT_POINTS_30    # 30 积分
+#   npx wrangler secret put WAFFO_PRODUCT_POINTS_100   # 100 积分
+# 使用单一通用商品的店铺仍可配置 WAFFO_PRODUCT_POINTS。
 #   npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Public Key（PEM）
 # 可选：[vars] WAFFO_STORE_ID = "STO_..."（校验事件归属店铺）、WAFFO_ENV = "prod"（校验事件 mode，测试用 "test"）
 #
@@ -51,5 +54,8 @@ database_id = "3d539dd4-0637-4d9e-8bf0-4dabc88ccd75"
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET      # whsec_...
 #   Webhook 地址：https://你的域名/api/webhooks/stripe ，监听 checkout.session.completed
 #
-# [vars]
+[vars]
+# 仅限已将原商品改作积分包的店铺。Yayble 已核对 SINGLE → 10、PACK5 → 30、PACK10 → 100。
+# 若原商品仍用于贺卡次数，请移除此开关并单独配置上面三个积分商品。
+WAFFO_RENAMED_POINTS_PRODUCTS = "1"
 # PAY_PROVIDER = "waffo"   # 可选：waffo | stripe | mock，不写则按已配置密钥自动判断

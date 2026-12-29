@@ -103,7 +103,7 @@ test('both editors advertise the checkout price and keep billing out of recipien
     recipient = browser('r');
   await sender.login();
   for (const [lang, path, price] of [
-    ['zh', '/zh', '¥6.90'],
+    ['zh', '/zh', '¥6.68'],
     ['en', '/', '$1.00'],
   ]) {
     const html = await (await sender(path)).text();
@@ -141,7 +141,7 @@ test('only paid points can publish a named card, atomically and once per key', a
   await a.login();
   await b.login('other@example.org');
   const purchase = await (await a('/api/orders', { ...order, credits: 800, amount: 0 })).json();
-  assert.equal(purchase.amount, 690);
+  assert.equal(purchase.amount, 668);
   assert.equal(purchase.credits, 10);
   assert.equal(await points(a), 0);
   assert.equal((await a('/api/cards', { ...card, premium: true })).status, 402);
@@ -286,7 +286,7 @@ test('signed Stripe fixture credits only the correct, settled checkout, and retu
   const { orderId } = await (await user('/api/orders', order)).json();
   assert.equal(params.get('success_url'), 'http://localhost:8787/zh/pricing?points=' + orderId);
   assert.equal(params.get('cancel_url'), params.get('success_url') + '&cancel=1');
-  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '690');
+  assert.equal(params.get('line_items[0][price_data][unit_amount]'), '668');
   const webhook = async (overrides) => {
     const body = JSON.stringify({
       type: 'checkout.session.completed',
@@ -295,7 +295,7 @@ test('signed Stripe fixture credits only the correct, settled checkout, and retu
           id: 'cs_example',
           payment_status: 'paid',
           currency: 'cny',
-          amount_total: 690,
+          amount_total: 668,
           metadata: { order_id: orderId },
           ...overrides,
         },
@@ -356,7 +356,7 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
   assert.match(checkout.headers.get('set-cookie'), /^__Host-ny_session=[a-f0-9]{64}; HttpOnly; SameSite=Lax; Path=\/; Max-Age=31536000; Secure/);
   const { orderId } = await checkout.json();
   assert.equal(body.productId, 'points');
-  assert.equal(body.priceSnapshot.amount, '69.00');
+  assert.equal(body.priceSnapshot.amount, '66.76');
   assert.equal(body.currency, 'CNY');
   assert.equal(body.successUrl, 'https://yayble.com/zh/pricing?points=' + orderId);
   const evt = JSON.stringify({
@@ -374,6 +374,98 @@ test('Waffo uses a dedicated points product and a single paid order regardless o
     assert.equal(result.status, 200);
   }
   assert.equal(await points(user), 100);
+});
+
+test('fixed pack totals, Waffo products and credited points match across both currencies', async (t) => {
+  const { browser, db, env } = setup();
+  const keys = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  Object.assign(env, {
+    PAY_PROVIDER: 'waffo',
+    WAFFO_MERCHANT_ID: 'test',
+    WAFFO_PRIVATE_KEY: keys.privateKey,
+    WAFFO_WEBHOOK_PUBLIC_KEY: keys.publicKey,
+    WAFFO_PRODUCT_SINGLE: 'renamed-10',
+    WAFFO_PRODUCT_PACK5: 'renamed-30',
+    WAFFO_PRODUCT_PACK10: 'renamed-100',
+  });
+  const origin = 'https://yayble.com';
+  const client = browser('s', origin);
+  await client.login();
+  const sessions = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    sessions.push(JSON.parse(init.body));
+    return Response.json({ sessionId: 'session' + sessions.length, checkoutUrl: 'https://example.org/pay' });
+  });
+  // Unconfirmed legacy bindings may still sell card unlocks, not points.
+  assert.equal((await client('/api/orders', order)).status, 503);
+  assert.equal(sessions.length, 0);
+  env.WAFFO_RENAMED_POINTS_PRODUCTS = '1';
+  const packs = [
+    { quantity: 1, credits: 10, cny: 668, usd: 100, old: 690 },
+    { quantity: 3, credits: 30, cny: 2003, usd: 300, old: 2070 },
+    { quantity: 10, credits: 100, cny: 6676, usd: 1000, old: 6900 },
+  ];
+  for (const { quantity, old } of packs) {
+    const stale = await client('/api/orders', { ...order, quantity, expectedAmount: old });
+    assert.equal(stale.status, 409);
+    assert.deepEqual(await stale.json(), { error: 'price_changed' });
+  }
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM orders').get().n, 0);
+  assert.equal(sessions.length, 0);
+  let balance = 0;
+  for (const [lang, currency, path] of [['zh', 'cny', '/zh/pricing'], ['en', 'usd', '/pricing']]) {
+    const html = await (await client(path)).text();
+    assert.doesNotMatch(html, /data-unavailable|renamed-|WAFFO_/);
+    for (const pack of packs) {
+      const expectedAmount = pack[currency];
+      const { quantity, credits } = pack;
+      assert.ok(html.includes(`data-units="${quantity}" data-credits="${credits}" data-price="${expectedAmount}"`));
+      const response = await client('/api/orders', {
+        ...order, quantity, lang, expectedAmount, productId: 'ignored', credits: 9999, amount: 1,
+      });
+      assert.equal(response.status, 201);
+      const result = await response.json();
+      const session = sessions.at(-1);
+      assert.equal(session.productId, 'renamed-' + credits);
+      assert.equal(session.currency, currency.toUpperCase());
+      assert.equal(session.priceSnapshot.amount, (expectedAmount / 100).toFixed(2));
+      assert.equal(session.successUrl, origin + path + '?points=' + result.orderId);
+      assert.equal(result.credits, credits);
+      assert.equal(result.amount, expectedAmount);
+      const payload = JSON.stringify({
+        eventType: 'order.completed',
+        data: { orderMerchantExternalId: result.orderId, orderId: 'remote-' + result.orderId },
+      });
+      const ts = Date.now();
+      const signature = sign('RSA-SHA256', Buffer.from(ts + '.' + payload), keys.privateKey).toString('base64');
+      const webhook = await client('/api/webhooks/waffo', payload, { 'X-Waffo-Signature': 't=' + ts + ',v1=' + signature });
+      assert.equal(webhook.status, 200);
+      balance += credits;
+      assert.equal(await points(client), balance);
+    }
+  }
+  assert.equal(sessions.length, 6);
+
+  // A missing binding disables just that pack. Never substitute another pack.
+  delete env.WAFFO_PRODUCT_PACK5;
+  const partial = await (await client('/pricing')).text();
+  assert.equal(partial.match(/data-unavailable/g).length, 1);
+  assert.match(partial, /data-units="3"[^>]+data-unavailable="true"/);
+  const missing = await client('/api/orders', { ...order, quantity: 3 });
+  assert.equal(missing.status, 503);
+  assert.deepEqual(await missing.json(), { error: 'product_not_configured' });
+  assert.equal(sessions.length, 6);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM orders').get().n, 6);
+  env.WAFFO_PRODUCT_POINTS = 'shared';
+  env.WAFFO_PRODUCT_POINTS_30 = 'dedicated-30';
+  assert.equal((await client('/api/orders', { ...order, quantity: 3 })).status, 201);
+  assert.equal(sessions.at(-1).productId, 'dedicated-30');
+  assert.equal((await client('/api/orders', order)).status, 201);
+  assert.equal(sessions.at(-1).productId, 'shared');
 });
 
 test('a receipt address or a matching device cookie alone cannot open a wallet', async () => {
@@ -610,7 +702,7 @@ test('checkout without email verification shares one paid balance across both ed
   assert.equal(result.status, 201);
   const { orderId, credits, amount } = await result.json();
   assert.equal(credits, 30);
-  assert.equal(amount, 2070);
+  assert.equal(amount, 2003);
   const initial = await (await buyer('/api/ny/wallet')).json();
   assert.equal(initial.guest, true);
   assert.equal(initial.points, 0);

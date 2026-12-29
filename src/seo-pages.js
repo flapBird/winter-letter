@@ -6,7 +6,7 @@
  */
 
 import { icon, siteHeader } from './site-header.js';
-import { fireworksCost, premiumCost, pointUnit, pointsSku, packUnits } from './new-year-offer.js';
+import { fireworksCost, premiumCost, pointsSku, pointPacks, packPrice } from './new-year-offer.js';
 
 function socialImageTags(origin, isZh, newYear = false) {
   if (newYear) {
@@ -907,15 +907,15 @@ const INFO_PATHS = {
 };
 
 // Bump both URLs together when changing the pricing form's markup contract.
-const PRICING_ASSET_VERSION = 3;
-const pointPrice = {
-  zh: '¥' + (pointUnit.price.cny / 100).toFixed(2),
-  en: '$' + (pointUnit.price.usd / 100).toFixed(2),
+const PRICING_ASSET_VERSION = 4;
+const packPrices = {
+  zh: pointPacks.map(pack => `${pack.credits} 积分 ${packPrice(pack, 'zh')}`).join('、'),
+  en: pointPacks.map(pack => `${pack.credits} points for ${packPrice(pack, 'en')}`).join(', '),
 };
 const PRICING_COPY = {
   zh: {
     title: '定价与积分充值 | 悦笺 Yayble',
-    description: `标准贺卡免费，${pointPrice.zh} 购买 ${pointUnit.credits} 积分。姓名烟花每张 ${fireworksCost} 积分，圣诞精致版每张 ${premiumCost} 积分。一次性充值，不自动续费。`,
+    description: `标准贺卡免费。积分包有 ${packPrices.zh}。姓名烟花每张 ${fireworksCost} 积分，圣诞精致版每张 ${premiumCost} 积分。一次性充值，不自动续费。`,
     faqs: [
       ['每种贺卡都包含什么？', '免费贺卡可选元旦烟花或经典圣诞树，还能附上长信和最多 3 张照片。姓名烟花会在夜空中绽放收件人的名字。圣诞精致版包含 4 套主题，最多可放 12 张照片，收件人看不到品牌角标。'],
       ['什么时候扣积分？', '预览和收礼都免费。确认生成付费贺卡链接时才扣分。圣诞精致版在同一次编辑中只改文字或配乐，保留原主题和照片，再生成链接不重复扣分。'],
@@ -928,7 +928,7 @@ const PRICING_COPY = {
   },
   en: {
     title: 'Pricing & points | Yayble',
-    description: `Standard cards are free. Buy ${pointUnit.credits} points for ${pointPrice.en}. Name fireworks cost ${fireworksCost} points per card and Christmas Premium costs ${premiumCost}. No subscription.`,
+    description: `Standard cards are free. ${packPrices.en}. Name fireworks cost ${fireworksCost} points per card and Christmas Premium costs ${premiumCost}. No subscription.`,
     faqs: [
       ['What’s included with each card?', 'Free cards include New Year fireworks or a classic Christmas tree, a letter and up to 3 photos. Name fireworks spell out the recipient’s name in the sky. Christmas Premium includes all 4 tree themes, up to 12 photos and no brand badge.'],
       ['When do I spend points?', 'Previewing and opening a card are free. Points are deducted when you confirm a paid link. In the same Christmas editing session, changing just the text or music and keeping the theme and photos costs nothing extra.'],
@@ -1739,7 +1739,7 @@ ${infoFooterHtml(isZh)}
  * 渲染中/英文公开定价页（/pricing、/zh/pricing）
  * 完整列出方案名称、价格、计费周期（一次性、不自动续费）与包含功能，满足 Waffo 店铺审核要求
  */
-export function renderPricingPage(lang, origin) {
+export function renderPricingPage(lang, origin, availablePacks = pointPacks) {
   const isZh = lang === 'zh';
   const c = PRICING_COPY[isZh ? 'zh' : 'en'];
   const path = INFO_PATHS.pricing[isZh ? 'zh' : 'en'];
@@ -1750,18 +1750,23 @@ export function renderPricingPage(lang, origin) {
 
   const t = (zh, en) => isZh ? zh : en;
   const units = n => n + t(' 积分', ' points');
-  const price = pointPrice[lang];
-  const unitPrice = pointUnit.price[t('cny','usd')];
-  const presets = packUnits.map(count => `
-            <button type="button" data-units="${count}" aria-pressed="${count === 1}" disabled>
-              <strong>${count * pointUnit.credits}</strong> ${t('积分','pts')}
-              <span>${t('¥','$')}${(unitPrice * count / 100).toFixed(2)}</span>
+  const currency = t('cny', 'usd');
+  const firstPack = availablePacks[0];
+  const payLabel = firstPack ? t('支付 ', 'Pay ') + packPrice(firstPack, lang)
+    : t('暂时无法充值', 'Top-ups unavailable');
+  const presets = pointPacks.map(pack => `
+            <button type="button" data-units="${pack.quantity}" data-credits="${pack.credits}" data-price="${pack.price[currency]}"
+              aria-pressed="${pack === firstPack}"${availablePacks.includes(pack) ? '' : ' data-unavailable="true"'} disabled>
+              <strong>${pack.credits}</strong> ${t('积分','pts')}
+              <span>${packPrice(pack, lang)}</span>
+              ${availablePacks.includes(pack) ? '' : `<small>${t('暂不可购', 'Unavailable')}</small>`}
             </button>`).join('');
   const offers = [
     { id: 'free', name: t('标准贺卡', 'Standard cards'), price: 0,
       desc: t('元旦烟花或经典圣诞树，可附长信和 3 张照片。', 'New Year fireworks or a classic Christmas tree, a letter and up to 3 photos.') },
-    ...packUnits.map(count => ({
-      id: 'points', name: units(count * pointUnit.credits), price: count * unitPrice / 100,
+    ...pointPacks.map(pack => ({
+      id: 'points', name: units(pack.credits), price: pack.price[currency] / 100,
+      available: availablePacks.includes(pack),
       desc: t('一次性购买，积分长期有效。', 'One-time purchase. Points never expire.'),
     })),
   ];
@@ -1791,14 +1796,15 @@ export function renderPricingPage(lang, origin) {
             <button type="button" class="text" id="recover">${t('找回积分','Recover points')}</button></div>
           <p role="status" id="paymentStatus"></p>
           <button id="retry" class="text" hidden>${t('重新查询','Check again')}</button>
-          <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-credits="${pointUnit.credits}"
-            data-price="${unitPrice}" data-premium="${premiumCost}">
+          <form id="purchase" data-sku="${pointsSku}" data-cost="${fireworksCost}" data-premium="${premiumCost}">
             <div class="presets" role="group" aria-label="${t('选择积分包','Choose a pack')}">${presets}
             </div>
-            <label>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required></label>
-            <p class="fine">${t('换设备时，可用此邮箱找回积分。','Use this email to recover your points on another device.')}</p>
+            <label${firstPack ? '' : ' hidden'}>${t('收据邮箱','Receipt email')}<input id="receiptEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" required${firstPack ? '' : ' disabled'}></label>
+            <p class="fine">${firstPack
+              ? t('换设备时，可用此邮箱找回积分。','Use this email to recover your points on another device.')
+              : t('充值暂不可用，已有积分仍可使用或找回。','You can still use or recover your existing points.')}</p>
             <p class="error" role="alert"></p>
-            <button id="payButton" type="submit" class="primary" disabled><span aria-live="polite">${t('支付','Pay')} ${price}</span>${icon('arrow')}</button>
+            <button id="payButton" type="submit" class="primary" disabled><span aria-live="polite">${payLabel}</span>${icon('arrow')}</button>
             <p class="terms">${t('一次性付款 · 不自动续费 · 积分长期有效','One-time payment · Points never expire')}</p>
             <div class="links"><a class="text" id="backEdit" hidden>${t('返回编辑','Return to editor')} →</a>
               <button id="signOut" class="text" type="button" hidden>${t('退出','Sign out')}</button></div>
@@ -1846,7 +1852,7 @@ export function renderPricingPage(lang, origin) {
       { '@type': 'ListItem', position: 2, name: isZh ? '定价' : 'Pricing', item: canonicalUrl },
     ],
   };
-  // 结构化数据仅列出免费服务和积分单价。
+  // 结构化数据与可选积分包使用相同的价格和可售状态。
   const serviceLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -1863,6 +1869,7 @@ export function renderPricingPage(lang, origin) {
         name: plan.name,
         url: `${canonicalUrl}#plan-${plan.id}`,
         price: plan.price,
+        availability: plan.available === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
         priceCurrency: isZh ? 'CNY' : 'USD',
         itemOffered: { '@type': 'Service', name: plan.name, description: plan.desc },
       })),

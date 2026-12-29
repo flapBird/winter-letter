@@ -1,4 +1,4 @@
-import { fireworksCost, pointUnit, pointTerms } from './new-year-offer.js';
+import { fireworksCost, starterPack, pointTerms } from './new-year-offer.js';
 import { ANALYTICS_HEAD_HTML, buildHomeSeoHead, buildRecipientSeoHead } from './seo-pages.js';
 import { icon, siteHeader } from './site-header.js';
 
@@ -79,7 +79,7 @@ function studio(t, close) {
         <button type="button" id="choose">${icon('image')}${t('添加照片 · 最多 3 张', 'Add up to 3 photos')}</button>
       </details>
       <div id="offer"><span id="offerNote">${t('标准版免费 · 预览免费', 'Free standard card & previews')}</span>
-        <button type="button" id="wallet" data-cost="${fireworksCost}" data-price="${pointUnit.price[t('cny','usd')]}">${t('我的积分', 'My points')}${icon('arrow')}</button></div>
+        <button type="button" id="wallet" data-cost="${fireworksCost}" data-price="${starterPack.price[t('cny','usd')]}">${t('我的积分', 'My points')}${icon('arrow')}</button></div>
       <p class="error" role="alert"></p>
       <div class="actions"><button type="button" id="preview">${icon('play')}${t('免费预览', 'Free preview')}</button><button class="primary" type="submit">${icon('link')}<span>${t('生成分享链接', 'Create link')}</span></button></div>
     </form>

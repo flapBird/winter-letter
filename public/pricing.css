@@ -96,6 +96,8 @@
 }
 .presets strong { font: 500 31px/1.1 var(--serif); }
 .presets span { display: block; margin-top: 6px; color: var(--body); }
+.presets [data-unavailable] { cursor: not-allowed; opacity: .7; }
+.presets small { display: block; margin-top: 4px; font-size: 11px; }
 .presets button:enabled:hover { border-color: var(--gold); }
 .presets button[aria-pressed=true] {
   color: #ffe3a9;

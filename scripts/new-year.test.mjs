@@ -316,6 +316,11 @@ test('cached pricing pages without packs cannot submit and refresh at most once'
   next.searchParams.delete('_refreshPricing');
   assert.equal(next.href, href);
 
+  // The next version had three choices but only exposed a unit price.
+  // Never multiply that stale price or submit it as a new pack total.
+  purchase.dataset.price = '690';
+  purchase.querySelectorAll = () => ['1', '3', '10'].map(units => ({ dataset: { units } }));
+  payButton.querySelector = () => ({ textContent: '' });
   globalThis.location.href = reloads[0];
   await import('../public/pricing.js?legacy-retry');
   assert.equal(reloads.length, 1);

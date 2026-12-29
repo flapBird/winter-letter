@@ -17,7 +17,7 @@ import {
   buildRobotsTxt,
 } from './seo-pages.js';
 import { christmasResponse, legacyChristmasTarget } from './christmas.js';
-import { pointsSku, pointUnit, packUnits, fireworksCost, premiumCost } from './new-year-offer.js';
+import { pointsSku, pointsName, pointPacks, fireworksCost, premiumCost } from './new-year-offer.js';
 import { currentWallet, savePointOrder, ownsPointOrder, handleWalletAuth, normalizeEmail, sameSiteJson } from './new-year-auth.js';
 import {
   nySchema, pointBalance, publishWithPoints, findReceipt, record, activity, attribution, metrics,
@@ -72,6 +72,33 @@ function payProvider(env) {
   if (env.WAFFO_MERCHANT_ID && env.WAFFO_PRIVATE_KEY) return 'waffo';
   if (env.STRIPE_SECRET_KEY) return 'stripe';
   return 'mock';
+}
+
+// Yayble repurposed its three Waffo products in place. Only use these names
+// where the merchant has confirmed that they now represent points packs.
+const renamedProducts = {
+  10: 'WAFFO_PRODUCT_SINGLE',
+  30: 'WAFFO_PRODUCT_PACK5',
+  100: 'WAFFO_PRODUCT_PACK10',
+};
+
+function checkoutConfig(env, hostname, pack) {
+  const provider = payProvider(env);
+  if (provider === 'mock') {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+      ? { provider } : { error: 'payments_unavailable' };
+  }
+  if (provider === 'stripe') {
+    if (!env.STRIPE_SECRET_KEY) return { error: 'payments_unavailable' };
+    return env.STRIPE_WEBHOOK_SECRET ? { provider } : { error: 'webhook_not_configured' };
+  }
+  if (!env.WAFFO_MERCHANT_ID || !env.WAFFO_PRIVATE_KEY) return { error: 'payments_unavailable' };
+  if (!env.WAFFO_WEBHOOK_PUBLIC_KEY) return { error: 'webhook_not_configured' };
+  const points = pack.credits;
+  const legacyKey = env.WAFFO_RENAMED_POINTS_PRODUCTS === '1' && renamedProducts[points];
+  const productId = env[`WAFFO_PRODUCT_POINTS_${points}`]?.trim() ||
+    env.WAFFO_PRODUCT_POINTS?.trim() || (legacyKey && env[legacyKey]?.trim());
+  return productId ? { provider, productId } : { error: 'product_not_configured' };
 }
 
 // ── Waffo Pancake（MoR 支付）──
@@ -245,7 +272,7 @@ async function createStripeCheckout(env, order) {
   params.set('line_items[0][quantity]', '1');
   params.set('line_items[0][price_data][currency]', order.currency);
   params.set('line_items[0][price_data][unit_amount]', String(order.amount));
-  params.set('line_items[0][price_data][product_data][name]', pointUnit.name[order.lang]);
+  params.set('line_items[0][price_data][product_data][name]', pointsName[order.lang]);
   try {
     const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
@@ -297,7 +324,7 @@ async function verifyStripeSignature(payload, header, secret) {
 
 function mockCheckoutHtml(order) {
   const en = order.lang === 'en';
-  const sku = order.sku === pointsSku ? pointUnit : { name: { zh: '圣诞精致额度', en: 'Christmas Premium' } };
+  const name = order.sku === pointsSku ? pointsName : { zh: '圣诞精致额度', en: 'Christmas Premium' };
   const price = formatMoney(order.amount, order.currency);
   const esc = (s) =>
     String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -337,7 +364,7 @@ function mockCheckoutHtml(order) {
     <span class="tag">${en ? 'TEST MODE · NO REAL CHARGE' : '测试模式 · 不会真实扣款'}</span>
     <h1>${en ? 'Confirm your order' : '确认支付订单'}</h1>
     <p class="sub">${en ? 'This is the built-in mock checkout used when no payment provider is configured.' : '当前未配置真实支付通道，使用内置模拟收银台完成流程测试。'}</p>
-    <div class="row"><span>${en ? 'Item' : '商品'}</span><strong>${esc(sku.name[order.lang] || sku.name.zh)}</strong></div>
+    <div class="row"><span>${en ? 'Item' : '商品'}</span><strong>${esc(name[order.lang] || name.zh)}</strong></div>
     <div class="row"><span>${order.sku === pointsSku ? (en ? 'Points' : '积分') : (en ? 'Premium unlocks' : '精致额度')}</span><strong>× ${order.credits}</strong></div>
     <div class="row"><span>${en ? 'Receipt email' : '收据邮箱'}</span><strong>${esc(order.email)}</strong></div>
     <div class="row total"><span>${en ? 'Total' : '合计'}</span><span>${price}</span></div>
@@ -698,7 +725,8 @@ export default {
     if (infoRoute) {
       const html =
         infoRoute.kind === 'pricing'
-          ? renderPricingPage(infoRoute.lang, url.origin)
+          ? renderPricingPage(infoRoute.lang, url.origin,
+              pointPacks.filter(pack => !checkoutConfig(env, url.hostname, pack).error))
           : renderLegalPage(infoRoute.kind, infoRoute.lang, url.origin);
       return new Response(html, {
         status: 200,
@@ -852,7 +880,7 @@ export default {
       return jsonResp({ credits, points, walletId: wallet?.id, premiumCost }, 200, headers);
     }
 
-    // 创建订单：返回收银台地址（mock 走内置测试页；配置 STRIPE_SECRET_KEY 后走 Stripe Checkout）
+    // 创建订单前复核服务端配置，不接受客户端提供的商品 ID、金额或积分数。
     if (pathname === '/api/orders' && request.method === 'POST') {
       if (!env.DB) return jsonResp({ error: 'D1 database binding DB is missing' }, 500);
       await ensureSchema(env);
@@ -874,29 +902,20 @@ export default {
       if (!email) return jsonResp({ error: 'invalid_email' }, 400);
       const lang = body.lang === 'en' ? 'en' : 'zh';
       const currency = lang === 'en' ? 'usd' : 'cny';
-      const quantity = body.quantity;
-      if (!packUnits.includes(quantity)) return jsonResp({ error: 'invalid_quantity' }, 400);
-      const amount = pointUnit.price[currency] * quantity;
-      const credits = pointUnit.credits * quantity;
+      const pack = pointPacks.find(item => item.quantity === body.quantity);
+      if (!pack) return jsonResp({ error: 'invalid_quantity' }, 400);
+      const amount = pack.price[currency];
+      const credits = pack.credits;
+      if (body.expectedAmount !== undefined && body.expectedAmount !== amount)
+        return jsonResp({ error: 'price_changed' }, 409);
+      const { provider, productId, error } = checkoutConfig(env, url.hostname, pack);
+      if (error) return jsonResp({ error }, 503);
       let did = getDevice(request);
       const freshDid = did ? '' : crypto.randomUUID();
       if (!did) did = freshDid;
 
       const orderId = 'ord_' + randomId(12);
       const now = Date.now();
-      const provider = payProvider(env);
-      if (body.expectedAmount !== undefined && body.expectedAmount !== amount)
-        return jsonResp({ error: 'price_changed' }, 409);
-      if (provider === 'mock' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
-        return jsonResp({ error: 'payments_unavailable' }, 503);
-      }
-      if ((provider === 'waffo' && !env.WAFFO_WEBHOOK_PUBLIC_KEY) ||
-          (provider === 'stripe' && !env.STRIPE_WEBHOOK_SECRET))
-        return jsonResp({ error: 'webhook_not_configured' }, 503);
-      const productId = provider === 'waffo' ? env.WAFFO_PRODUCT_POINTS : '';
-      if (provider === 'waffo' && !productId) {
-        return jsonResp({ error: 'product_not_configured' }, 503);
-      }
       const insert = env.DB.prepare(
         'INSERT INTO orders (id, provider, provider_order_id, device_id, email, sku, amount, currency, credits, status, lang, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)',
       )

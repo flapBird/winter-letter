@@ -20,7 +20,7 @@
 | `/zh/christmas-tree-album` | 中文 | 中文照片树页：`3D 圣诞树照片相册`、`可以挂照片的圣诞树` |
 | `/deco-my-tree-alternative`、`/digital-gift-card-wrapper` | — | 旧专题 301 重定向至 `/3d-christmas-card` |
 | `/zh/friend-wish-tree` | — | 旧专题 301 重定向至 `/zh/3d-christmas-card` |
-| `/pricing`、`/zh/pricing` | 英/中 | 公开定价与充值页，每 10 积分 ¥6.90 / $1.00，姓名烟花 10 分、圣诞精致版 30 分，含 Service/OfferCatalog（按页面主币种） + FAQPage JSON-LD |
+| `/pricing`、`/zh/pricing` | 英/中 | 公开定价与充值页，10、30、100 积分三个固定套餐，姓名烟花 10 分、圣诞精致版 30 分，含 Service/OfferCatalog（按页面主币种） + FAQPage JSON-LD |
 | `/terms`、`/zh/terms` | 英/中 | 服务条款：服务说明、额度、价格与计费、支付、退款政策、行为规范、免责与责任限制 |
 | `/privacy`、`/zh/privacy` | 英/中 | 隐私政策，含邮箱验证、积分会话、设备标识、服务商、保留期限与数据权利 |
 | `/admin/feedback` | 中 | 站长留言管理页（`noindex`、不在 sitemap；数据接口需 `FEEDBACK_ADMIN_KEY`，支持筛选全部/已隐藏、隐藏/恢复、删除） |
@@ -73,10 +73,10 @@ npx wrangler deploy
 
 首页「预览动画」用示例姓名演示烟花。打开 `/zh#write`，填写收件人，选择「姓名烟花」即可免费预览自己的版本。从首页「定价」或编辑器的余额入口可查询和充值。收件人可以回赠，也可以点「我也送一场烟花」另做一张。转送只带入本人的署名，收件人、私信、照片和付费效果均不沿用。
 
-- 标准贺卡和收件人观看免费。姓名烟花每生成一个新链接消耗 10 积分。每笔订单可选一个积分包，10 分（¥6.90 / $1.00）、30 分（¥20.70 / $3.00）或 100 分（¥69.00 / $10.00），一次性付款，无订阅。
+- 标准贺卡和收件人观看免费。姓名烟花每生成一个新链接消耗 10 积分。每笔订单可选一个积分包，10 分（¥6.68 / $1.00）、30 分（¥20.03 / $3.00）或 100 分（¥66.76 / $10.00），一次性付款，无订阅。
 - 首页与圣诞编辑器的「定价」（Pricing）入口统一进入 `/zh/pricing` 或 `/pricing`。收据邮箱用于订单与找回，无需验证即可购买并在原浏览器使用。旧入口 `#points` 仍可打开定价页。换设备、退出或清除 Cookie 后点「找回积分」，验证收据邮箱合并余额，草稿、照片与本机制卡记录不会跨设备同步。
 - 收银台返回定价页后通过 `?points=订单号` 核对当前会话的订单。从元旦编辑器进入时用 IndexedDB 还原本地草稿。生成链接需主动确认，`POST /api/cards` 以积分账户和请求编号去重，在 D1 事务中扣分并存卡。若扣分后网络中断，可原样重试或在同一标签页刷新，按请求编号找回已生成的链接。
-- 本机 localhost 或 127.0.0.1 可用 mock 测试。正式环境用 Waffo 时，除商户和回调密钥外，还需配置独立积分商品 `WAFFO_PRODUCT_POINTS`。Stripe 沿用支付和回调密钥。未配置支付服务时线上积分充值关闭。
+- 本机 localhost 或 127.0.0.1 可用 mock 测试。使用 Waffo 需配置商户和回调密钥，并为在售积分包绑定对应商品。定价页会禁用缺少配置的套餐，不影响已有积分的使用或找回。Stripe 沿用支付和回调密钥。未配置支付服务时线上积分充值关闭。
 - 在 `/admin/ny2027` 输入现有 `FEEDBACK_ADMIN_KEY` 查看近 1、7、30 或 90 天汇总。可用请求头 `X-Admin-Key` 查询 `/api/ny/stats?days=7`。前端只上报预览类型和分享、拆封、回赠、转送操作，制卡与付款由服务端记录。仅主动打开计入收件人数，按匿名浏览器去重并排除发卡者，模拟订单单列。分享操作无法证明消息送达。
 
 #### 找回积分（仅此操作需要验证码）
@@ -96,7 +96,7 @@ npx wrangler deploy
 
 ## 五、全站积分与圣诞精致版
 
-新订单只出售 `ny_points`，下单接口的 `quantity` 仅接受 1、3、10，分别对应 10、30、100 分三个固定积分包。圣诞精致版单张消耗 30 分。圣诞编辑器在新标签页打开定价页，预选能补足差额的最小积分包，返回原标签页确认后再发布。原有圣诞额度优先使用，历史订单仍可到账。
+新订单只出售 `ny_points`，下单接口的 `quantity` 仅接受 1、3、10，分别对应 10、30、100 分三个固定积分包。各档总价由 `src/new-year-offer.js` 的 `pointPacks` 独立定义，人民币价格按 Waffo 商品逐档录入。修改商品价格时需同步更新这份价格表。旧页面提交的 `expectedAmount` 与现价不一致会返回 `409 price_changed`，不会创建订单。圣诞精致版单张消耗 30 分。圣诞编辑器在新标签页打开定价页，预选能补足差额的最小积分包，返回原标签页确认后再发布。原有圣诞额度优先使用，历史订单仍可到账。
 
 **免费 vs 精致版**
 
@@ -120,22 +120,33 @@ npx wrangler deploy
 
 > Waffo 店铺审核（Business Details / KYB，约 1–3 个工作日）硬性要求：免登录可见的**独立定价页**（方案名、价格、计费周期、是否自动续费、包含功能）、完整的**服务条款 + 隐私政策**、**页脚法务链接与客服邮箱**（当前为 `support@yayble.com`，需与审核邮箱一致）。这些页面已内置在 `/pricing`、`/terms`、`/privacy` 及 `/zh/*` 版本，并已加入 sitemap、首页页脚、付费墙与 SEO 专题页页脚。店铺「输入网址自动创建」会读取线上定价页，因此需先部署站点再一键导入，导入后核对积分商品与双币种价格。
 >
-> 积分单价、单位和扣分标准在 `src/new-year-offer.js`，修改后同步核对圣诞静态文案、测试及本说明。
+> 积分包总价、积分数量和扣分标准都在 `src/new-year-offer.js`。修改时请一并核对 Waffo 商品、页面文案、测试及本说明。
 
 1. 在 Waffo Dashboard → **API & Development** 创建 API Key，拿到 `Merchant ID`（`MER_...`）和 RSA 私钥（PEM）。
-2. 在 **Products** 建一次性产品「悦笺积分充值」，金额由服务端 `priceSnapshot` 根据所选积分包锁定。
+2. 在 **Products** 核对 10、30、100 积分三个一次性商品。服务端按所选套餐指定商品，并用 `priceSnapshot` 锁定该币种的整包价格。已将原商品改名为积分包的店铺无需重建商品。
+
+   | 积分包 | 独立商品变量 | 悦笺现有变量（原商品已改名） |
+   | --- | --- | --- |
+   | 10 | `WAFFO_PRODUCT_POINTS_10` | `WAFFO_PRODUCT_SINGLE` |
+   | 30 | `WAFFO_PRODUCT_POINTS_30` | `WAFFO_PRODUCT_PACK5` |
+   | 100 | `WAFFO_PRODUCT_POINTS_100` | `WAFFO_PRODUCT_PACK10` |
+
+   Worker 依次读取对应档位的独立商品变量、通用积分商品 `WAFFO_PRODUCT_POINTS`、表中对应的原变量。最后一项仅在 `WAFFO_RENAMED_POINTS_PRODUCTS="1"` 时生效。悦笺已核对三档商品 ID，`wrangler.toml` 已启用该选项并保留控制台上的变量。其他店铺若仍用旧商品销售贺卡次数，应移除此选项并配置独立积分商品。
+
 3. 在 **Settings → Webhooks** 添加 HTTP Webhook：`https://yayble.com/api/webhooks/waffo`，勾选 `order.completed`，复制页面上的 **Webhook Public Key**（测试 / 生产各一把）。
-4. 配置密钥并部署：
+4. 新店铺配置密钥和三个商品 ID。已有有效绑定的店铺可跳过对应配置。
 
 ```bash
 npx wrangler secret put WAFFO_MERCHANT_ID          # MER_...
 npx wrangler secret put WAFFO_PRIVATE_KEY          # -----BEGIN PRIVATE KEY----- 整段
-npx wrangler secret put WAFFO_PRODUCT_POINTS       # PROD_... 积分充值
+npx wrangler secret put WAFFO_PRODUCT_POINTS_10    # PROD_... 10 积分
+npx wrangler secret put WAFFO_PRODUCT_POINTS_30    # PROD_... 30 积分
+npx wrangler secret put WAFFO_PRODUCT_POINTS_100   # PROD_... 100 积分
 npx wrangler secret put WAFFO_WEBHOOK_PUBLIC_KEY   # Dashboard 上的 Webhook Public Key
 npx wrangler deploy
 ```
 
-> 若返回 `503 product_not_configured`，请检查 `WAFFO_PRODUCT_POINTS`。
+> 若返回 `503 product_not_configured`，检查所选档位的商品绑定。若返回 `503 webhook_not_configured`，检查回调验签密钥。以上检查都在写入订单前完成。
 >
 > 可选：`WAFFO_STORE_ID`（校验事件 `storeId` 归属）、`WAFFO_ENV`（`test` / `prod`，校验事件 `mode`）、`WAFFO_BASE_URL`（默认 `https://api.waffo.ai`）。本地联调测试模式时可直接用环境变量启动：`WAFFO_MERCHANT_ID=... WAFFO_PRIVATE_KEY=... WAFFO_PRODUCT_POINTS=... WAFFO_WEBHOOK_PUBLIC_KEY=... npm run dev`（`scripts/dev-server.mjs` 会透传这些变量）。
 >

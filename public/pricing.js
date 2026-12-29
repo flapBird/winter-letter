@@ -5,18 +5,22 @@ const $ = (id) => document.getElementById(id);
 const zh = document.documentElement.lang.startsWith('zh');
 const t = (cn, en) => zh ? cn : en;
 const form = $('purchase');
-const presets = form.querySelectorAll('[data-units]');
+const packs = Array.from(form.querySelectorAll('[data-units]'), button => ({
+  button,
+  quantity: Number(button.dataset.units),
+  credits: Number(button.dataset.credits),
+  amount: Number(button.dataset.price),
+  available: button.dataset.unavailable !== 'true',
+}));
+const availablePacks = packs.filter(pack => pack.available);
 const email = $('receiptEmail');
 const message = form.querySelector('.error');
 const status = $('paymentStatus');
 const page = new URL(location.href);
 const params = page.searchParams;
 const payLabel = $('payButton').querySelector('span');
-const credits = Number(form.dataset.credits);
-const cents = Number(form.dataset.price);
-const packUnits = Array.from(presets, button => Number(button.dataset.units));
 const units = (n) => n + t(' 积分', ' points');
-let wallet, quantity = packUnits[0], paying = false, checking = false, revision = 0;
+let wallet, selected = availablePacks[0], paying = false, checking = false, revision = 0;
 let source = params.get('from');
 const orderId = params.get('points');
 try {
@@ -40,22 +44,25 @@ async function post(path, body) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
     signal: AbortSignal.timeout(30000),
   });
-  if (!res.ok) throw Object.assign(new Error(path), { status: res.status });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw Object.assign(new Error(path), { status: res.status, code: data?.error });
+  }
   return res.json();
 }
 
 function render() {
   const locked = paying || checking || !wallet;
   email.readOnly = paying || checking || !!wallet?.walletId;
-  for (const button of presets) {
-    button.disabled = locked;
-    button.setAttribute('aria-pressed', String(quantity === Number(button.dataset.units)));
+  for (const pack of packs) {
+    pack.button.disabled = locked || !pack.available;
+    pack.button.setAttribute('aria-pressed', String(selected === pack));
   }
-  $('payButton').disabled = locked;
+  $('payButton').disabled = locked || !selected;
   $('recover').disabled = $('signOut').disabled = paying || checking;
-  const amount = cents * quantity / 100;
+  if (!selected) return;
   payLabel.textContent = paying ? t('跳转中…', 'Opening…')
-    : t('支付 ¥', 'Pay $') + amount.toFixed(2);
+    : t('支付 ¥', 'Pay $') + (selected.amount / 100).toFixed(2);
 }
 
 async function refresh(initial = false) {
@@ -71,7 +78,7 @@ async function refresh(initial = false) {
     $('currentBalance').textContent = t('余额 ', 'Balance ') + units(data.points || 0);
     if (initial && christmas) {
       const shortfall = Number(form.dataset.premium) - (data.points || 0);
-      quantity = packUnits.find(count => count * credits >= shortfall) ?? packUnits[0];
+      selected = availablePacks.find(pack => pack.credits >= shortfall) ?? availablePacks[0];
     }
     if (!checking) $('retry').hidden = true;
   } catch {
@@ -88,7 +95,7 @@ let access;
 
 async function submit(event) {
   event.preventDefault();
-  if (!wallet || paying || checking || access.busy) return;
+  if (!wallet || !selected || paying || checking || access.busy) return;
   const walletId = wallet.walletId;
   const address = email.value.trim();
   paying = true;
@@ -102,7 +109,7 @@ async function submit(event) {
       if (editing) ref = JSON.parse(sessionStorage.getItem('yayble-draft-ref'));
     } catch {}
     const order = await post('orders', JSON.stringify({
-      sku: form.dataset.sku, quantity, lang: t('zh', 'en'), expectedAmount: cents * quantity,
+      sku: form.dataset.sku, quantity: selected.quantity, lang: t('zh', 'en'), expectedAmount: selected.amount,
       email: address, walletId, ref,
     }));
     // Confirm this browser retained its new session before it can pay.
@@ -117,6 +124,11 @@ async function submit(event) {
   } catch (err) {
     paying = false;
     await refresh();
+    if (err.code === 'product_not_configured') {
+      message.textContent = t('该积分包暂不可购，未扣款。请刷新页面查看其他可用套餐。',
+        'This pack is unavailable. You haven’t been charged. Refresh to see available packs.');
+      return;
+    }
     message.textContent = ({
       400: t('请检查收据邮箱。', 'Check your receipt email.'),
       401: t('请允许浏览器使用 Cookie 后重试，尚未扣款。', 'Allow cookies and try again. You have not been charged.'),
@@ -206,9 +218,10 @@ async function start() {
   }
   $('recover').onclick = recover;
   dialog.querySelector('.close').onclick = () => dialog.close();
-  for (const button of presets) {
-    button.onclick = () => {
-      quantity = Number(button.dataset.units);
+  for (const pack of availablePacks) {
+    pack.button.onclick = () => {
+      selected = pack;
+      message.textContent = '';
       render();
     };
   }
@@ -232,11 +245,11 @@ async function start() {
   else if (access.shouldResume()) recover();
 }
 
-// A cached stepper page can load this script without any pack buttons.
+// Older pages may have a stepper or only one unit price for all packs.
 // Bypass that cached URL once, keeping the payment return and draft parameters.
 const positive = n => Number.isSafeInteger(n) && n > 0;
-const validPrices = packUnits.length > 0 && positive(credits) && positive(cents) &&
-  packUnits.every(n => positive(n) && positive(n * cents));
+const validPrices = packs.length > 0 &&
+  packs.every(pack => positive(pack.quantity) && positive(pack.credits) && positive(pack.amount));
 if (!payLabel || !validPrices) {
   form.addEventListener('submit', event => event.preventDefault());
   for (const control of form.elements) control.disabled = true;
